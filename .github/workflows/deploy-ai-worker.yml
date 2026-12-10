@@ -21,7 +21,7 @@ concurrency:
 jobs:
   preflight:
     name: Check the request
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     steps:
       - name: Report the request
         run: echo "Deploy of ${GITHUB_SHA} (${GITHUB_REF_NAME}) requested"

@@ -15,7 +15,7 @@ jobs:
   test:
     name: Typecheck, bundle and migrations
     # No deploy credentials are read here, so a GitHub-hosted runner is enough.
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     # A newer push to the same ref supersedes the run before it. A run that a
     # deploy called is left to finish: github.workflow is the caller's name
     # there, so the two kinds never share a group.
