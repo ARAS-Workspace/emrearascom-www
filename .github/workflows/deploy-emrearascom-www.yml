@@ -115,7 +115,7 @@ jobs:
 
       - name: Install Playwright Chromium
         working-directory: scripts
-        run: npx playwright install chromium
+        run: npx playwright install --with-deps chromium
 
       - name: Build and prerender
         run: npm run prod
