@@ -8,7 +8,7 @@
  * Cookie-based locale: output as index[.theme][.locale].html
  *
  * Usage: npm run prod
- * Requirements: npm install -D @playwright/test js-yaml p-limit prettier
+ * Requirements: npm --prefix scripts ci
  *               npx playwright install chromium
  */
 
