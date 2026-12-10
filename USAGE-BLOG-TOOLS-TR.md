@@ -30,7 +30,7 @@ içerir. Sonrasında izlenecek adımlar:
 2. `index.mdx` ve `index.en.mdx` gövdelerini yazın.
 3. `npm run dev` komutuyla `https://localhost:5173/blog/wireguard-notlari` adresinden önizleyin.
 4. `npm run generate-llms` komutunu çalıştırın.
-5. Değişiklikleri commit edin. Push ve dağıtım süreçleri bunu takip eder.
+5. Değişiklikleri commit edip push edin. Push testleri çalıştırır. Dağıtım, `Deploy emrearascom-www` iş akışı elle başlatılarak yapılır.
 
 Kapak görseli (OG görseli), prod derlemesi sırasında başlık ve açıklamadan
 otomatik olarak üretilir. Elle bir işlem gerekmez.

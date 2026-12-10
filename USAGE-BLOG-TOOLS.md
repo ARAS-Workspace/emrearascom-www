@@ -29,7 +29,7 @@ This creates `src/pages/blog/posts/wireguard-notes/`, containing `meta.json`,
 2. Write the `index.mdx` and `index.en.mdx` bodies.
 3. Preview at `https://localhost:5173/blog/wireguard-notes` with `npm run dev`.
 4. Run `npm run generate-llms`.
-5. Commit the changes. Push and deployment follow from there.
+5. Commit the changes and push. The push runs the tests. Deployment is started by hand with the `Deploy emrearascom-www` workflow.
 
 The cover image (OG image) is generated automatically from the title and
 description during the production build. No manual step is required.
