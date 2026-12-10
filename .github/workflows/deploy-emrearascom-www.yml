@@ -86,6 +86,11 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Install script dependencies
+        # scripts/ is a package of its own: the build-time scripts resolve their
+        # imports from scripts/node_modules, apart from the site's own tree.
+        run: npm --prefix scripts ci
+
       - name: Verify llms.txt is up to date
         # The per-page llms/*.txt files are committed so the build never depends
         # on the generator being installed. This step regenerates them and fails
@@ -109,6 +114,7 @@ jobs:
         run: node scripts/generate_development_certificate.js
 
       - name: Install Playwright Chromium
+        working-directory: scripts
         run: npx playwright install chromium
 
       - name: Build and prerender
@@ -145,4 +151,4 @@ jobs:
         if: always()
         run: |
           rm -f .env.cf
-          rm -rf certs dist .wrangler node_modules tools/agentic-data-builder/node_modules
+          rm -rf certs dist .wrangler node_modules scripts/node_modules tools/agentic-data-builder/node_modules
