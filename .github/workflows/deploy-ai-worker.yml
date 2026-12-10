@@ -1,29 +1,47 @@
 name: Deploy ai-worker
 
-# Only the worker's own files trigger this. Site changes deploy through
-# deploy-emrearascom-www.yml and must not redeploy the worker, and vice versa —
-# the two are independent deployables that happen to share a repository.
+# Manual only. A push runs Test ai-worker and goes no further; a deploy is
+# asked for here. The run tests the chosen ref with that same workflow and
+# deploys when it is green. The worker and the site are independent
+# deployables that happen to share a repository: each has its own test and its
+# own deploy.
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'workers/ai-worker/**'
-      - '.github/workflows/deploy-ai-worker.yml'
   workflow_dispatch:
 
 permissions:
   contents: read
   deployments: write
 
-# A second push while a deploy is running waits for it instead of racing it —
+# A second run while a deploy is in flight waits for it instead of racing it —
 # the in-flight deploy always finishes (cancel-in-progress: false).
 concurrency:
   group: deploy-ai-worker
   cancel-in-progress: false
 
 jobs:
+  preflight:
+    name: Check the request
+    runs-on: ubuntu-latest
+    steps:
+      - name: Report the request
+        run: echo "Deploy of ${GITHUB_SHA} (${GITHUB_REF_NAME}) requested"
+
+      - name: Refuse a deploy from a ref other than main
+        # The worker has one target and it is production.
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::The worker is deployed from main only; this run is on ${GITHUB_REF_NAME}."
+          exit 1
+
+  test:
+    name: Test
+    needs: preflight
+    uses: ./.github/workflows/test-ai-worker.yml
+
   deploy:
     name: Deploy to Cloudflare Workers
+    needs: test
+    # The Cloudflare token is accepted from this runner only.
     runs-on: [self-hosted, Linux, X64, deploy-ec2]
     defaults:
       run:
@@ -59,10 +77,6 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
-
-      - name: Typecheck
-        # The deploy itself does not typecheck, so a type error would ship.
-        run: npx tsc --noEmit
 
       - name: Deploy to Cloudflare Workers
         run: npm run deploy

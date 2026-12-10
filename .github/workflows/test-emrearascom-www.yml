@@ -1,0 +1,132 @@
+name: Test emrearascom-www
+
+# Every push runs the whole gate a deploy depends on: the build, the prerender
+# and the worker contract suite. Deploy emrearascom-www calls this same
+# workflow (workflow_call) and publishes the dist/ uploaded here, so the steps
+# exist once and what is deployed is what was tested.
+on:
+  push:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Build, prerender and worker contract
+    # No deploy credentials are read here, so a GitHub-hosted runner is enough.
+    runs-on: ubuntu-latest
+    # A newer push to the same ref supersedes the run before it. A run that a
+    # deploy called is left to finish: github.workflow is the caller's name
+    # there, so the two kinds never share a group.
+    concurrency:
+      group: ${{ github.workflow }}-site-${{ github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'push' }}
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@58077d3c7e43986b6b15fba718e8ea69e387dfcc # v2.15.1
+        with:
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: |
+            package-lock.json
+            scripts/package-lock.json
+            tools/agentic-data-builder/package-lock.json
+
+      - name: Create .env.production
+        # Vite inlines these at build time. Both are public client-side config
+        # (the worker's URL and the Turnstile *site* key, not its secret), so
+        # they are repository variables rather than secrets. The dev endpoint
+        # is deliberately absent: a production build never reads it.
+        #
+        # An unset variable would expand to an empty string and still build —
+        # the page would just ship its "agent unavailable" notice — so the
+        # values are checked rather than trusted. Cloudflare's test site keys
+        # are checked for too: they are non-empty and pass every challenge, so
+        # they would deploy a bot gate that stops nobody.
+        env:
+          VITE_AI_WORKER_PRODUCTION_ENDPOINT: ${{ vars.VITE_AI_WORKER_PRODUCTION_ENDPOINT }}
+          VITE_AI_WORKER_TURNSTILE_SITE_KEY: ${{ vars.VITE_AI_WORKER_TURNSTILE_SITE_KEY }}
+        run: |
+          for name in VITE_AI_WORKER_PRODUCTION_ENDPOINT VITE_AI_WORKER_TURNSTILE_SITE_KEY; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Repository variable $name is not set — the /ai page would deploy unconfigured."
+              exit 1
+            fi
+          done
+          case "$VITE_AI_WORKER_TURNSTILE_SITE_KEY" in
+            [123]x00000000000000000000*)
+              echo "::error::VITE_AI_WORKER_TURNSTILE_SITE_KEY is a Cloudflare test key — set the real site key for www.emrearas.com."
+              exit 1
+              ;;
+          esac
+          cat > .env.production << EOF
+          VITE_AI_WORKER_PRODUCTION_ENDPOINT=$VITE_AI_WORKER_PRODUCTION_ENDPOINT
+          VITE_AI_WORKER_TURNSTILE_SITE_KEY=$VITE_AI_WORKER_TURNSTILE_SITE_KEY
+          EOF
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install script dependencies
+        # scripts/ is a package of its own: the build-time scripts resolve their
+        # imports from scripts/node_modules, apart from the site's own tree.
+        run: npm --prefix scripts ci
+
+      - name: Verify llms.txt is up to date
+        # The per-page llms/*.txt files are committed so the build never depends
+        # on the generator being installed. This step regenerates them and fails
+        # if the result differs — i.e. if MDX changed without regenerating.
+        # The hand-written CV text is untouched (home has no MDX source).
+        #
+        # `git status --porcelain`, not `git diff`: a new page's llms files are
+        # untracked, and `git diff` reports nothing at all for a path that was
+        # never added — the check would pass while the page ships no llms.txt.
+        run: |
+          npm --prefix tools/agentic-data-builder ci
+          node scripts/generate-llms.js
+          drift="$(git status --porcelain -- ':(glob)src/pages/**/llms/*.txt')"
+          if [ -n "$drift" ]; then
+            echo "::error::llms.txt is out of date — run 'npm run generate-llms' and commit the result."
+            echo "$drift"
+            exit 1
+          fi
+
+      - name: Generate development certificate
+        run: node scripts/generate_development_certificate.js
+
+      - name: Install Playwright Chromium
+        working-directory: scripts
+        run: npx playwright install --with-deps chromium
+
+      - name: Build and prerender
+        run: npm run prod
+
+      - name: Test the worker contract
+        # scripts/test-worker.js starts `wrangler pages dev` on the dist/ that
+        # was just built — fully local, no credentials — and asserts the
+        # worker's documented six-stage contract, edge cases included. It also
+        # gates prerender completeness: a missing variant fails the negotiation
+        # tests. Red here means the build would ship broken, so nothing is
+        # uploaded for a deploy to pick up.
+        run: npm run test:worker
+
+      - name: Upload dist artifact
+        # The tested build under a fixed name: the deploy job of the same run
+        # downloads exactly this.
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: emrearascom-www-dist
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
