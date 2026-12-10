@@ -21,8 +21,8 @@
     "llms": "node scripts/build-llms.js",
     "prod": "npm run gen-covers && npm run build && npm run routes && npm run prerender && npm run llms",
     "test:worker": "node scripts/test-worker.js",
-    "deploy": "dotenv -e .env.cf -- wrangler pages deploy dist --branch main",
-    "deploy:preview": "dotenv -e .env.cf -- wrangler pages deploy dist --branch preview"
+    "deploy": "scripts/node_modules/.bin/dotenv -e .env.cf -- scripts/node_modules/.bin/wrangler pages deploy dist --branch main",
+    "deploy:preview": "scripts/node_modules/.bin/dotenv -e .env.cf -- scripts/node_modules/.bin/wrangler pages deploy dist --branch preview"
   },
   "dependencies": {
     "@carbon/ai-chat": "1.17.0",
@@ -48,10 +48,8 @@
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
     "@vitejs/plugin-react": "4.7.0",
-    "dotenv-cli": "8.0.0",
     "sass-embedded": "1.97.3",
     "typescript": "5.9.3",
-    "vite": "7.3.8",
-    "wrangler": "4.172.1"
+    "vite": "7.3.8"
   }
 }

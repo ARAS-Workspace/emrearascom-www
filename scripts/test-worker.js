@@ -43,6 +43,9 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const DIST = path.join(ROOT, 'dist');
+// wrangler belongs to this package (scripts/), so it is run by path: `npx`
+// from ROOT would look in the site's own node_modules.
+const WRANGLER = path.join(__dirname, 'node_modules', '.bin', 'wrangler');
 // Overridable for the one environment the suite shares with other work — the
 // self-hosted CI runner — so a port collision is a one-line workflow fix.
 const PORT = Number(process.env.TEST_WORKER_PORT) || 8790;
@@ -87,7 +90,7 @@ let serverLog = '';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function startServer() {
-  server = spawn('npx', ['wrangler', 'pages', 'dev', 'dist', '--port', String(PORT), '--ip', '127.0.0.1'], {
+  server = spawn(WRANGLER, ['pages', 'dev', 'dist', '--port', String(PORT), '--ip', '127.0.0.1'], {
     cwd: ROOT,
     detached: true,
     stdio: ['ignore', 'pipe', 'pipe'],
