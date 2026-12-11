@@ -69,6 +69,7 @@ jobs:
 
       - name: Test the worker contract
         # wrangler dev over the real source, on an environment and a database
-        # the suite creates for itself. No credentials are read, and no stage
-        # the suite reaches makes the worker call out.
+        # the suite creates for itself. No credentials are read. The gateway
+        # and the site the worker calls are a fake the suite starts on
+        # 127.0.0.1, so no request leaves the runner.
         run: npm run test:contract
