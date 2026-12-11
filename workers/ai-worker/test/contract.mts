@@ -218,6 +218,7 @@ describe("0. Ground — the suite's own bindings, the contract's own values", ()
     same(CHAT, '/api/v1/chat', 'endpoints.chat');
     same(SESSION, '/api/v1/session', 'endpoints.session');
     same(CONFIG.cors.allowedOrigins.join(), 'https://www.emrearas.com', 'cors.allowedOrigins');
+    same(CONFIG.session.expectedHostnames.join(), 'www.emrearas.com', 'session.expectedHostnames');
     same(MAX_BODY_BYTES, 262144, 'validation.maxRequestBodySize');
     same(MAX_MESSAGE_BYTES, 4096, 'validation.maxMessageLength');
     same(MODEL, 'claude-haiku-4-5', 'claude.model');
