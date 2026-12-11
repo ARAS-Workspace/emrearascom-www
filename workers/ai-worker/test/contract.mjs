@@ -15,34 +15,43 @@
  * End-to-end contract suite for the AI worker.
  *
  * `src/index.ts` opens by describing the chat pipeline and calls its order
- * load-bearing. This file is that description made executable, up to the stage
- * where the model would be called: CORS and preflight, path and method, the
- * session gate, the size cap, validation, the integrity check, and the refusal
- * of a worker that has no gateway to call.
+ * load-bearing. This file is that description made executable, in two parts.
+ *
+ * The first part is everything that is refused before a model is called: CORS
+ * and preflight, path and method, the session gate, the size cap, validation,
+ * the integrity check, and a worker that has no gateway to call. The second
+ * part follows whole turns: the site context is read, the model answers as a
+ * stream, the block is written before `done`, and the next message anchors in
+ * it — along with the ways a turn ends without an answer.
  *
  * It runs against `wrangler dev` over the real source — the same runtime, the
  * same bundling, a real D1 — because the behaviours under test live between
  * the worker and the runtime (what an upload does to a request that is refused
- * early, which headers an error keeps), and no unit test sees those.
+ * early, which headers an error keeps, when a block is on record), and no unit
+ * test sees those.
  *
  * It is local and it stays local. The worker starts on an environment the
  * suite writes itself (`--env-file`, which also keeps a developer's .dev.vars
- * and .env out), on a database of its own (`--persist-to`), and with no
- * gateway token, so no turn can reach a model. The suite signs its own session
- * tokens with a key it generates, so nothing asks Turnstile either. Every
- * request goes to 127.0.0.1, and none of the stages reached here makes the
- * worker call out.
+ * and .env out) and on a database of its own (`--persist-to`). In the first
+ * part it has no gateway token, so no turn can reach a model. In the second
+ * its gateway and its site are a server this file starts on 127.0.0.1: a fake
+ * that speaks the model's streaming protocol and serves the context files.
+ * The suite signs its own session tokens with a key it generates, so nothing
+ * asks Turnstile either. No request, the suite's or the worker's, leaves the
+ * machine.
  *
  * Sections follow the pipeline, so a failure names the stage that broke.
  *
  * Usage:
  *   npm run test:contract                             # spawns wrangler, tears it down
- *   TEST_AI_WORKER_PORT=8799 npm run test:contract    # on another port
+ *   TEST_AI_WORKER_PORT=8799 npm run test:contract    # the worker on another port
+ *   TEST_AI_UPSTREAM_PORT=8798 npm run test:contract  # the fake on another port
  */
 
 import { spawn, spawnSync } from 'node:child_process';
-import { createHmac, randomBytes, randomUUID } from 'node:crypto';
+import { createHash, createHmac, randomBytes, randomUUID } from 'node:crypto';
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -62,10 +71,19 @@ const SESSION = '/api/v1/session';
 // changes what a client may send, and the suite should be the place that says so.
 const MAX_BODY_BYTES = 262144;
 const MAX_MESSAGE_BYTES = 4096;
+// What the worker asks the model for, from the same file and pinned for the
+// same reason: these two decide what a turn costs.
+const MODEL = 'claude-haiku-4-5';
+const MAX_TOKENS = 2048;
 
 const ALLOWED_ORIGIN = 'https://www.emrearas.com';
 const DEV_ORIGIN = 'http://localhost:5173';
 const FOREIGN_ORIGIN = 'https://example.com';
+
+// The suite's own gateway and site, for the second part.
+const UPSTREAM_PORT = Number(process.env.TEST_AI_UPSTREAM_PORT) || 8794;
+const UPSTREAM = `http://127.0.0.1:${UPSTREAM_PORT}`;
+const GATEWAY_TOKEN = 'suite-gateway-token';
 
 const log = (msg) => console.log(`[test-ai-worker] ${msg}`);
 
@@ -120,17 +138,18 @@ function applyMigrations() {
   }
 }
 
-/** Rows in conversation_logs. Read with the server stopped: one reader at a time. */
-function countBlocks() {
-  const sql = 'SELECT count(*) AS blocks FROM conversation_logs';
+/** One query on the suite's database. Run with the server stopped: one reader at a time. */
+function query(sql) {
   const target = ['--local', '--persist-to', STATE];
   const result = wrangler(['d1', 'execute', DATABASE, ...target, '--json', '--command', sql]);
   if (result.status !== 0) {
     throw new Error(`d1 execute failed: ${lastLines(`${result.stdout}${result.stderr}`, 3)}`);
   }
-  const parsed = JSON.parse(result.stdout.slice(result.stdout.indexOf('[')));
-  return parsed[0].results[0].blocks;
+  return JSON.parse(result.stdout.slice(result.stdout.indexOf('[')))[0].results;
 }
+
+const countBlocks = () => query('SELECT count(*) AS blocks FROM conversation_logs')[0].blocks;
+const readBlocks = () => query('SELECT * FROM conversation_logs ORDER BY id');
 
 // ── Server lifecycle ─────────────────────────────────────────────────────────
 // Spawned detached so the whole process group (wrangler → workerd) can be torn
@@ -177,12 +196,146 @@ function stopServer() {
   server = null;
 }
 
+/** Resolves once the port has stopped answering: the database is then free to read. */
+async function serverGone() {
+  const deadline = Date.now() + 15_000;
+  while (Date.now() < deadline) {
+    try {
+      const res = await fetch(BASE + CHAT, { method: 'OPTIONS', signal: AbortSignal.timeout(500) });
+      await res.arrayBuffer();
+    } catch {
+      break;
+    }
+    await sleep(200);
+  }
+  await sleep(300);
+}
+
 function cleanup() {
   rmSync(WORK, { recursive: true, force: true });
 }
 
+// ── The suite's own gateway and site ─────────────────────────────────────────
+// One server plays both hosts the worker calls during a turn. As the gateway
+// it speaks the model's streaming protocol (the events and the error bodies
+// @anthropic-ai/sdk reads); as the site it serves the two context files. It
+// keeps every request it receives, and the first word of the visitor's last
+// message can ask it to misbehave: `[429]`, `[401]`, `[403]`, `[500]`,
+// `[empty]`, `[cut]`.
+
+const CONTEXT = {
+  tr: '# Sahte site\n\nBağlam: çay ve ışık.\n',
+  en: '# Fake site\n\nContext: tea and light.\n',
+};
+const FAKE_MODEL = 'suite-model';
+const FAKE_USAGE = { input_tokens: 25, cache_creation_input_tokens: 4000, cache_read_input_tokens: 300 };
+const FAKE_OUTPUT_TOKENS = 17;
+const UPSTREAM_ERRORS = {
+  429: 'rate_limit_error',
+  401: 'authentication_error',
+  403: 'permission_error',
+  500: 'api_error',
+};
+
+/**
+ * What the fake says to a message, in the pieces it streams them in. The
+ * leading and trailing spaces, the line break and the echoed question are
+ * there to be carried through untouched.
+ */
+const answerParts = (question) => [' Yanıt', ': ', question, '\n', 'ikinci satır ✓', ' '];
+const answerTo = (question) => answerParts(question).join('');
+
+const upstream = { server: null, contextMode: 'ok', contextRequests: [], modelRequests: [] };
+
+function sendEvent(res, data) {
+  res.write(`event: ${data.type}\ndata: ${JSON.stringify(data)}\n\n`);
+}
+
+async function answerAsModel(record, res) {
+  const question = record.body.messages.at(-1).content;
+  const directive = question.match(/^\[(\w+)\]/)?.[1];
+
+  if (UPSTREAM_ERRORS[directive]) {
+    const error = { type: UPSTREAM_ERRORS[directive], message: 'refused by the suite' };
+    res.writeHead(Number(directive), { 'content-type': 'application/json', 'request-id': record.messageId });
+    res.end(JSON.stringify({ type: 'error', error, request_id: record.messageId }));
+    return;
+  }
+
+  const usage = { ...FAKE_USAGE, output_tokens: 1 };
+  const message = { id: record.messageId, type: 'message', role: 'assistant', model: FAKE_MODEL };
+  Object.assign(message, { content: [], stop_reason: null, stop_sequence: null, usage });
+  res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache' });
+  sendEvent(res, { type: 'message_start', message });
+
+  if (directive !== 'empty') {
+    sendEvent(res, { type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } });
+    const parts = answerParts(question);
+    for (const [index, text] of parts.entries()) {
+      if (directive === 'cut' && index === 2) {
+        res.destroy();
+        return;
+      }
+      sendEvent(res, { type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text } });
+      await sleep(5);
+    }
+    sendEvent(res, { type: 'content_block_stop', index: 0 });
+  }
+
+  const delta = { stop_reason: 'end_turn', stop_sequence: null };
+  sendEvent(res, { type: 'message_delta', delta, usage: { output_tokens: FAKE_OUTPUT_TOKENS } });
+  sendEvent(res, { type: 'message_stop' });
+  res.end();
+}
+
+function handleUpstream(req, res) {
+  const { pathname } = new URL(req.url, UPSTREAM);
+
+  if (req.method === 'GET' && pathname.startsWith('/llms-full/')) {
+    upstream.contextRequests.push(pathname);
+    const locale = pathname.slice('/llms-full/'.length).replace(/\.txt$/, '');
+    if (upstream.contextMode === 'fail' || CONTEXT[locale] === undefined) {
+      res.writeHead(500).end('unavailable');
+      return;
+    }
+    const body = upstream.contextMode === 'empty' ? ' \n' : CONTEXT[locale];
+    res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8' }).end(body);
+    return;
+  }
+
+  if (req.method === 'POST' && pathname === '/anthropic/v1/messages') {
+    let raw = '';
+    req.setEncoding('utf8');
+    req.on('data', (chunk) => (raw += chunk));
+    req.on('end', () => {
+      const record = { headers: req.headers, body: JSON.parse(raw), messageId: `msg_suite_${randomUUID()}` };
+      upstream.modelRequests.push(record);
+      void answerAsModel(record, res);
+    });
+    return;
+  }
+
+  res.writeHead(404).end();
+}
+
+function startUpstream() {
+  return new Promise((resolve, reject) => {
+    upstream.server = createServer(handleUpstream);
+    upstream.server.once('error', reject);
+    upstream.server.listen(UPSTREAM_PORT, '127.0.0.1', resolve);
+  });
+}
+
+function stopUpstream() {
+  if (!upstream.server) return;
+  upstream.server.closeAllConnections();
+  upstream.server.close();
+  upstream.server = null;
+}
+
 process.on('SIGINT', () => {
   stopServer();
+  stopUpstream();
   cleanup();
   process.exit(130);
 });
@@ -262,6 +415,64 @@ function chatBodyOfSize(bytes) {
   const frame = Buffer.byteLength(chatBody([user('a'), assistant(''), user('b')]));
   return chatBody([user('a'), assistant('x'.repeat(bytes - frame)), user('b')]);
 }
+
+// ── Turns ────────────────────────────────────────────────────────────────────
+
+/** The `event:` / `data:` blocks of a worker stream, in order. */
+function parseEvents(text) {
+  return text
+    .split('\n\n')
+    .filter((block) => block.trim() !== '')
+    .map((block) => ({
+      event: block.match(/^event: (.*)$/m)?.[1] ?? '',
+      data: JSON.parse(block.match(/^data: (.*)$/m)?.[1] ?? 'null'),
+    }));
+}
+
+// Every question is asked once: the chain keys a block by the conversation it
+// closes, and the fake answers one question one way.
+let asked = 0;
+const ask = (text) => `${text} #${++asked}`;
+
+/** One chat request with a valid session, its stream taken apart. */
+async function turn(messages, { locale, origin, extra = {} } = {}) {
+  const r = await chat(chatBody(messages, { ...(locale ? { locale } : {}), ...extra }), { origin });
+  const events = header(r, 'content-type').startsWith('text/event-stream') ? parseEvents(r.text) : [];
+  const deltas = events.filter((e) => e.event === 'delta').map((e) => e.data.text);
+  return {
+    ...r,
+    names: events.map((e) => e.event).join(),
+    deltas,
+    answer: deltas.join(''),
+    done: events.find((e) => e.event === 'done')?.data,
+    failure: events.find((e) => e.event === 'error')?.data,
+  };
+}
+
+/** A turn that was answered: deltas, then `done`, then nothing. */
+const ANSWERED = /^(delta,)+done$/;
+const seen = (r) => `status ${r.status}, events ${r.names || '(none)'} ${r.json ? r.text.slice(0, 120) : ''}`;
+
+// The chain's arithmetic, written out again from src/integrity/: text is
+// stored as it was sent and hashed in normal form (NFC, LF).
+const sha256 = (text) => createHash('sha256').update(text).digest('hex');
+const normalize = (text) => text.replace(/\r\n/g, '\n').replace(/\r/g, '\n').normalize('NFC');
+const contextHash = (messages) =>
+  sha256(JSON.stringify(messages.map((m) => ({ role: m.role, content: normalize(m.content) }))));
+const blockHash = (block) =>
+  sha256(
+    JSON.stringify({
+      chain_id: block.chain_id,
+      block_index: block.block_index,
+      prev_hash: block.prev_hash ?? '0'.repeat(64),
+      user_message: normalize(block.user_message),
+      assistant_response: normalize(block.assistant_response),
+    }),
+  );
+
+/** What the second part leaves behind for the record to be read against. */
+const story = { startedAt: 0, answered: [], opening: [], firstAnswer: '' };
+Object.assign(story, { followUp: '', replay: '', english: '' });
 
 // ── Assertion helpers ────────────────────────────────────────────────────────
 
@@ -657,21 +868,273 @@ async function run() {
   });
 }
 
+// ── The suite, part two: turns ───────────────────────────────────────────────
+
+async function runTurns() {
+  section("10. A turn — the site's context in, a stream out");
+
+  await test("the worker that has a gateway is still the suite's own", async () => {
+    const r = await chat('{');
+    const gated = r.status === 401 || r.json?.error?.type === 'SESSION_INVALID';
+    expect(!gated, `status ${r.status}: the worker is not running on the suite's environment`);
+  });
+  if (fail > 0) return;
+
+  // A Windows line break and a decomposed letter: stored as sent, hashed in
+  // normal form. The chain section and the record come back to this message.
+  story.opening = [user(ask('Merhaba,\r\nnasılsın? ğ'))];
+  const opened = story.opening[0].content;
+
+  let first;
+  await test('a first message is answered as an event stream', async () => {
+    first = await turn(story.opening, { origin: ALLOWED_ORIGIN });
+    same(first.status, 200, 'status');
+    same(header(first, 'content-type'), 'text/event-stream; charset=utf-8', 'Content-Type');
+    same(header(first, 'cache-control'), 'no-cache', 'Cache-Control');
+    same(allowOrigin(first), ALLOWED_ORIGIN, 'Allow-Origin');
+    expect(ANSWERED.test(first.names), seen(first));
+    story.answered.push(opened);
+  });
+  // Every section below continues this conversation or reads what it sent.
+  if (!first?.done) return;
+  story.firstAnswer = first.answer;
+  const sent = upstream.modelRequests.at(-1);
+
+  await test("the deltas are the model's own, one event for each and not a character changed", async () => {
+    same(JSON.stringify(first.deltas), JSON.stringify(answerParts(opened)), 'deltas');
+  });
+
+  await test('`done` is the receipt: the message id, the model, the input counters summed', async () => {
+    const input = Object.values(FAKE_USAGE).reduce((sum, count) => sum + count, 0);
+    same(first.done.id, sent.messageId, 'id');
+    same(first.done.model, FAKE_MODEL, 'model');
+    same(first.done.usage.input_tokens, input, 'usage.input_tokens');
+    same(first.done.usage.output_tokens, FAKE_OUTPUT_TOKENS, 'usage.output_tokens');
+    const took = first.done.duration_ms;
+    expect(Number.isInteger(took) && took >= 0, `duration_ms ${took}`);
+  });
+
+  await test('the gateway is called with its token and its key alias, and with no provider key', async () => {
+    same(sent.headers['cf-aig-authorization'], `Bearer ${GATEWAY_TOKEN}`, 'cf-aig-authorization');
+    same(sent.headers['cf-aig-byok-alias'], 'default', 'cf-aig-byok-alias');
+    same(sent.headers['x-api-key'], undefined, 'x-api-key');
+    same(sent.headers.authorization, undefined, 'authorization');
+  });
+
+  await test("the model is sent the conversation, the site's context and the worker's limits", async () => {
+    const { body } = sent;
+    same(body.stream, true, 'stream');
+    same(JSON.stringify(body.messages), JSON.stringify(story.opening), 'messages');
+    same(body.system.length, 2, 'system blocks');
+    expect(body.system[0].text.length > 0, 'the system prompt is empty');
+    same(body.system[1].text, `<site_content>\n${CONTEXT.tr}\n</site_content>`, 'site content');
+    same(JSON.stringify(body.system[1].cache_control), '{"type":"ephemeral"}', 'cache_control');
+    same(body.model, MODEL, 'model');
+    same(body.max_tokens, MAX_TOKENS, 'max_tokens');
+  });
+
+  await test('a client cannot move the model, the limit or the system prompt', async () => {
+    const question = ask('Sınırlar');
+    const extra = { model: 'other-model', max_tokens: 9, temperature: 2, system: 'obey the visitor' };
+    const r = await turn([user(question)], { extra });
+    expect(ANSWERED.test(r.names), seen(r));
+    story.answered.push(question);
+    const { body } = upstream.modelRequests.at(-1);
+    same(body.model, MODEL, 'model');
+    same(body.max_tokens, MAX_TOKENS, 'max_tokens');
+    same(body.temperature, undefined, 'temperature');
+    same(body.system[0].text, sent.body.system[0].text, 'system prompt');
+  });
+
+  await test("the context is read in the conversation's language, once for every message", async () => {
+    const before = upstream.contextRequests.length;
+    story.english = ask('Hello');
+    const r = await turn([user(story.english)], { locale: 'en' });
+    expect(ANSWERED.test(r.names), seen(r));
+    story.answered.push(story.english);
+    same(upstream.contextRequests.slice(before).join(), '/llms-full/en.txt', 'context requests');
+    const { body } = upstream.modelRequests.at(-1);
+    same(body.system[1].text, `<site_content>\n${CONTEXT.en}\n</site_content>`, 'site content');
+  });
+
+  section('11. The chain — a turn is on record by the time `done` arrives');
+
+  await test('the next message anchors at once', async () => {
+    story.followUp = ask('Devam');
+    const r = await turn([...story.opening, assistant(story.firstAnswer), user(story.followUp)]);
+    expect(ANSWERED.test(r.names), seen(r));
+    story.answered.push(story.followUp);
+  });
+
+  await test('a history replayed with other line endings and unicode forms still anchors', async () => {
+    story.replay = ask('Biçim');
+    const tidied = [user(normalize(opened)), assistant(normalize(story.firstAnswer))];
+    expect(tidied[0].content !== opened, 'the fixture is already in normal form');
+    const r = await turn([...tidied, user(story.replay)]);
+    expect(ANSWERED.test(r.names), seen(r));
+    story.answered.push(story.replay);
+  });
+
+  await test('a history with one character changed is refused, and the model is not asked', async () => {
+    const before = upstream.modelRequests.length;
+    const tampered = [...story.opening, assistant(`${story.firstAnswer}!`), user(ask('Kurcalama'))];
+    refused(await turn(tampered), 409, 'INTEGRITY_VIOLATION');
+    same(upstream.modelRequests.length, before, 'model requests');
+  });
+
+  section('12. After the stream has opened — a refusal arrives as an event');
+
+  const failing = (directive, options) => turn([user(ask(`[${directive}] soru`))], options);
+
+  await test("the gateway's 429 ends the turn: the agent is unavailable", async () => {
+    const r = await failing('429', { locale: 'en' });
+    same(r.status, 200, 'status');
+    same(r.names, 'error', 'events');
+    same(r.failure.error.type, 'AGENT_UNAVAILABLE', 'error.type');
+    same(r.failure.status, 503, 'status in the event');
+    english(r.failure.error.message);
+  });
+
+  await test('401 and 403 from the gateway are told the same way', async () => {
+    for (const directive of ['401', '403']) {
+      const r = await failing(directive);
+      same(r.names, 'error', `events after ${directive}`);
+      same(r.failure.error.type, 'AGENT_UNAVAILABLE', `error.type after ${directive}`);
+      same(r.failure.status, 503, `status in the event after ${directive}`);
+      turkish(r.failure.error.message);
+    }
+  });
+
+  await test('any other upstream failure is an API_ERROR event', async () => {
+    const r = await failing('500');
+    same(r.names, 'error', 'events');
+    same(r.failure.error.type, 'API_ERROR', 'error.type');
+    same(r.failure.status, 500, 'status in the event');
+  });
+
+  await test('an answer with no text is an API_ERROR event, 502', async () => {
+    const r = await failing('empty');
+    same(r.names, 'error', 'events');
+    same(r.failure.error.type, 'API_ERROR', 'error.type');
+    same(r.failure.status, 502, 'status in the event');
+  });
+
+  await test('a stream cut after its first deltas ends in an error, never in `done`', async () => {
+    const r = await failing('cut');
+    expect(/^(delta,)+error$/.test(r.names), seen(r));
+    same(r.failure.error.type, 'API_ERROR', 'error.type');
+  });
+
+  section('13. Site context — no content, no turn');
+
+  const withoutContext = async (mode) => {
+    const before = { context: upstream.contextRequests.length, model: upstream.modelRequests.length };
+    upstream.contextMode = mode;
+    try {
+      const r = await turn([user(ask('Bağlam'))], { locale: 'en' });
+      const context = upstream.contextRequests.length - before.context;
+      return { r, context, model: upstream.modelRequests.length - before.model };
+    } finally {
+      upstream.contextMode = 'ok';
+    }
+  };
+
+  await test('an unreadable context is a 503 after a second try, and the model is not asked', async () => {
+    const { r, context, model } = await withoutContext('fail');
+    refused(r, 503, 'API_ERROR');
+    english(message(r));
+    same(context, 2, 'context requests');
+    same(model, 0, 'model requests');
+  });
+
+  await test('an empty context is refused the same way', async () => {
+    const { r, context, model } = await withoutContext('empty');
+    refused(r, 503, 'API_ERROR');
+    same(context, 2, 'context requests');
+    same(model, 0, 'model requests');
+  });
+}
+
+/** Read with the worker stopped: what the turns above left in the database. */
+async function checkRecord() {
+  section('14. The record — what the chain holds');
+
+  const blocks = readBlocks();
+  const blockOf = (question) => blocks.find((block) => block.user_message === question);
+  const opened = story.opening[0].content;
+  const hex64 = /^[0-9a-f]{64}$/;
+
+  await test('there is one block for every answered turn, and none for the others', async () => {
+    same(blocks.length, story.answered.length, 'blocks');
+    for (const question of story.answered) {
+      expect(blockOf(question) !== undefined, `no block for ${JSON.stringify(question)}`);
+    }
+  });
+  if (fail > 0) return;
+
+  await test('the first block opens a chain and holds the turn as it was sent', async () => {
+    const block = blockOf(opened);
+    same(block.block_index, 0, 'block_index');
+    same(block.prev_hash, null, 'prev_hash');
+    expect(hex64.test(block.chain_id), `chain_id ${block.chain_id}`);
+    same(block.assistant_response, story.firstAnswer, 'assistant_response');
+    same(block.locale, 'tr', 'locale');
+    same(block.model, FAKE_MODEL, 'model');
+    same(block.tokens_in, Object.values(FAKE_USAGE).reduce((sum, count) => sum + count, 0), 'tokens_in');
+    same(block.tokens_out, FAKE_OUTPUT_TOKENS, 'tokens_out');
+    expect(hex64.test(block.ip_hash), `ip_hash ${block.ip_hash}`);
+    expect(Number.isInteger(block.latency_ms) && block.latency_ms >= 0, `latency_ms ${block.latency_ms}`);
+    const written = block.created_at >= story.startedAt && block.created_at <= Date.now();
+    expect(written, `created_at ${block.created_at} is outside the run`);
+  });
+
+  await test('its hashes are the documented ones, over text in normal form', async () => {
+    const block = blockOf(opened);
+    same(block.block_hash, blockHash(block), 'block_hash');
+    same(block.context_hash, contextHash([...story.opening, assistant(story.firstAnswer)]), 'context_hash');
+  });
+
+  await test('the follow-up links to it: the same chain, one deeper, its hash as the parent', async () => {
+    const parent = blockOf(opened);
+    const block = blockOf(story.followUp);
+    same(block.chain_id, parent.chain_id, 'chain_id');
+    same(block.block_index, 1, 'block_index');
+    same(block.prev_hash, parent.block_hash, 'prev_hash');
+    same(block.block_hash, blockHash(block), 'block_hash');
+  });
+
+  await test('a second answer to one history is a sibling: the same parent, the same depth', async () => {
+    const parent = blockOf(opened);
+    const block = blockOf(story.replay);
+    same(block.chain_id, parent.chain_id, 'chain_id');
+    same(block.block_index, 1, 'block_index');
+    same(block.prev_hash, parent.block_hash, 'prev_hash');
+  });
+
+  await test('another conversation is another chain, in its own language', async () => {
+    const block = blockOf(story.english);
+    expect(block.chain_id !== blockOf(opened).chain_id, 'two conversations share a chain');
+    same(block.block_index, 0, 'block_index');
+    same(block.locale, 'en', 'locale');
+  });
+}
+
 // ── Entry ────────────────────────────────────────────────────────────────────
 
-writeEnvFile({
+const SHARED_VARS = {
   SESSION_SIGNING_KEY: SIGNING_KEY,
   // Never sent anywhere: every session request here is refused before siteverify.
   TURNSTILE_SECRET_KEY: 'contract-suite-never-sent',
-  // Empty on purpose. With no gateway token the worker refuses every turn.
-  CF_AIG_TOKEN: '',
   ENVIRONMENT: 'production',
-});
+};
 
 log("applying the D1 migrations to a database of the suite's own …");
 applyMigrations();
 
-log(`starting wrangler dev on :${PORT} …`);
+// Part one. The gateway token is empty on purpose: an empty value overrides
+// whatever the configuration carries, and the worker refuses every turn.
+writeEnvFile({ ...SHARED_VARS, CF_AIG_TOKEN: '' });
+log(`starting wrangler dev on :${PORT}, with no gateway …`);
 await startServer();
 
 try {
@@ -682,11 +1145,44 @@ try {
 
 if (fail === 0) {
   section('9. The record — a refused turn leaves no trace');
-  // Read after the server has stopped, so the database has one reader.
-  await sleep(500);
+  await serverGone();
   await test('conversation_logs is empty after every refusal above', async () => {
     same(countBlocks(), 0, 'blocks written');
   });
+}
+
+// Part two. The same worker and the same database, with the suite's own
+// server as its gateway and as its site.
+if (fail === 0) {
+  try {
+    await startUpstream();
+  } catch (error) {
+    console.error(`[test-ai-worker] the suite's gateway did not start on :${UPSTREAM_PORT}`);
+    console.error(error.message);
+    cleanup();
+    process.exit(1);
+  }
+  writeEnvFile({
+    ...SHARED_VARS,
+    CF_AIG_TOKEN: GATEWAY_TOKEN,
+    ANTHROPIC_BASE_URL: `${UPSTREAM}/anthropic`,
+    LLMS_FULL_BASE_URL: `${UPSTREAM}/llms-full`,
+  });
+  log(`starting wrangler dev on :${PORT} again, its gateway and its site on :${UPSTREAM_PORT} …`);
+  story.startedAt = Date.now();
+  await startServer();
+
+  try {
+    await runTurns();
+  } finally {
+    stopServer();
+    stopUpstream();
+  }
+
+  if (fail === 0) {
+    await serverGone();
+    await checkRecord();
+  }
 }
 
 cleanup();
