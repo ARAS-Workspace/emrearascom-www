@@ -1,10 +1,9 @@
 name: Test ai-worker
 
 # Every push proves the worker still type-checks, still bundles, that its D1
-# migrations still apply to an empty database, and that its request pipeline
-# still answers as its contract suite describes. Deploy ai-worker calls this
-# same workflow (workflow_call) ahead of its deploy job, so the steps exist
-# once.
+# migrations still apply to an empty database, and that it still answers as
+# its suites describe. Deploy ai-worker calls this same workflow
+# (workflow_call) ahead of its deploy job, so the steps exist once.
 on:
   push:
   workflow_call:
@@ -14,7 +13,7 @@ permissions:
 
 jobs:
   test:
-    name: Typecheck, bundle, migrations and contract
+    name: Typecheck, bundle, migrations and tests
     # No deploy credentials are read here, so a GitHub-hosted runner is enough.
     runs-on: ubuntu-26.04
     # A newer push to the same ref supersedes the run before it. A run that a
@@ -71,10 +70,10 @@ jobs:
         # migrations.
         run: npx wrangler d1 execute emrearas-ai-logs --local --command "SELECT count(*) AS blocks FROM conversation_logs"
 
-      - name: Test the worker contract
+      - name: Test the worker
         # The worker's handler, called inside the Workers runtime by Vitest,
-        # with bindings the configuration pins and a database of the suite's
-        # own. No server is started and no credentials are read. The gateway
-        # and the site the worker calls are answered inside the suite, and a
-        # call to anything else fails it.
-        run: npm run test:contract
+        # with bindings the configuration pins and a database for each suite.
+        # No server is started and no credentials are read. The gateway, the
+        # site and Turnstile's siteverify are answered inside the suites, and
+        # a call to anything else fails the run.
+        run: npm test
