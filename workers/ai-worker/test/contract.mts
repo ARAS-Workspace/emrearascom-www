@@ -34,10 +34,11 @@
  * pins, so a developer's .dev.vars cannot move them. In the first part the
  * gateway token is blank, so no turn can reach a model. In the second, the two
  * addresses the worker calls during a turn — its gateway and its site — are
- * answered in this file, by a fake that speaks the model's streaming protocol
- * and serves the context files. A call to any other address is refused where
- * it is made and fails the run. The suite signs its own session tokens with
- * the key the configuration generates, so nothing asks Turnstile either.
+ * answered by the harness the suites share (harness.mts), by a fake that
+ * speaks the model's streaming protocol and serves the context files. A call
+ * to any other address is refused where it is made and fails the run. The
+ * suite signs its own session tokens with the key the configuration generates,
+ * so nothing asks Turnstile either.
  *
  * What it does not see is the worker behind an HTTP server: the bundle
  * wrangler builds, and what the runtime does to a request that is refused
@@ -52,422 +53,75 @@
  *   npm run test:contract -- -t "3. Session gate"   # one section of the first part
  */
 
-import { createHash, createHmac, randomBytes, randomUUID } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 
 import { applyD1Migrations } from 'cloudflare:test';
 import { env } from 'cloudflare:workers';
-import { afterAll, beforeAll, beforeEach, describe, test, vi } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, test } from 'vitest';
 
 import { CONFIG } from '../src/config';
-import worker from '../src/index';
-import type { Env } from '../src/types';
 
-// The worker's address in a request. Nothing listens on it: the handler is
-// called in place, with a request typed as the runtime hands one over.
-const BASE = 'https://ai-worker.test';
-const IncomingRequest = Request<unknown, IncomingRequestCfProperties>;
+import {
+  ALLOWED_ORIGIN,
+  ANSWERED,
+  CHAT,
+  CONTEXT,
+  DATABASE,
+  DEV_ORIGIN,
+  FAKE_MODEL,
+  FAKE_OUTPUT_TOKENS,
+  FAKE_USAGE,
+  FOREIGN_ORIGIN,
+  GATEWAY_TOKEN,
+  MAX_BODY_BYTES,
+  MAX_MESSAGE_BYTES,
+  MAX_TOKENS,
+  MODEL,
+  SESSION,
+  SIGNING_KEY,
+  WITH_GATEWAY,
+  allowOrigin,
+  answerParts,
+  ask,
+  assistant,
+  b64url,
+  call,
+  chat,
+  chatBody,
+  chunked,
+  countBlocks,
+  english,
+  expect,
+  fields,
+  header,
+  hello,
+  message,
+  mintToken,
+  readBlocks,
+  refused,
+  same,
+  seen,
+  turkish,
+  turn,
+  upstream,
+  useBindings,
+  user,
+} from './harness.mts';
+import type { Block, Message, ModelRequest, Turn, TurnOptions } from './harness.mts';
 
-// The worker's own configuration, read where the worker reads it: the two
-// endpoints, the limits on what a client may send, what the model is asked
-// for, and the origins that may call. What the contract
-// promises about them is said once, in the first section.
-const { chat: CHAT, session: SESSION } = CONFIG.endpoints;
-const MAX_BODY_BYTES = CONFIG.validation.maxRequestBodySize;
-const MAX_MESSAGE_BYTES = CONFIG.validation.maxMessageLength;
-const MODEL = CONFIG.claude.model;
-const MAX_TOKENS = CONFIG.claude.maxTokens;
-
-const [ALLOWED_ORIGIN] = CONFIG.cors.allowedOrigins;
-const [DEV_ORIGIN] = CONFIG.cors.devOrigins;
-const FOREIGN_ORIGIN = 'https://example.com';
-
-// The suite's own gateway and site, for the second part. The name resolves
-// nowhere: both are answered in this file.
-const UPSTREAM = 'https://suite-upstream.test';
-const GATEWAY_TOKEN = 'suite-gateway-token';
-
-// ── What travels ─────────────────────────────────────────────────────────────
-// Typed as the contract states it, the way the worker types what it parses.
-// The assertions are what hold the worker to these shapes: a field that is
-// not there fails them when the suite runs, not when it compiles.
-
-interface Message {
-  role: 'user' | 'assistant';
-  content: string;
-}
-
-/** The error envelope: `{ error: { type, message, details? }, status }`. */
-interface Envelope {
-  error: { type: string; message: string; details: { field: string; message: string }[] };
-  status: number;
-}
-
-/** A response of the worker, read to its end. */
-interface Called {
-  status: number;
-  headers: Headers;
-  text: string;
-  json: Envelope | null;
-  answeredAt: number;
-}
-
-/**
- * A chat response with its stream taken apart. `done` is there on a turn that
- * was answered and `failure` on one that was not: a test says which it expects
- * through `names` before it reads either.
- */
-interface Turn extends Called {
-  names: string;
-  deltas: string[];
-  answer: string;
-  done: {
-    id: string;
-    model: string;
-    usage: { input_tokens: number; output_tokens: number };
-    duration_ms: number;
-  };
-  failure: { error: { type: string; message: string }; status: number };
-}
-
-/** What the worker sent the model, as the fake received it. */
-interface ModelRequest {
-  headers: Record<string, string | undefined>;
-  body: {
-    stream: boolean;
-    model: string;
-    max_tokens: number;
-    temperature?: number;
-    system: { type: string; text: string; cache_control?: { type: string } }[];
-    messages: Message[];
-  };
-  messageId: string;
-}
-
-/** One row of conversation_logs (migrations/0001), as this worker writes it. */
-interface Block {
-  id: number;
-  chain_id: string;
-  block_hash: string;
-  prev_hash: string | null;
-  block_index: number;
-  context_hash: string;
-  user_message: string;
-  assistant_response: string;
-  locale: string;
-  ip_hash: string;
-  model: string;
-  tokens_in: number;
-  tokens_out: number;
-  latency_ms: number;
-  created_at: number;
-}
-
-// ── The suite's own bindings ─────────────────────────────────────────────────
-// vitest.config.mts pins every variable the worker reads: a signing key it
-// generates for the run, production, and no gateway token. Those are the first
-// part's. The second part adds a gateway and a site of the suite's own.
-
-const SIGNING_KEY = env.SESSION_SIGNING_KEY;
-const DATABASE = env.AI_LOGS_DB;
-
-const WITHOUT_GATEWAY: Env = env;
-const WITH_GATEWAY: Env = {
-  ...env,
-  CF_AIG_TOKEN: GATEWAY_TOKEN,
-  ANTHROPIC_BASE_URL: `${UPSTREAM}/anthropic`,
-  LLMS_FULL_BASE_URL: `${UPSTREAM}/llms-full`,
-};
-
-/** What the worker is called with: the first part's bindings until the second opens. */
-let bindings = WITHOUT_GATEWAY;
-
-async function countBlocks(): Promise<number> {
-  const counted = DATABASE.prepare('SELECT count(*) AS blocks FROM conversation_logs');
-  const row = await counted.first<{ blocks: number }>();
-  return row?.blocks ?? -1;
-}
-
-async function readBlocks(): Promise<Block[]> {
-  const { results } = await DATABASE.prepare('SELECT * FROM conversation_logs ORDER BY id').all<Block>();
-  return results;
-}
-
-const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
-
-// ── The suite's own gateway and site ─────────────────────────────────────────
-// One function answers both hosts the worker calls during a turn, in place of
-// `fetch` while the worker handles a request. As the gateway it speaks the
-// model's streaming protocol (the events and the error bodies
-// @anthropic-ai/sdk reads); as the site it serves the two context files. It
-// keeps every request it receives, and the first word of the visitor's last
-// message can ask it to misbehave: `[429]`, `[401]`, `[403]`, `[500]`,
-// `[empty]`, `[cut]`.
-
-const CONTEXT: Record<string, string> = {
-  tr: '# Sahte site\n\nBağlam: çay ve ışık.\n',
-  en: '# Fake site\n\nContext: tea and light.\n',
-};
-const FAKE_MODEL = 'suite-model';
-const FAKE_USAGE = { input_tokens: 25, cache_creation_input_tokens: 4000, cache_read_input_tokens: 300 };
-const FAKE_OUTPUT_TOKENS = 17;
-const UPSTREAM_ERRORS: Record<string, string> = {
-  429: 'rate_limit_error',
-  401: 'authentication_error',
-  403: 'permission_error',
-  500: 'api_error',
-};
-
-/**
- * What the fake says to a message, in the pieces it streams them in. The
- * leading and trailing spaces, the line break and the echoed question are
- * there to be carried through untouched.
- */
-const answerParts = (question: string) => [' Yanıt', ': ', question, '\n', 'ikinci satır ✓', ' '];
-
-interface Upstream {
-  contextMode: 'ok' | 'fail' | 'empty';
-  contextRequests: string[];
-  modelRequests: ModelRequest[];
-  /** Calls to anything that is neither the gateway nor the site. */
-  strays: string[];
-}
-
-const upstream: Upstream = { contextMode: 'ok', contextRequests: [], modelRequests: [], strays: [] };
-
-const encoder = new TextEncoder();
-const eventOf = (data: Record<string, unknown> & { type: string }) =>
-  encoder.encode(`event: ${data.type}\ndata: ${JSON.stringify(data)}\n\n`);
-
-function answerAsModel(record: ModelRequest): Response {
-  const question = record.body.messages.at(-1)?.content ?? '';
-  const directive = question.match(/^\[(\w+)]/)?.[1] ?? '';
-
-  if (UPSTREAM_ERRORS[directive]) {
-    const error = { type: UPSTREAM_ERRORS[directive], message: 'refused by the suite' };
-    const headers = { 'content-type': 'application/json', 'request-id': record.messageId };
-    const body = JSON.stringify({ type: 'error', error, request_id: record.messageId });
-    return new Response(body, { status: Number(directive), headers });
-  }
-
-  const usage = { ...FAKE_USAGE, output_tokens: 1 };
-  const message = { id: record.messageId, type: 'message', role: 'assistant', model: FAKE_MODEL };
-  Object.assign(message, { content: [], stop_reason: null, stop_sequence: null, usage });
-
-  const stream = new ReadableStream<Uint8Array>({
-    async start(controller) {
-      const send = (data: Parameters<typeof eventOf>[0]) => controller.enqueue(eventOf(data));
-      send({ type: 'message_start', message });
-
-      if (directive !== 'empty') {
-        send({ type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } });
-        for (const [index, text] of answerParts(question).entries()) {
-          if (directive === 'cut' && index === 2) {
-            controller.error(new Error('the suite cut the stream'));
-            return;
-          }
-          send({ type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text } });
-          await sleep(5);
-        }
-        send({ type: 'content_block_stop', index: 0 });
-      }
-
-      const delta = { stop_reason: 'end_turn', stop_sequence: null };
-      send({ type: 'message_delta', delta, usage: { output_tokens: FAKE_OUTPUT_TOKENS } });
-      send({ type: 'message_stop' });
-      controller.close();
-    },
-  });
-
-  const headers = { 'content-type': 'text/event-stream', 'cache-control': 'no-cache' };
-  return new Response(stream, { headers });
-}
-
-async function answerOutbound(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
-  const url = new URL(typeof input === 'string' || input instanceof URL ? input : input.url);
-  const method = init?.method ?? 'GET';
-  const ours = url.origin === UPSTREAM;
-
-  if (ours && method === 'GET' && url.pathname.startsWith('/llms-full/')) {
-    upstream.contextRequests.push(url.pathname);
-    const locale = url.pathname.slice('/llms-full/'.length).replace(/\.txt$/, '');
-    if (upstream.contextMode === 'fail' || CONTEXT[locale] === undefined) {
-      return new Response('unavailable', { status: 500 });
-    }
-    const body = upstream.contextMode === 'empty' ? ' \n' : CONTEXT[locale];
-    return new Response(body, { headers: { 'content-type': 'text/plain; charset=utf-8' } });
-  }
-
-  if (ours && method === 'POST' && url.pathname === '/anthropic/v1/messages') {
-    const record: ModelRequest = {
-      headers: Object.fromEntries(new Headers(init?.headers)),
-      body: JSON.parse(String(init?.body)) as ModelRequest['body'],
-      messageId: `msg_suite_${randomUUID()}`,
-    };
-    upstream.modelRequests.push(record);
-    return answerAsModel(record);
-  }
-
-  // Neither the gateway nor the site. It is refused here, and the run fails on
-  // it at the end (see `afterAll`).
-  upstream.strays.push(`${method} ${url.href}`);
-  throw new TypeError(`the suite does not answer ${method} ${url.href}`);
-}
-
-// ── Requests ─────────────────────────────────────────────────────────────────
-
-function b64url(value: string | Buffer): string {
-  return (typeof value === 'string' ? Buffer.from(value) : value).toString('base64url');
-}
-
-/**
- * A session token in the worker's own format (src/session/token.ts):
- * base64url(payload) + '.' + base64url(HMAC-SHA-256 over the encoded payload).
- * Written out again here rather than imported, so a change to the wire format
- * shows up as a failure instead of travelling along silently.
- */
-function mintToken(payload: Record<string, unknown> = {}, key: string = SIGNING_KEY): string {
-  const now = Math.floor(Date.now() / 1000);
-  const encoded = b64url(JSON.stringify({ sid: randomUUID(), iat: now, exp: now + 600, ...payload }));
-  return `${encoded}.${b64url(createHmac('sha256', key).update(encoded).digest())}`;
-}
-
-interface ChunkOptions {
-  size?: number;
-  pauseMs?: number;
-  sent?: { lastChunkAt?: number };
-}
-
-/**
- * A body that arrives in pieces and declares no length. With a pause between
- * the pieces the upload is still arriving while the worker reads it;
- * `sent.lastChunkAt` then records when its last piece was handed over.
- */
-function chunked(text: string, { size = 16384, pauseMs = 0, sent = {} }: ChunkOptions = {}) {
-  const bytes = Buffer.from(text);
-  let offset = 0;
-  return new ReadableStream<Uint8Array>({
-    async pull(controller) {
-      if (offset >= bytes.length) {
-        controller.close();
-        return;
-      }
-      if (pauseMs > 0) await sleep(pauseMs);
-      controller.enqueue(bytes.subarray(offset, offset + size));
-      offset += size;
-      if (offset >= bytes.length) sent.lastChunkAt = performance.now();
-    },
-  });
-}
-
-interface CallOptions {
-  method?: string;
-  token?: string;
-  origin?: string;
-  headers?: Record<string, string>;
-  body?: string | ReadableStream<Uint8Array>;
-  /** For `chat`: the chat endpoint under another address, a query string say. */
-  path?: string;
-}
-
-/**
- * One request to the worker: its handler, called with the request and the
- * bindings of the part that is running. A body given as text declares its
- * length, as a client that holds the whole body does; a body given as a
- * stream declares none.
- */
-async function call(pathname: string, options: CallOptions = {}): Promise<Called> {
-  const { method = 'POST', token, origin, headers = {}, body } = options;
-  const requestHeaders = { ...headers };
-  if (token !== undefined) requestHeaders.Authorization = `Bearer ${token}`;
-  if (origin !== undefined) requestHeaders.Origin = origin;
-  if (typeof body === 'string') {
-    requestHeaders['Content-Type'] ??= 'application/json';
-    requestHeaders['Content-Length'] = String(Buffer.byteLength(body));
-  }
-  const request = new IncomingRequest(BASE + pathname, { method, headers: requestHeaders, body });
-
-  const outbound = vi.spyOn(globalThis, 'fetch').mockImplementation(answerOutbound);
-  try {
-    const res = await worker.fetch(request, bindings);
-    const answeredAt = performance.now();
-    const text = await res.text();
-    let json: Envelope | null = null;
-    try {
-      json = JSON.parse(text) as Envelope;
-    } catch {
-      // not JSON; the assertions say so where it matters
-    }
-    return { status: res.status, headers: res.headers, text, json, answeredAt };
-  } finally {
-    outbound.mockRestore();
-  }
-}
-
-/** A chat request that carries a fresh, valid session. */
-const chat = (body?: CallOptions['body'], options: CallOptions = {}) =>
-  call(options.path ?? CHAT, { token: mintToken(), body, ...options });
-
-const user = (content: string): Message => ({ role: 'user', content });
-const assistant = (content: string): Message => ({ role: 'assistant', content });
-/** `messages` is whatever a test wants to send, the malformed included. */
-const chatBody = (messages: unknown[], extra: Record<string, unknown> = {}) =>
-  JSON.stringify({ messages, ...extra });
+// ── This file's own fixtures ─────────────────────────────────────────────────
+// What only this story needs. Everything the suites share — the bindings, the
+// fake gateway and site, the requests, the turns, the assertions — is in
+// harness.mts.
 
 /** A history the worker has never recorded. */
 const UNRECORDED = [user('a'), assistant('b'), user('c')];
-
-/** A first message, well formed. */
-const hello = chatBody([user('Merhaba')]);
 
 /** A well-formed chat body of exactly `bytes` bytes, padded in an assistant turn. */
 function chatBodyOfSize(bytes: number): string {
   const frame = Buffer.byteLength(chatBody([user('a'), assistant(''), user('b')]));
   return chatBody([user('a'), assistant('x'.repeat(bytes - frame)), user('b')]);
 }
-
-// ── Turns ────────────────────────────────────────────────────────────────────
-
-/** The `event:` / `data:` blocks of a worker stream, in order. */
-function parseEvents(text: string): { event: string; data: unknown }[] {
-  return text
-    .split('\n\n')
-    .filter((block) => block.trim() !== '')
-    .map((block) => ({
-      event: block.match(/^event: (.*)$/m)?.[1] ?? '',
-      data: JSON.parse(block.match(/^data: (.*)$/m)?.[1] ?? 'null') as unknown,
-    }));
-}
-
-// Every question is asked once: the chain keys a block by the conversation it
-// closes, and the fake answers one question one way.
-let asked = 0;
-const ask = (text: string) => `${text} #${++asked}`;
-
-interface TurnOptions {
-  locale?: string;
-  origin?: string;
-  extra?: Record<string, unknown>;
-}
-
-/** One chat request with a valid session, its stream taken apart. */
-async function turn(messages: unknown[], { locale, origin, extra = {} }: TurnOptions = {}): Promise<Turn> {
-  const r = await chat(chatBody(messages, { ...(locale ? { locale } : {}), ...extra }), { origin });
-  const events = header(r, 'content-type').startsWith('text/event-stream') ? parseEvents(r.text) : [];
-  const deltas = events.filter((e) => e.event === 'delta').map((e) => (e.data as { text: string }).text);
-  return {
-    ...r,
-    names: events.map((e) => e.event).join(),
-    deltas,
-    answer: deltas.join(''),
-    done: events.find((e) => e.event === 'done')?.data as Turn['done'],
-    failure: events.find((e) => e.event === 'error')?.data as Turn['failure'],
-  };
-}
-
-/** A turn that was answered: deltas, then `done`, then nothing. */
-const ANSWERED = /^(delta,)+done$/;
-const seen = (r: Turn) =>
-  `status ${r.status}, events ${r.names || '(none)'} ${r.json ? r.text.slice(0, 120) : ''}`;
 
 // The chain's arithmetic, written out again from src/integrity/: text is
 // stored as it was sent and hashed in normal form (NFC, LF).
@@ -496,46 +150,6 @@ const story = {
   replay: '',
   english: '',
 };
-
-// ── Assertion helpers ────────────────────────────────────────────────────────
-// The suite's own, and they throw: a failure reads as the stage's own sentence
-// ("status is 200, expected 204"). `expect` here is not Vitest's.
-
-function expect(cond: unknown, detail: string): asserts cond {
-  if (!cond) throw new Error(detail);
-}
-
-function same(actual: unknown, expected: unknown, label: string): void {
-  expect(actual === expected, `${label} is ${JSON.stringify(actual)}, expected ${JSON.stringify(expected)}`);
-}
-
-const header = (r: Called, name: string) => r.headers.get(name) || '';
-const allowOrigin = (r: Called) => header(r, 'access-control-allow-origin');
-
-/** The error envelope: `{ error: { type, message, details? }, status }`. */
-function refused(r: Called, status: number, type: string): asserts r is Called & { json: Envelope } {
-  same(r.status, status, 'status');
-  const contentType = header(r, 'content-type');
-  expect(contentType.startsWith('application/json'), `Content-Type ${contentType}`);
-  expect(r.json !== null, 'body is not JSON');
-  same(r.json.error?.type, type, 'error.type');
-  same(r.json.status, status, 'status in the body');
-  const text = r.json.error.message;
-  expect(text.length > 0, 'error.message is empty');
-}
-
-// The two languages are told apart by their letters, not by their wording, so
-// a copy edit in src/translations.ts does not break the suite.
-function turkish(text: string): void {
-  expect(/[çğıöşüÇĞİÖŞÜ]/.test(text), `not Turkish: ${text}`);
-}
-
-function english(text: string): void {
-  expect(/^[\x20-\x7e]+$/.test(text), `not English: ${text}`);
-}
-
-const message = (r: Called) => r.json?.error?.message ?? '';
-const fields = (r: Called) => (r.json?.error?.details ?? []).map((d) => d.field).join();
 
 // ── Order ────────────────────────────────────────────────────────────────────
 // The sections are one story told in order, and a stage the rest stands on
@@ -937,7 +551,7 @@ describe('9. The record — a refused turn leaves no trace', () => {
 
 // ── The suite, part two: turns ───────────────────────────────────────────────
 // The same worker and the same database, called with a gateway and a site:
-// the two this file answers.
+// the two the harness answers.
 
 // A Windows line break and a decomposed letter: stored as sent, hashed in
 // normal form. The chain section and the record come back to this message.
@@ -951,7 +565,7 @@ describe("10. A turn — the site's context in, a stream out", () => {
   beforeAll(() => {
     closePart('a refusal did not hold');
     if (halted) return;
-    bindings = WITH_GATEWAY;
+    useBindings(WITH_GATEWAY);
     story.startedAt = Date.now();
   });
 
