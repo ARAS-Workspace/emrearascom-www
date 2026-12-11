@@ -182,7 +182,7 @@ export const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(r
 // @anthropic-ai/sdk reads); as the site it serves the two context files. It
 // keeps every request it receives, and the first word of the visitor's last
 // message can ask it to misbehave: `[429]`, `[401]`, `[403]`, `[500]`,
-// `[empty]`, `[cut]`.
+// `[empty]`, `[cut]`, `[stall]`.
 //
 // The same function answers Turnstile's siteverify, at its own address, but
 // only while a suite has said what it answers (`upstream.turnstile`). The rest
@@ -253,6 +253,10 @@ export interface Upstream {
   siteverifyRequests: SiteverifyRequest[];
   /** Calls that were to be left unanswered and came with no limit to end them. */
   unlimited: string[];
+  /** Calls to the model the worker gave up on while the answer was stalled. */
+  givenUp: number;
+  /** Ends an answer that is still stalled, so that nothing is left open. */
+  hangUp: (() => void) | null;
   /** Calls to an address this file does not answer. */
   strays: string[];
 }
@@ -266,6 +270,8 @@ export const upstream: Upstream = {
   turnstile: null,
   siteverifyRequests: [],
   unlimited: [],
+  givenUp: 0,
+  hangUp: null,
   strays: [],
 };
 
@@ -273,7 +279,7 @@ const encoder = new TextEncoder();
 const eventOf = (data: Record<string, unknown> & { type: string }) =>
   encoder.encode(`event: ${data.type}\ndata: ${JSON.stringify(data)}\n\n`);
 
-function answerAsModel(record: ModelRequest): Response {
+function answerAsModel(record: ModelRequest, signal?: AbortSignal | null): Response {
   const question = record.body.messages.at(-1)?.content ?? '';
   const directive = question.match(/^\[(\w+)]/)?.[1] ?? '';
 
@@ -296,6 +302,22 @@ function answerAsModel(record: ModelRequest): Response {
       if (directive !== 'empty') {
         send({ type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } });
         for (const [index, text] of answerParts(question).entries()) {
+          if (directive === 'stall' && index === 1) {
+            // One piece was said. Nothing follows until the worker gives up on
+            // the call, or the suite hangs up. The worker may have given up
+            // already, while that piece was on its way.
+            let open = true;
+            const end = (reason: unknown, heard: boolean) => {
+              if (!open) return;
+              open = false;
+              if (heard) upstream.givenUp += 1;
+              controller.error(reason);
+            };
+            upstream.hangUp = () => end(new Error('the suite hung up'), false);
+            if (signal?.aborted) end(signal.reason, true);
+            else signal?.addEventListener('abort', () => end(signal.reason, true), { once: true });
+            return;
+          }
           if (directive === 'cut' && index === 2) {
             controller.error(new Error('the suite cut the stream'));
             return;
@@ -366,7 +388,7 @@ async function answerOutbound(input: RequestInfo | URL, init?: RequestInit): Pro
       messageId: `msg_suite_${randomUUID()}`,
     };
     upstream.modelRequests.push(record);
-    return answerAsModel(record);
+    return answerAsModel(record, init?.signal);
   }
 
   const { turnstile } = upstream;
@@ -451,11 +473,16 @@ export interface CallOptions {
 
 /**
  * One request to the worker: its handler, called with the request and the
- * bindings in use, or with the ones the request names. A body given as text
- * declares its length, as a client that holds the whole body does; a body
- * given as a stream declares none.
+ * bindings in use, or with the ones the request names, while this file
+ * answers what the worker calls. `read` is handed the response and says how
+ * much of it is read. A body given as text declares its length, as a client
+ * that holds the whole body does; a body given as a stream declares none.
  */
-export async function call(pathname: string, options: CallOptions = {}): Promise<Called> {
+export async function send<T>(
+  pathname: string,
+  options: CallOptions,
+  read: (res: Response) => Promise<T>,
+): Promise<T> {
   const { method = 'POST', token, origin, headers = {}, body } = options;
   const requestHeaders = { ...headers };
   if (token !== undefined) requestHeaders.Authorization = `Bearer ${token}`;
@@ -468,7 +495,15 @@ export async function call(pathname: string, options: CallOptions = {}): Promise
 
   const outbound = vi.spyOn(globalThis, 'fetch').mockImplementation(answerOutbound);
   try {
-    const res = await worker.fetch(request, options.bindings ?? bindings);
+    return await read(await worker.fetch(request, options.bindings ?? bindings));
+  } finally {
+    outbound.mockRestore();
+  }
+}
+
+/** One request to the worker, its response read to the end. */
+export function call(pathname: string, options: CallOptions = {}): Promise<Called> {
+  return send(pathname, options, async (res) => {
     const answeredAt = performance.now();
     const text = await res.text();
     let json: Envelope | null = null;
@@ -478,9 +513,7 @@ export async function call(pathname: string, options: CallOptions = {}): Promise
       // not JSON; the assertions say so where it matters
     }
     return { status: res.status, headers: res.headers, text, json, answeredAt };
-  } finally {
-    outbound.mockRestore();
-  }
+  });
 }
 
 /** A chat request that carries a fresh, valid session. */

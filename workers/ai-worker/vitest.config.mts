@@ -71,6 +71,7 @@ export default defineConfig({
 			'test/contract.mts',
 			'test/session-opening.mts',
 			'test/context-address.mts',
+			'test/visitor-leaving.mts',
 		],
 		reporters: process.env.GITHUB_ACTIONS ? ['tree', 'github-actions'] : ['tree'],
 	},
