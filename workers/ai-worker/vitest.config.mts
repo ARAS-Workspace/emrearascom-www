@@ -67,7 +67,11 @@ export default defineConfig({
 		})),
 	],
 	test: {
-		include: ['test/contract.mts', 'test/session-opening.mts'],
+		include: [
+			'test/contract.mts',
+			'test/session-opening.mts',
+			'test/context-address.mts',
+		],
 		reporters: process.env.GITHUB_ACTIONS ? ['tree', 'github-actions'] : ['tree'],
 	},
 });

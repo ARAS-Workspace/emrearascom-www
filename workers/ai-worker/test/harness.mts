@@ -188,6 +188,10 @@ export const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(r
 // only while a suite has said what it answers (`upstream.turnstile`). The rest
 // of the time that address is one more that nobody answers here, so a suite
 // that opens no session cannot reach Turnstile unnoticed.
+//
+// The site's own address, where the worker reads the context when it is given
+// no other, is answered the same way while a suite asks for it
+// (`onTheSiteItself`).
 
 export const CONTEXT: Record<string, string> = {
   tr: '# Sahte site\n\nBağlam: çay ve ışık.\n',
@@ -229,9 +233,20 @@ export interface SiteverifyRequest {
   body: Record<string, unknown>;
 }
 
+/** One request for the site context, as the fake received it. */
+export interface ContextCall {
+  url: string;
+  cache: string | undefined;
+}
+
 export interface Upstream {
-  contextMode: 'ok' | 'fail' | 'empty';
+  /** What the site does when it is asked; `silent` leaves the request unanswered. */
+  contextMode: 'ok' | 'fail' | 'empty' | 'silent';
   contextRequests: string[];
+  /** The same requests in full: where each went and how it was asked for. */
+  contextCalls: ContextCall[];
+  /** Whether the site's own address is answered here as well. */
+  siteItself: boolean;
   modelRequests: ModelRequest[];
   /** Null, and siteverify is not answered here. */
   turnstile: Turnstile | null;
@@ -245,6 +260,8 @@ export interface Upstream {
 export const upstream: Upstream = {
   contextMode: 'ok',
   contextRequests: [],
+  contextCalls: [],
+  siteItself: false,
   modelRequests: [],
   turnstile: null,
   siteverifyRequests: [],
@@ -326,9 +343,14 @@ async function answerOutbound(input: RequestInfo | URL, init?: RequestInit): Pro
   const url = new URL(typeof input === 'string' || input instanceof URL ? input : input.url);
   const method = init?.method ?? 'GET';
   const ours = url.origin === UPSTREAM;
+  const theSite = upstream.siteItself && url.origin === ALLOWED_ORIGIN;
 
-  if (ours && method === 'GET' && url.pathname.startsWith('/llms-full/')) {
+  if ((ours || theSite) && method === 'GET' && url.pathname.startsWith('/llms-full/')) {
     upstream.contextRequests.push(url.pathname);
+    upstream.contextCalls.push({ url: url.href, cache: init?.cache });
+    if (upstream.contextMode === 'silent') {
+      return unanswered('context', new Response('unavailable', { status: 500 }), init?.signal);
+    }
     const locale = url.pathname.slice('/llms-full/'.length).replace(/\.txt$/, '');
     if (upstream.contextMode === 'fail' || CONTEXT[locale] === undefined) {
       return new Response('unavailable', { status: 500 });
@@ -497,6 +519,16 @@ export async function openSession(turnstile: Turnstile, options: SessionOptions 
   }
 }
 
+/** `request`, run while the site's own address is answered here as well. */
+export async function onTheSiteItself<T>(request: () => Promise<T>): Promise<T> {
+  upstream.siteItself = true;
+  try {
+    return await request();
+  } finally {
+    upstream.siteItself = false;
+  }
+}
+
 // ── Turns ────────────────────────────────────────────────────────────────────
 
 /** The `event:` / `data:` blocks of a worker stream, in order. */
@@ -519,11 +551,16 @@ export interface TurnOptions {
   locale?: string;
   origin?: string;
   extra?: Record<string, unknown>;
+  /** The worker called with other bindings, for this one turn. */
+  bindings?: Env;
 }
 
 /** One chat request with a valid session, its stream taken apart. */
-export async function turn(messages: unknown[], { locale, origin, extra = {} }: TurnOptions = {}): Promise<Turn> {
-  const r = await chat(chatBody(messages, { ...(locale ? { locale } : {}), ...extra }), { origin });
+export async function turn(
+  messages: unknown[],
+  { locale, origin, extra = {}, bindings }: TurnOptions = {},
+): Promise<Turn> {
+  const r = await chat(chatBody(messages, { ...(locale ? { locale } : {}), ...extra }), { origin, bindings });
   const events = header(r, 'content-type').startsWith('text/event-stream') ? parseEvents(r.text) : [];
   const deltas = events.filter((e) => e.event === 'delta').map((e) => (e.data as { text: string }).text);
   return {
