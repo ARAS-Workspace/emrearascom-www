@@ -38,7 +38,8 @@
  * speaks the model's streaming protocol and serves the context files. A call
  * to any other address is refused where it is made and fails the run. The
  * suite signs its own session tokens with the key the configuration generates,
- * so nothing asks Turnstile either.
+ * so nothing asks Turnstile either. What Turnstile's answer decides is in
+ * session-opening.mts.
  *
  * What it does not see is the worker behind an HTTP server: the bundle
  * wrangler builds, and what the runtime does to a request that is refused
@@ -49,8 +50,8 @@
  * when it breaks (see "Order" below).
  *
  * Usage:
- *   npm run test:contract                           # the whole suite
- *   npm run test:contract -- -t "3. Session gate"   # one section of the first part
+ *   npm test -- test/contract.mts                       # the whole suite
+ *   npm test -- test/contract.mts -t "3. Session gate"  # one section of the first part
  */
 
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
@@ -188,7 +189,7 @@ function ownBindings(): void {
   same(env.CF_AIG_KEY_ALIAS, 'default', 'CF_AIG_KEY_ALIAS');
   same(env.ANTHROPIC_BASE_URL, 'https://no-gateway.test/anthropic', 'ANTHROPIC_BASE_URL');
   expect(env.CF_AIG_TOKEN === '', 'CF_AIG_TOKEN is set: the first part needs a worker with no gateway token');
-  const placeholder = env.TURNSTILE_SECRET_KEY === 'contract-suite-never-sent';
+  const placeholder = env.TURNSTILE_SECRET_KEY === 'suite-turnstile-placeholder';
   expect(placeholder, 'TURNSTILE_SECRET_KEY is not the placeholder the configuration pins');
   expect(/^[0-9a-f]{64}$/.test(SIGNING_KEY), 'SESSION_SIGNING_KEY is not a key generated for this run');
   halted = null;

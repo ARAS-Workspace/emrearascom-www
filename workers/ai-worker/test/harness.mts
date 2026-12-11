@@ -18,8 +18,8 @@
  * imported and its handler is called with a request and a set of bindings,
  * inside the Workers runtime, while the addresses the worker calls are
  * answered here instead of on the network. This file is that common ground:
- * the bindings, the fake gateway and site, the requests, the turns and the
- * assertions. A suite holds what it asserts and nothing else.
+ * the bindings, the fake gateway, site and Turnstile, the requests, the turns
+ * and the assertions. A suite holds what it asserts and nothing else.
  *
  * It is not a suite itself. vitest.config.mts lists the suites by name, and
  * this file is not among them.
@@ -52,6 +52,9 @@ export const MAX_TOKENS = CONFIG.claude.maxTokens;
 export const [ALLOWED_ORIGIN] = CONFIG.cors.allowedOrigins;
 export const [DEV_ORIGIN] = CONFIG.cors.devOrigins;
 export const FOREIGN_ORIGIN = 'https://example.com';
+
+// The site's hostname, as Turnstile reports it for a challenge solved there.
+export const SITE_HOSTNAME = new URL(ALLOWED_ORIGIN).hostname;
 
 // The suite's own gateway and site. The name resolves nowhere: both are
 // answered in this file.
@@ -172,7 +175,7 @@ export async function readBlocks(): Promise<Block[]> {
 
 export const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
-// ── The suite's own gateway and site ─────────────────────────────────────────
+// ── The suite's own gateway, site and Turnstile ──────────────────────────────
 // One function answers both hosts the worker calls during a turn, in place of
 // `fetch` while the worker handles a request. As the gateway it speaks the
 // model's streaming protocol (the events and the error bodies
@@ -180,6 +183,11 @@ export const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(r
 // keeps every request it receives, and the first word of the visitor's last
 // message can ask it to misbehave: `[429]`, `[401]`, `[403]`, `[500]`,
 // `[empty]`, `[cut]`.
+//
+// The same function answers Turnstile's siteverify, at its own address, but
+// only while a suite has said what it answers (`upstream.turnstile`). The rest
+// of the time that address is one more that nobody answers here, so a suite
+// that opens no session cannot reach Turnstile unnoticed.
 
 export const CONTEXT: Record<string, string> = {
   tr: '# Sahte site\n\nBağlam: çay ve ışık.\n',
@@ -202,15 +210,47 @@ const UPSTREAM_ERRORS: Record<string, string> = {
  */
 export const answerParts = (question: string) => [' Yanıt', ': ', question, '\n', 'ikinci satır ✓', ' '];
 
+/** What siteverify says of a challenge, in Turnstile's own shape. */
+export interface Verdict {
+  'success': boolean;
+  'hostname'?: string;
+  'error-codes'?: string[];
+}
+
+/**
+ * What siteverify does when it is asked: it answers with a verdict, it cannot
+ * be reached at all, or it says nothing until the worker gives up.
+ */
+export type Turnstile = Verdict | 'unreachable' | 'silent';
+
+/** What the worker sent siteverify, as the fake received it. */
+export interface SiteverifyRequest {
+  contentType: string;
+  body: Record<string, unknown>;
+}
+
 export interface Upstream {
   contextMode: 'ok' | 'fail' | 'empty';
   contextRequests: string[];
   modelRequests: ModelRequest[];
-  /** Calls to anything that is neither the gateway nor the site. */
+  /** Null, and siteverify is not answered here. */
+  turnstile: Turnstile | null;
+  siteverifyRequests: SiteverifyRequest[];
+  /** Calls that were to be left unanswered and came with no limit to end them. */
+  unlimited: string[];
+  /** Calls to an address this file does not answer. */
   strays: string[];
 }
 
-export const upstream: Upstream = { contextMode: 'ok', contextRequests: [], modelRequests: [], strays: [] };
+export const upstream: Upstream = {
+  contextMode: 'ok',
+  contextRequests: [],
+  modelRequests: [],
+  turnstile: null,
+  siteverifyRequests: [],
+  unlimited: [],
+  strays: [],
+};
 
 const encoder = new TextEncoder();
 const eventOf = (data: Record<string, unknown> & { type: string }) =>
@@ -260,6 +300,28 @@ function answerAsModel(record: ModelRequest): Response {
   return new Response(stream, { headers });
 }
 
+// Turnstile's siteverify, at the address the worker is built against. Written
+// out again here rather than read from src/session/turnstile.ts, so that a
+// change to it shows up as a call nobody answers.
+const SITEVERIFY = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
+
+/**
+ * A call that is left unanswered: it ends when the limit it came with runs
+ * out. A call that came with none would wait for ever, so it is noted and
+ * handed `instead`, for a test to fail on the note.
+ */
+function unanswered(what: string, instead: Response, signal?: AbortSignal | null): Promise<Response> {
+  if (!signal) {
+    upstream.unlimited.push(what);
+    return Promise.resolve(instead);
+  }
+  return new Promise<Response>((_, reject) => {
+    const giveUp = () => reject(signal.reason);
+    if (signal.aborted) giveUp();
+    else signal.addEventListener('abort', giveUp, { once: true });
+  });
+}
+
 async function answerOutbound(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
   const url = new URL(typeof input === 'string' || input instanceof URL ? input : input.url);
   const method = init?.method ?? 'GET';
@@ -285,8 +347,24 @@ async function answerOutbound(input: RequestInfo | URL, init?: RequestInit): Pro
     return answerAsModel(record);
   }
 
-  // Neither the gateway nor the site. It is refused here, and the suite that
-  // is running fails on it at the end (its `afterAll`).
+  const { turnstile } = upstream;
+  if (url.href === SITEVERIFY && method === 'POST' && turnstile !== null) {
+    upstream.siteverifyRequests.push({
+      contentType: new Headers(init?.headers).get('content-type') ?? '',
+      body: JSON.parse(String(init?.body)) as Record<string, unknown>,
+    });
+    if (turnstile === 'unreachable') {
+      throw new TypeError('the suite took siteverify off the network');
+    }
+    if (turnstile === 'silent') {
+      const agreeing: Verdict = { success: true, hostname: SITE_HOSTNAME };
+      return unanswered('siteverify', Response.json(agreeing), init?.signal);
+    }
+    return Response.json(turnstile);
+  }
+
+  // None of the addresses this file answers. It is refused here, and the suite
+  // that is running fails on it at the end (its `afterAll`).
   upstream.strays.push(`${method} ${url.href}`);
   throw new TypeError(`the suite does not answer ${method} ${url.href}`);
 }
@@ -345,12 +423,15 @@ export interface CallOptions {
   body?: string | ReadableStream<Uint8Array>;
   /** For `chat`: the chat endpoint under another address, a query string say. */
   path?: string;
+  /** The worker called with other bindings, for this one request. */
+  bindings?: Env;
 }
 
 /**
  * One request to the worker: its handler, called with the request and the
- * bindings in use. A body given as text declares its length, as a client
- * that holds the whole body does; a body given as a stream declares none.
+ * bindings in use, or with the ones the request names. A body given as text
+ * declares its length, as a client that holds the whole body does; a body
+ * given as a stream declares none.
  */
 export async function call(pathname: string, options: CallOptions = {}): Promise<Called> {
   const { method = 'POST', token, origin, headers = {}, body } = options;
@@ -365,7 +446,7 @@ export async function call(pathname: string, options: CallOptions = {}): Promise
 
   const outbound = vi.spyOn(globalThis, 'fetch').mockImplementation(answerOutbound);
   try {
-    const res = await worker.fetch(request, bindings);
+    const res = await worker.fetch(request, options.bindings ?? bindings);
     const answeredAt = performance.now();
     const text = await res.text();
     let json: Envelope | null = null;
@@ -392,6 +473,29 @@ export const chatBody = (messages: unknown[], extra: Record<string, unknown> = {
 
 /** A first message, well formed. */
 export const hello = chatBody([user('Merhaba')]);
+
+/** The challenge a visitor solved, as the site hands it over. */
+export const CHALLENGE = 'suite-solved-challenge';
+
+export interface SessionOptions extends CallOptions {
+  locale?: string;
+}
+
+/**
+ * One request to the session endpoint, carrying a solved challenge, while
+ * siteverify does what `turnstile` says. Before and after it siteverify is
+ * not answered at all.
+ */
+export async function openSession(turnstile: Turnstile, options: SessionOptions = {}): Promise<Called> {
+  const { locale, ...request } = options;
+  const body = JSON.stringify({ turnstileToken: CHALLENGE, ...(locale ? { locale } : {}) });
+  upstream.turnstile = turnstile;
+  try {
+    return await call(SESSION, { body, ...request });
+  } finally {
+    upstream.turnstile = null;
+  }
+}
 
 // ── Turns ────────────────────────────────────────────────────────────────────
 
@@ -436,6 +540,29 @@ export async function turn(messages: unknown[], { locale, origin, extra = {} }: 
 export const ANSWERED = /^(delta,)+done$/;
 export const seen = (r: Turn) =>
   `status ${r.status}, events ${r.names || '(none)'} ${r.json ? r.text.slice(0, 120) : ''}`;
+
+// ── Time limits ──────────────────────────────────────────────────────────────
+
+/**
+ * The time limits the worker asks for while `request` runs. Every
+ * AbortSignal.timeout hands back a limit of 20 ms and the length that was
+ * asked for is kept, so a test can say what a limit is without waiting it out.
+ */
+export async function withShortLimits<T>(
+  request: () => Promise<T>,
+): Promise<{ answer: T; limits: number[] }> {
+  const native = AbortSignal.timeout.bind(AbortSignal);
+  const limits: number[] = [];
+  const watch = vi.spyOn(AbortSignal, 'timeout').mockImplementation((ms: number) => {
+    limits.push(ms);
+    return native(20);
+  });
+  try {
+    return { answer: await request(), limits };
+  } finally {
+    watch.mockRestore();
+  }
+}
 
 // ── Assertion helpers ────────────────────────────────────────────────────────
 // The suite's own, and they throw: a failure reads as the stage's own sentence

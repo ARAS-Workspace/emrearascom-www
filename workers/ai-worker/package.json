@@ -7,7 +7,7 @@
 	"private": true,
 	"scripts": {
 		"typecheck": "tsc --noEmit && tsc --noEmit -p test",
-		"test:contract": "vitest run",
+		"test": "vitest run",
 		"deploy": "dotenv -- wrangler deploy",
 		"dev": "dotenv -- wrangler dev --port 8791",
 		"start": "dotenv -- wrangler dev --port 8791"

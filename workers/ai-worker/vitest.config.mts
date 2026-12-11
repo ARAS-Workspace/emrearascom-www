@@ -33,6 +33,9 @@ const here = path.dirname(fileURLToPath(import.meta.url));
  * two are upgraded together, to releases that name the same miniflare, or a
  * second runtime is installed beside the first.
  *
+ * The suites are listed by name. test/harness.mts is what they share and is
+ * not one of them.
+ *
  * The tree reporter lists every section and every test. On GitHub the second
  * reporter turns a failure into an annotation on the run.
  */
@@ -48,8 +51,9 @@ export default defineConfig({
 					TEST_MIGRATIONS: await readD1Migrations(path.join(here, 'migrations')),
 					// Generated for the run: the suite signs its session tokens with it.
 					SESSION_SIGNING_KEY: randomBytes(32).toString('hex'),
-					// Never sent anywhere: nothing here reaches siteverify.
-					TURNSTILE_SECRET_KEY: 'contract-suite-never-sent',
+					// A placeholder. The only siteverify it is sent to is the one
+					// the suites answer themselves.
+					TURNSTILE_SECRET_KEY: 'suite-turnstile-placeholder',
 					ENVIRONMENT: 'production',
 					// No gateway: a worker with no token refuses every turn. The
 					// address is a name that resolves nowhere, in place of the one
@@ -63,7 +67,7 @@ export default defineConfig({
 		})),
 	],
 	test: {
-		include: ['test/contract.mts'],
+		include: ['test/contract.mts', 'test/session-opening.mts'],
 		reporters: process.env.GITHUB_ACTIONS ? ['tree', 'github-actions'] : ['tree'],
 	},
 });
