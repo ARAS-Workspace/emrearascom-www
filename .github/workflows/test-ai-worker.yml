@@ -50,7 +50,11 @@ jobs:
 
       - name: Typecheck
         # The deploy itself does not typecheck, so a type error would ship.
-        run: npx tsc --noEmit
+        # The second pass is the tests and their configuration, checked
+        # against the worker's own types.
+        run: |
+          npx tsc --noEmit
+          npx tsc --noEmit -p test
 
       - name: Bundle the worker
         # The bundling a deploy does, ended before the upload: no credentials
@@ -68,8 +72,9 @@ jobs:
         run: npx wrangler d1 execute emrearas-ai-logs --local --command "SELECT count(*) AS blocks FROM conversation_logs"
 
       - name: Test the worker contract
-        # wrangler dev over the real source, on an environment and a database
-        # the suite creates for itself. No credentials are read. The gateway
-        # and the site the worker calls are a fake the suite starts on
-        # 127.0.0.1, so no request leaves the runner.
+        # The worker's handler, called inside the Workers runtime by Vitest,
+        # with bindings the configuration pins and a database of the suite's
+        # own. No server is started and no credentials are read. The gateway
+        # and the site the worker calls are answered inside the suite, and a
+        # call to anything else fails it.
         run: npm run test:contract
