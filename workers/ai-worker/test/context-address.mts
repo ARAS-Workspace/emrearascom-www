@@ -77,6 +77,16 @@ describe('1. The address — the site, unless the worker is given another', () =
     }
   });
 
+  test('the site is read in the language of the conversation', async () => {
+    // The test above asked in Turkish, the default. This one names the other file.
+    const bindings: Env = { ...WITH_GATEWAY, LLMS_FULL_BASE_URL: undefined };
+    const before = upstream.contextCalls.length;
+    const r = await onTheSiteItself(() => turn([user(ask('Address'))], { bindings, locale: 'en' }));
+    expect(ANSWERED.test(r.names), seen(r));
+    const asked = upstream.contextCalls.slice(before).map((call) => call.url).join();
+    same(asked, `${ALLOWED_ORIGIN}/llms-full/en.txt`, 'the address asked for an English conversation');
+  });
+
   test('a trailing slash on the address is not doubled', async () => {
     const bindings: Env = { ...WITH_GATEWAY, LLMS_FULL_BASE_URL: `${UPSTREAM}/llms-full/` };
     const before = upstream.contextRequests.length;
