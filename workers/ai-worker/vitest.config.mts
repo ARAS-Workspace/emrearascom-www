@@ -73,6 +73,7 @@ export default defineConfig({
 			'test/context-address.mts',
 			'test/visitor-leaving.mts',
 			'test/faults-inside.mts',
+			'test/environment-variants.mts',
 		],
 		reporters: process.env.GITHUB_ACTIONS ? ['tree', 'github-actions'] : ['tree'],
 	},
