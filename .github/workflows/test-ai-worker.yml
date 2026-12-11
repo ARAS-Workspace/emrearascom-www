@@ -1,7 +1,8 @@
 name: Test ai-worker
 
-# Every push proves the worker still type-checks, still bundles, and that its
-# D1 migrations still apply to an empty database. Deploy ai-worker calls this
+# Every push proves the worker still type-checks, still bundles, that its D1
+# migrations still apply to an empty database, and that its request pipeline
+# still answers as its contract suite describes. Deploy ai-worker calls this
 # same workflow (workflow_call) ahead of its deploy job, so the steps exist
 # once.
 on:
@@ -13,7 +14,7 @@ permissions:
 
 jobs:
   test:
-    name: Typecheck, bundle and migrations
+    name: Typecheck, bundle, migrations and contract
     # No deploy credentials are read here, so a GitHub-hosted runner is enough.
     runs-on: ubuntu-26.04
     # A newer push to the same ref supersedes the run before it. A run that a
@@ -65,3 +66,9 @@ jobs:
         # Fails when the table the worker writes to is missing after the
         # migrations.
         run: npx wrangler d1 execute emrearas-ai-logs --local --command "SELECT count(*) AS blocks FROM conversation_logs"
+
+      - name: Test the worker contract
+        # wrangler dev over the real source, on an environment and a database
+        # the suite creates for itself. No credentials are read, and no stage
+        # the suite reaches makes the worker call out.
+        run: npm run test:contract
