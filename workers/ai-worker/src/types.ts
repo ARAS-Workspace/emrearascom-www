@@ -44,6 +44,11 @@ export interface Env {
 	ANTHROPIC_BASE_URL?: string;
 	/** Alias of the provider key stored in the gateway; unset means `default`. */
 	CF_AIG_KEY_ALIAS?: string;
+	/**
+	 * Replaces the site address the llms-full context is read from: the file is
+	 * then `<value>/<locale>.txt`. Unset in production, see `llms/context.ts`.
+	 */
+	LLMS_FULL_BASE_URL?: string;
 }
 
 // ============================================================================

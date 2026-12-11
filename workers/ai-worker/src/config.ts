@@ -163,7 +163,8 @@ export const CONFIG = {
 	 */
 	llms: {
 		/**
-		 * Per-locale source URLs
+		 * Per-locale source URLs. The LLMS_FULL_BASE_URL variable, when set,
+		 * takes their place (see `llms/context.ts`).
 		 * @example CONFIG.llms.urls[locale]
 		 */
 		urls: {

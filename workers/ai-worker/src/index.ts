@@ -278,7 +278,7 @@ async function handleChat(request: Request, env: Env): Promise<Response> {
 	// 5. Fresh site context (fetched per message, outside the chain)
 	let llmsContext: string;
 	try {
-		llmsContext = await getLlmsContext(validation.locale);
+		llmsContext = await getLlmsContext(env, validation.locale);
 	} catch (error) {
 		logError('llms_context_unavailable', error, { locale: validation.locale });
 		return errorResponse(request, env, 'API_ERROR', tl.errors.apiError, 503);

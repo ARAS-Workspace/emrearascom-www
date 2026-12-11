@@ -13,6 +13,7 @@
 import { CONFIG } from '../config';
 import { logWarn } from '../utils/logging';
 import type { Locale } from '../translations';
+import type { Env } from '../types';
 
 /**
  * llms-full context source.
@@ -51,10 +52,25 @@ async function fetchOnce(url: string): Promise<string> {
 }
 
 /**
- * @example const context = await getLlmsContext(locale);
+ * Where the context for one locale is read from.
+ *
+ * LLMS_FULL_BASE_URL, when set, takes the place of the site's address: the
+ * file is then `<base>/<locale>.txt`, the layout the site serves under
+ * /llms-full. It lets the worker run against something other than the live
+ * site — a preview deployment, or the fixture its contract suite serves. It
+ * is unset in production, where the addresses in CONFIG stand. Blank counts
+ * as unset, like the gateway settings.
  */
-export async function getLlmsContext(locale: Locale): Promise<string> {
-	const url = CONFIG.llms.urls[locale];
+function contextUrl(env: Env, locale: Locale): string {
+	const base = (env.LLMS_FULL_BASE_URL ?? '').replace(/\/+$/, '');
+	return base === '' ? CONFIG.llms.urls[locale] : `${base}/${locale}.txt`;
+}
+
+/**
+ * @example const context = await getLlmsContext(env, locale);
+ */
+export async function getLlmsContext(env: Env, locale: Locale): Promise<string> {
+	const url = contextUrl(env, locale);
 
 	try {
 		return await fetchOnce(url);
