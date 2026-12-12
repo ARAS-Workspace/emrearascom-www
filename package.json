@@ -1,6 +1,5 @@
 {
 	"name": "emrearas-ai-worker",
-	"version": "1.0.0",
 	"description": "emrearas.com AI Worker - Claude-backed site agent with llms-full context injection",
 	"author": "Rıza Emre ARAS",
 	"license": "AGPL-3.0-or-later",
