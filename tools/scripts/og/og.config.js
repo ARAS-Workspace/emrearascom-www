@@ -24,7 +24,7 @@
  * bottom-right. Everything sits inside a ~72px safe margin so no client's crop
  * clips it.
  *
- * Field keys map to values produced by scripts/generate-covers.js:
+ * Field keys map to values produced by tools/scripts/generate-covers.js:
  *   title ← seo.title · description ← seo.description · author ← meta.author
  *   date ← formatted kv.createdAt · tags ← joined meta.tags
  */

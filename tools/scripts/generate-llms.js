@@ -24,7 +24,7 @@
  * no `index.mdx`, and is therefore never overwritten (nor flagged by the CI
  * drift check, since nothing regenerates it).
  *
- * The output is committed. `scripts/build-llms.js` then copies it into dist/.
+ * The output is committed. `tools/scripts/build-llms.js` then copies it into dist/.
  *
  * Usage: npm run generate-llms
  */
@@ -35,7 +35,7 @@ import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { buildRouteMap } from './lib/route-sources.js';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const TOOL = path.join(ROOT, 'tools/agentic-data-builder/bin/agentic-data-builder.js');
 const log = (msg) => console.log(`[gen-llms] ${msg}`);
 

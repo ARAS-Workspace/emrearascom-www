@@ -31,7 +31,7 @@
  * Usage:
  *   npm run prod           # the suite tests the build output — build first
  *   npm run test:worker    # spawns wrangler on a scratch port, tears it down
- *   node scripts/test-worker.js --url http://127.0.0.1:8788   # reuse a server
+ *   node tools/scripts/test-worker.js --url http://127.0.0.1:8788   # reuse a server
  */
 
 import { spawn } from 'node:child_process';
@@ -41,9 +41,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(__dirname, '..');
+const ROOT = path.resolve(__dirname, '../..');
 const DIST = path.join(ROOT, 'dist');
-// wrangler belongs to this package (scripts/), so it is run by path: `npx`
+// wrangler belongs to this package (tools/scripts/), so it is run by path: `npx`
 // from ROOT would look in the site's own node_modules.
 const WRANGLER = path.join(__dirname, 'node_modules', '.bin', 'wrangler');
 // Overridable for the one environment the suite shares with other work — the

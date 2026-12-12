@@ -14,7 +14,7 @@
 /**
  * Icon generator — rasterises the master `public/favicon.svg` into the full
  * favicon / PWA / apple-touch set that index.html + manifest.json reference.
- * Re-run whenever the master SVG changes:  node scripts/generate-icons.js
+ * Re-run whenever the master SVG changes:  node tools/scripts/generate-icons.js
  *
  * Output (all under public/):
  *   assets/icons/favicon-{16,32,96,192}.png     transparent  (browser tabs)
@@ -30,7 +30,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const PUBLIC = path.join(ROOT, 'public');
 const ICONS = path.join(PUBLIC, 'assets', 'icons');
 const MASTER = path.join(PUBLIC, 'favicon.svg');

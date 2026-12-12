@@ -25,7 +25,7 @@ const DEFAULT_THEME = __DEFAULT_THEME__;
 // a person (stage 5) the application speaks: the server answers "the app
 // exists" and the content layer renders the not-found page, navigation intact.
 //
-// This contract is executable: scripts/test-worker.js asserts it stage by
+// This contract is executable: tools/scripts/test-worker.js asserts it stage by
 // stage against the built dist/ running under `wrangler pages dev`.
 // ─────────────────────────────────────────────────────────────────────────────
 

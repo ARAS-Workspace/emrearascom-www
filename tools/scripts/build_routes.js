@@ -18,7 +18,7 @@
  * truth for route ↔ page directory). This script takes the route list from
  * that map, orders it, and writes routes.yaml.
  *
- * Usage: node scripts/build_routes.js
+ * Usage: node tools/scripts/build_routes.js
  */
 
 import { writeFileSync } from 'fs';
@@ -28,7 +28,7 @@ import { fileURLToPath } from 'url';
 import { buildRouteMap } from './lib/route-sources.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const PROJECT_ROOT = join(__dirname, '..');
+const PROJECT_ROOT = join(__dirname, '..', '..');
 const ROUTER_PATH = join(PROJECT_ROOT, 'src/router/index.tsx');
 const SRC_ROOT = join(PROJECT_ROOT, 'src');
 const ROUTES_CONFIG_PATH = join(PROJECT_ROOT, 'routes.yaml');

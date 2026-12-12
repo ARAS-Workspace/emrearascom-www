@@ -24,7 +24,7 @@
  * expands blog posts from disk — and locales plus the production URL come from
  * the prerender config, the single sources the rest of the pipeline already uses.
  *
- * Usage: node scripts/build-llms.js   (requires dist/ — run the build first)
+ * Usage: node tools/scripts/build-llms.js   (requires dist/ — run the build first)
  */
 
 import {
@@ -40,9 +40,9 @@ import { fileURLToPath } from 'node:url';
 import yaml from 'js-yaml';
 import { buildRouteMap } from './lib/route-sources.js';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const DIST = path.join(ROOT, 'dist');
-const CONFIG_PATH = path.join(ROOT, 'scripts/utils/prerender-utility/config.yaml');
+const CONFIG_PATH = path.join(ROOT, 'tools/scripts/utils/prerender-utility/config.yaml');
 const log = (msg) => console.log(`[llms] ${msg}`);
 
 if (!existsSync(DIST)) {

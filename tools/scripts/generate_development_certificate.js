@@ -3,7 +3,7 @@
  * Generate self-signed SSL certificate for local development.
  * Enables HTTPS with custom domain for prerender DNS override.
  *
- * Usage: node scripts/generate_development_certificate.js
+ * Usage: node tools/scripts/generate_development_certificate.js
  * Output: certs/cert.pem, certs/key.pem
  */
 
@@ -14,7 +14,7 @@ import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
-const PROJECT_ROOT = join(__dirname, '..');
+const PROJECT_ROOT = join(__dirname, '..', '..');
 const CERTS_DIR = join(PROJECT_ROOT, 'certs');
 
 const log = {

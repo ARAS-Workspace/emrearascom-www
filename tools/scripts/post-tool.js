@@ -14,13 +14,13 @@
 /**
  * post-tool — scaffold and touch blog posts.
  *
- *   node scripts/post-tool.js create <slug>   (npm run new-post <slug>)
- *   node scripts/post-tool.js touch  <slug>   (npm run touch-post <slug>)
+ *   node tools/scripts/post-tool.js create <slug>   (npm run new-post <slug>)
+ *   node tools/scripts/post-tool.js touch  <slug>   (npm run touch-post <slug>)
  *
  * `create` copies `src/pages/blog/_template/` to `src/pages/blog/posts/<slug>/`
  * and stamps the timestamps. That is the whole publish step — the router is
  * never touched, because `/blog/:slug` resolves posts from this directory at
- * runtime and `scripts/lib/route-sources.js` expands the same listing at build
+ * runtime and `tools/scripts/lib/route-sources.js` expands the same listing at build
  * time. To unpublish, move the directory out of `posts/`.
  *
  * `touch` bumps `kv.updatedAt` only.
@@ -30,7 +30,7 @@ import { existsSync, mkdirSync, cpSync, readFileSync, writeFileSync } from 'node
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const TEMPLATE_DIR = path.join(ROOT, 'src/pages/blog/_template');
 const POSTS_DIR = path.join(ROOT, 'src/pages/blog/posts');
 
@@ -110,7 +110,7 @@ function touchPost(slug) {
 // ── Entry ──────────────────────────────────────────────────────────
 
 const [cmd, slug] = process.argv.slice(2);
-if (!cmd || !slug) die('usage: node scripts/post-tool.js <create|touch> <slug>');
+if (!cmd || !slug) die('usage: node tools/scripts/post-tool.js <create|touch> <slug>');
 
 switch (cmd) {
   case 'create':

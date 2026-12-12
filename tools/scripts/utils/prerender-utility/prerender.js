@@ -8,7 +8,7 @@
  * Cookie-based locale: output as index[.theme][.locale].html
  *
  * Usage: npm run prod
- * Requirements: npm --prefix scripts ci
+ * Requirements: npm --prefix tools/scripts ci
  *               npx playwright install chromium
  */
 
@@ -23,7 +23,7 @@ import prettier from 'prettier';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
-const PROJECT_ROOT = join(__dirname, '..', '..', '..');
+const PROJECT_ROOT = join(__dirname, '..', '..', '..', '..');
 const DIST_DIR = join(PROJECT_ROOT, 'dist');
 const CONFIG_PATH = join(__dirname, 'config.yaml');
 const ROUTES_PATH = join(PROJECT_ROOT, 'routes.yaml');
