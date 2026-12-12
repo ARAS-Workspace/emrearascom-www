@@ -129,12 +129,25 @@ export interface Block {
   user_message: string;
   assistant_response: string;
   locale: string;
-  ip_hash: string;
   model: string;
   tokens_in: number;
   tokens_out: number;
   latency_ms: number;
   created_at: number;
+  ip: string | null;
+  cf_ray: string | null;
+  cf_colo: string | null;
+  cf_asn: number | null;
+  cf_as_organization: string | null;
+  cf_country: string | null;
+  cf_region: string | null;
+  cf_region_code: string | null;
+  cf_city: string | null;
+  cf_postal_code: string | null;
+  cf_latitude: number | null;
+  cf_longitude: number | null;
+  cf_timezone: string | null;
+  cf_continent: string | null;
 }
 
 // ── The suite's own bindings ─────────────────────────────────────────────────
@@ -469,6 +482,8 @@ export interface CallOptions {
   path?: string;
   /** The worker called with other bindings, for this one request. */
   bindings?: Env;
+  /** What Cloudflare's network attached to the request (`request.cf`), when a suite says what. */
+  cf?: Record<string, unknown>;
 }
 
 /**
@@ -483,7 +498,7 @@ export async function send<T>(
   options: CallOptions,
   read: (res: Response) => Promise<T>,
 ): Promise<T> {
-  const { method = 'POST', token, origin, headers = {}, body } = options;
+  const { method = 'POST', token, origin, headers = {}, body, cf } = options;
   const requestHeaders = { ...headers };
   if (token !== undefined) requestHeaders.Authorization = `Bearer ${token}`;
   if (origin !== undefined) requestHeaders.Origin = origin;
@@ -491,7 +506,9 @@ export async function send<T>(
     requestHeaders['Content-Type'] ??= 'application/json';
     requestHeaders['Content-Length'] = String(Buffer.byteLength(body));
   }
-  const request = new IncomingRequest(BASE + pathname, { method, headers: requestHeaders, body });
+  const attached = cf as IncomingRequestCfProperties | undefined;
+  const init = { method, headers: requestHeaders, body, cf: attached };
+  const request = new IncomingRequest(BASE + pathname, init);
 
   const outbound = vi.spyOn(globalThis, 'fetch').mockImplementation(answerOutbound);
   try {
@@ -586,14 +603,18 @@ export interface TurnOptions {
   extra?: Record<string, unknown>;
   /** The worker called with other bindings, for this one turn. */
   bindings?: Env;
+  /** Headers of the request, and what Cloudflare's network attached to it, for this one turn. */
+  headers?: Record<string, string>;
+  cf?: Record<string, unknown>;
 }
 
 /** One chat request with a valid session, its stream taken apart. */
 export async function turn(
   messages: unknown[],
-  { locale, origin, extra = {}, bindings }: TurnOptions = {},
+  { locale, origin, extra = {}, bindings, headers, cf }: TurnOptions = {},
 ): Promise<Turn> {
-  const r = await chat(chatBody(messages, { ...(locale ? { locale } : {}), ...extra }), { origin, bindings });
+  const carried = { origin, bindings, headers, cf };
+  const r = await chat(chatBody(messages, { ...(locale ? { locale } : {}), ...extra }), carried);
   const events = header(r, 'content-type').startsWith('text/event-stream') ? parseEvents(r.text) : [];
   const deltas = events.filter((e) => e.event === 'delta').map((e) => (e.data as { text: string }).text);
   return {

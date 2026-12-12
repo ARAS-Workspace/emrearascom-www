@@ -777,7 +777,6 @@ describe('14. The record — what the chain holds', () => {
     same(block.model, FAKE_MODEL, 'model');
     same(block.tokens_in, Object.values(FAKE_USAGE).reduce((sum, count) => sum + count, 0), 'tokens_in');
     same(block.tokens_out, FAKE_OUTPUT_TOKENS, 'tokens_out');
-    expect(hex64.test(block.ip_hash), `ip_hash ${block.ip_hash}`);
     expect(Number.isInteger(block.latency_ms) && block.latency_ms >= 0, `latency_ms ${block.latency_ms}`);
     const written = block.created_at >= story.startedAt && block.created_at <= Date.now();
     expect(written, `created_at ${block.created_at} is outside the run`);

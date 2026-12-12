@@ -43,8 +43,8 @@
 -- decides whether a client-sent history is one this worker produced. The other
 -- three carry no query today; they are here for the dashboard that will read
 -- this table — pulling a whole conversation by chain_id before walking it by
--- prev_hash (chain_id, block_index), filtering by day (created_at), and grouping
--- a visitor's conversations without storing who they are (ip_hash).
+-- prev_hash (chain_id, block_index), filtering by day (created_at), and finding
+-- the turns that came from one address (ip).
 
 CREATE TABLE IF NOT EXISTS conversation_logs (
   id                  INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -72,15 +72,36 @@ CREATE TABLE IF NOT EXISTS conversation_logs (
   -- site content. That is not recoverable from the stored text — a short answer
   -- carries no reliable signal of the language it was produced under.
   locale              TEXT DEFAULT 'tr',
-  ip_hash             TEXT,              -- SHA-256(ip); a grouping key for the dashboard
   model               TEXT NOT NULL,
   tokens_in           INTEGER NOT NULL,
   tokens_out          INTEGER NOT NULL,
   latency_ms          INTEGER NOT NULL,
-  created_at          INTEGER NOT NULL   -- Unix epoch milliseconds (Date.now())
+  created_at          INTEGER NOT NULL,  -- Unix epoch milliseconds (Date.now())
+
+  -- Where the turn came from: the visitor's address, the id Cloudflare gave the
+  -- request, and what Cloudflare said of the address when the turn arrived (the
+  -- data centre that took the request, the network the address belongs to, the
+  -- place it is put at). It is what Cloudflare held at that moment and not a
+  -- fact about the address for good, which is why it is kept with the turn.
+  -- Every column may be NULL: Cloudflare leaves out what it does not know, and
+  -- a request that did not come through its network carries none of it.
+  ip                  TEXT,              -- CF-Connecting-IP, as it was sent
+  cf_ray              TEXT,              -- CF-Ray, Cloudflare's id for the request
+  cf_colo             TEXT,              -- request.cf.colo (IATA code)
+  cf_asn              INTEGER,           -- request.cf.asn
+  cf_as_organization  TEXT,              -- request.cf.asOrganization
+  cf_country          TEXT,              -- request.cf.country (ISO 3166-1 alpha-2)
+  cf_region           TEXT,              -- request.cf.region (ISO 3166-2 name)
+  cf_region_code      TEXT,              -- request.cf.regionCode (ISO 3166-2 code)
+  cf_city             TEXT,              -- request.cf.city
+  cf_postal_code      TEXT,              -- request.cf.postalCode
+  cf_latitude         REAL,              -- request.cf.latitude, as a number
+  cf_longitude        REAL,              -- request.cf.longitude, as a number
+  cf_timezone         TEXT,              -- request.cf.timezone (IANA name)
+  cf_continent        TEXT               -- request.cf.continent (two letters)
 );
 
 CREATE UNIQUE INDEX IF NOT EXISTS idx_context_hash ON conversation_logs(context_hash);
 CREATE INDEX IF NOT EXISTS idx_chain_block ON conversation_logs(chain_id, block_index);
 CREATE INDEX IF NOT EXISTS idx_logs_created ON conversation_logs(created_at);
-CREATE INDEX IF NOT EXISTS idx_logs_ip_hash ON conversation_logs(ip_hash);
+CREATE INDEX IF NOT EXISTS idx_logs_ip ON conversation_logs(ip);

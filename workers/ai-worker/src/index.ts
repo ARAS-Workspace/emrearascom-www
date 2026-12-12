@@ -41,7 +41,6 @@ import { corsHeaders, preflightResponse } from './cors';
 import {
 	hashBlock,
 	hashContext as hashContextOf,
-	hashIp,
 	logConversationBlock,
 	verifyHistory,
 } from './integrity/chain';
@@ -54,6 +53,7 @@ import { readJsonBody } from './utils/body';
 import { errorResponse } from './utils/errors';
 import { logError, logInfo, logWarn } from './utils/logging';
 import { sseEvent, sseHeaders } from './utils/sse';
+import { readOrigin } from './visitor/origin';
 import type { ConversationBlock, Env, SessionResponse } from './types';
 
 export default {
@@ -91,7 +91,7 @@ export default {
 	},
 } satisfies ExportedHandler<Env>;
 
-/** Client IP for the `conversation_logs.ip_hash` column and Turnstile remoteip. */
+/** Client IP for Turnstile's remoteip. The record reads its own (visitor/origin.ts). */
 function getClientIp(request: Request): string {
 	return request.headers.get('CF-Connecting-IP') ?? 'unknown';
 }
@@ -369,12 +369,12 @@ async function handleChat(request: Request, env: Env): Promise<Response> {
 				user_message: messages[messages.length - 1].content,
 				assistant_response: assistantResponse,
 				locale: validation.locale,
-				ip_hash: await hashIp(getClientIp(request)),
 				model: result.model,
 				tokens_in: result.usage.input_tokens,
 				tokens_out: result.usage.output_tokens,
 				latency_ms: Date.now() - startedAt,
 				created_at: Date.now(),
+				...readOrigin(request),
 			};
 
 			await logConversationBlock(env, block);

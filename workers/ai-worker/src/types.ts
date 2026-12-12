@@ -175,8 +175,36 @@ export interface ChainAnchor {
 	block_index: number;
 }
 
+/**
+ * Where a turn came from, as the record holds it: the visitor's address, the
+ * id Cloudflare gave the request, and what Cloudflare said of the address when
+ * the turn arrived (see `visitor/origin.ts`). A field is null when it did not
+ * arrive.
+ */
+export interface TurnOrigin {
+	/** CF-Connecting-IP, as it was sent. */
+	ip: string | null;
+	/** CF-Ray, Cloudflare's id for the request. */
+	cf_ray: string | null;
+	/** The data centre that took the request (IATA code). */
+	cf_colo: string | null;
+	/** The network the address belongs to, and who runs it. */
+	cf_asn: number | null;
+	cf_as_organization: string | null;
+	/** The place Cloudflare puts the address at. */
+	cf_country: string | null;
+	cf_region: string | null;
+	cf_region_code: string | null;
+	cf_city: string | null;
+	cf_postal_code: string | null;
+	cf_latitude: number | null;
+	cf_longitude: number | null;
+	cf_timezone: string | null;
+	cf_continent: string | null;
+}
+
 /** One logged conversation turn (see migrations/0001). */
-export interface ConversationBlock {
+export interface ConversationBlock extends TurnOrigin {
 	chain_id: string;
 	block_hash: string;
 	/** Genesis: null in D1; "0" * 64 inside the canonical hash input. */
@@ -186,8 +214,6 @@ export interface ConversationBlock {
 	user_message: string;
 	assistant_response: string;
 	locale: Locale;
-	/** SHA-256(ip) — a grouping key for the dashboard. */
-	ip_hash: string | null;
 	model: string;
 	tokens_in: number;
 	tokens_out: number;

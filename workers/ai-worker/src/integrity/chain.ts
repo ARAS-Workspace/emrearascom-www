@@ -104,44 +104,50 @@ export async function verifyHistory(env: Env, messages: ChatMessage[]): Promise<
 }
 
 /**
+ * The columns a block is written to. The statement and the values bound to it
+ * are both made from this one list, so a value cannot land in another column's
+ * place. The last fourteen say where the turn came from (visitor/origin.ts).
+ */
+const BLOCK_COLUMNS = [
+	'chain_id',
+	'block_hash',
+	'prev_hash',
+	'block_index',
+	'context_hash',
+	'user_message',
+	'assistant_response',
+	'locale',
+	'model',
+	'tokens_in',
+	'tokens_out',
+	'latency_ms',
+	'created_at',
+	'ip',
+	'cf_ray',
+	'cf_colo',
+	'cf_asn',
+	'cf_as_organization',
+	'cf_country',
+	'cf_region',
+	'cf_region_code',
+	'cf_city',
+	'cf_postal_code',
+	'cf_latitude',
+	'cf_longitude',
+	'cf_timezone',
+	'cf_continent',
+] as const satisfies readonly (keyof ConversationBlock)[];
+
+const PLACEHOLDERS = BLOCK_COLUMNS.map(() => '?').join(', ');
+const INSERT_BLOCK = `INSERT INTO conversation_logs (${BLOCK_COLUMNS.join(', ')}) VALUES (${PLACEHOLDERS})`;
+
+/**
  * INSERT the new block. The caller AWAITS this before emitting the SSE
  * `done` event, so the next request can anchor immediately.
  * @example await logConversationBlock(env, block);
  */
 export async function logConversationBlock(env: Env, block: ConversationBlock): Promise<void> {
-	await env.AI_LOGS_DB.prepare(
-		`INSERT INTO conversation_logs (
-			chain_id, block_hash, prev_hash, block_index, context_hash,
-			user_message, assistant_response, locale, ip_hash, model,
-			tokens_in, tokens_out, latency_ms, created_at
-		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-	)
-		.bind(
-			block.chain_id,
-			block.block_hash,
-			block.prev_hash,
-			block.block_index,
-			block.context_hash,
-			block.user_message,
-			block.assistant_response,
-			block.locale,
-			block.ip_hash,
-			block.model,
-			block.tokens_in,
-			block.tokens_out,
-			block.latency_ms,
-			block.created_at,
-		)
+	await env.AI_LOGS_DB.prepare(INSERT_BLOCK)
+		.bind(...BLOCK_COLUMNS.map((column) => block[column]))
 		.run();
 }
-
-
-/**
- * SHA-256 of the client IP — a grouping key for the dashboard
- *
- * @example const ipHash = await hashIp(clientIp);
- */
-export async function hashIp(ip: string): Promise<string> {
-	return sha256Hex(ip);
-}
-
