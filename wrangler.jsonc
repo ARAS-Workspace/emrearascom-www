@@ -6,7 +6,7 @@
 	"$schema": "node_modules/wrangler/config-schema.json",
 	"name": "emrearas-ai-worker",
 	"main": "src/index.ts",
-	"compatibility_date": "2026-07-01",
+	"compatibility_date": "2026-12-07",
 	/** Required by @anthropic-ai/sdk (imports Node built-ins). */
 	"compatibility_flags": ["nodejs_compat"],
 	"workers_dev": false,
