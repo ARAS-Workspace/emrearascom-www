@@ -66,10 +66,16 @@ export const CONFIG = {
 	 */
 	cors: {
 		/**
-		 * Origins allowed in every environment
+		 * Origins allowed in every environment: the site, and the two addresses
+		 * of its Pages project (production and the preview branch). Each is
+		 * named whole; no other name under pages.dev is let in.
 		 * @example if (CONFIG.cors.allowedOrigins.includes(origin))
 		 */
-		allowedOrigins: ['https://www.emrearas.com'],
+		allowedOrigins: [
+			'https://www.emrearas.com',
+			'https://emrearascom-www.pages.dev',
+			'https://preview.emrearascom-www.pages.dev',
+		],
 
 		/**
 		 * Extra origins allowed only when ENVIRONMENT === 'development'
@@ -145,12 +151,16 @@ export const CONFIG = {
 		ttlSeconds: 3600,
 
 		/**
-		 * Hostnames accepted from the Turnstile siteverify response. Local
-		 * development is covered by its own short-circuit, so this list is
-		 * production-only on purpose.
+		 * Hostnames accepted from the Turnstile siteverify response: those of
+		 * cors.allowedOrigins, name for name. Local development is covered by
+		 * its own short-circuit, so this list is production-only on purpose.
 		 * @example if (!CONFIG.session.expectedHostnames.includes(data.hostname))
 		 */
-		expectedHostnames: ['www.emrearas.com'],
+		expectedHostnames: [
+			'www.emrearas.com',
+			'emrearascom-www.pages.dev',
+			'preview.emrearascom-www.pages.dev',
+		],
 	},
 
 	/**

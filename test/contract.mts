@@ -215,10 +215,16 @@ describe("0. Ground — the suite's own bindings, the contract's own values", ()
   // reads them from src/config.ts; this is the one place that says what they
   // are, so that changing one is something done on purpose.
   test('the configuration holds the values this contract names', () => {
+    const origins = [
+      'https://www.emrearas.com',
+      'https://emrearascom-www.pages.dev',
+      'https://preview.emrearascom-www.pages.dev',
+    ];
+    const hostnames = ['www.emrearas.com', 'emrearascom-www.pages.dev', 'preview.emrearascom-www.pages.dev'];
     same(CHAT, '/api/v1/chat', 'endpoints.chat');
     same(SESSION, '/api/v1/session', 'endpoints.session');
-    same(CONFIG.cors.allowedOrigins.join(), 'https://www.emrearas.com', 'cors.allowedOrigins');
-    same(CONFIG.session.expectedHostnames.join(), 'www.emrearas.com', 'session.expectedHostnames');
+    same(CONFIG.cors.allowedOrigins.join(), origins.join(), 'cors.allowedOrigins');
+    same(CONFIG.session.expectedHostnames.join(), hostnames.join(), 'session.expectedHostnames');
     same(MAX_BODY_BYTES, 262144, 'validation.maxRequestBodySize');
     same(MAX_MESSAGE_BYTES, 4096, 'validation.maxMessageLength');
     same(MODEL, 'claude-haiku-4-5', 'claude.model');
