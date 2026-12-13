@@ -61,7 +61,8 @@ rm -rf src/pages/blog/posts/wireguard-notes
 
 In both cases the router is left untouched; routes are resolved from disk. The
 `llms/*.txt` files are removed together with the directory, so no separate
-generation step is needed. Committing the change is sufficient.
+generation step is needed. Commit the change and push. The post leaves the site
+with the next deployment.
 
 ## Notes
 

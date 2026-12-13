@@ -63,7 +63,8 @@ rm -rf src/pages/blog/posts/wireguard-notlari
 
 Her iki durumda da router yapısına dokunulmaz. Rota bilgisi diskten çözümlenir.
 `llms/*.txt` dosyaları ilgili dizinle birlikte kaldırıldığından ayrı bir üretim
-adımı gerekmez. Değişikliğin commit edilmesi yeterlidir.
+adımı gerekmez. Değişikliği commit edip push edin. Yazı siteden bir sonraki
+dağıtımla kalkar.
 
 ## Notlar
 
