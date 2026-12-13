@@ -3,6 +3,7 @@ import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 
 import MainLayout from '@shared/components/layout/MainLayout';
 import ErrorPage from '@shared/pages/error/ErrorPage';
+import NotFoundPage from '@shared/pages/error/NotFoundPage';
 import LoadingSpinner from '@shared/components/ui/LoadingSpinner';
 
 // ── Home (CV) ─────────────────────────────────────────────────────
@@ -47,6 +48,13 @@ const router = createBrowserRouter([
       {
         path: 'privacy',
         element: <PrivacyPage />,
+      },
+      {
+        // Every other address. The not-found page is a page like the rest: it
+        // is drawn inside the layout, and the worker serves its prerendered
+        // copy with a 404 for an address that names no page.
+        path: '*',
+        element: <NotFoundPage />,
       },
     ],
   },
