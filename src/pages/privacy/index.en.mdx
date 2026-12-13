@@ -1,9 +1,26 @@
 # Privacy Notice
 
-This notice covers the site agent on **/ai** only. The rest of the site is served
-as static files: no cookies, no session, no record.
+This notice covers the whole site. Most of the data is handled by the site agent
+on **/ai**, and most of this notice is about it.
 
-## Overview
+## The Site As A Whole
+
+The pages are served as static files, and the site is published through
+Cloudflare. Cloudflare sees every request and the IP address it comes from. It
+derives traffic statistics from these requests.
+
+Cloudflare Web Analytics runs on the pages. Cloudflare adds the script to the
+page. The script measures page views and load times. With each measurement the
+country, the path of the page, the address that referred you, the device type,
+the browser and the operating system are recorded. Cloudflare states that this
+measurement uses no cookies or browser storage and does not fingerprint visitors.
+
+If you change the language or the theme, your choice is kept in two cookies
+named `preferred_locale` and `preferred_theme`. Each holds only the value you
+chose. Your browser deletes them after a year. The site reads them to serve the
+page in the language and theme you chose.
+
+## The Site Agent
 
 Every question you put to the agent and every answer it gives is **recorded**.
 That is not a side effect but the design: the records are linked to one another
@@ -14,40 +31,65 @@ that before you asked anything.
 
 ## Architecture
 
-| Component            | Runs on      | What it sees                          |
-|----------------------|--------------|---------------------------------------|
-| Chat interface       | Your browser | What you type, the conversation history |
-| Cloudflare Turnstile | Cloudflare   | Human verification                    |
-| Worker               | Cloudflare   | Messages, your IP address             |
-| AI Gateway           | Cloudflare   | Requests to the model, cost           |
-| Claude (Anthropic)   | Anthropic    | The conversation and the site content |
-| D1 database          | Cloudflare   | Conversation records                  |
+| Component            | Runs on      | What it sees                                                                  |
+|----------------------|--------------|-------------------------------------------------------------------------------|
+| Chat interface       | Your browser | What you type, the conversation history                                       |
+| Cloudflare Turnstile | Cloudflare   | Browser signals for human verification, your IP address                       |
+| Worker               | Cloudflare   | Messages, your IP address, its network and location                           |
+| AI Gateway           | Cloudflare   | Requests to the model and its answers, cost, your IP address and its location |
+| Claude (Anthropic)   | Anthropic    | The conversation and the site content                                         |
+| D1 database          | Cloudflare   | Conversation records, your IP address, its network and location               |
 
 ## What Is Recorded
 
 For every turn, the database receives:
 
 - **Your question and the agent's answer**, verbatim
-- **`ip_hash`** — a SHA-256 digest of your IP address
+- **Your IP address**, as it is
+- **The network and location Cloudflare reports for that address**
+- The id Cloudflare gives the request
 - The conversation's language, the model used, token counts, latency, timestamp
 - Three hash values, for verifying the chain
 
-### Let Me Be Plain About `ip_hash`
+No retention period is defined for these records. They stay until I delete them.
 
-Your IP address is not stored in the clear, but the digest that is stored is an
-**unsalted** SHA-256. The IPv4 address space is 2³², so that digest is
-**reversible** by anyone with access to the database. I do not present it as
-anonymisation.
+### Let Me Be Plain About Your IP Address
 
-To me the value is a marker: it lets me see whether a conversation was continued
-from more than one address. Rather than recording the data that directly
-identifies the device you came online from at that moment, I keep it in a form
-masked in good faith.
+Your IP address is stored as it is, not as a digest. It is the data that directly
+identifies the device you came online from at that moment.
+
+Beside the address sits what Cloudflare reports for it: the data centre that took
+the request, the number (ASN) and name of the network, the country, region, city,
+postal code, latitude and longitude, time zone and continent. The location is
+where Cloudflare places the address. It is not a location taken from your device.
+
+To me this is a marker. It lets me see which network and place a conversation
+came from, and whether it was continued from more than one address.
+
+## Records Outside The Database
+
+The record above is the one this system keeps by design. The Cloudflare services I
+use keep logs of their own beside it. Those are not a designed record but logs
+that pile up on their own. They exist all the same, and I can read them.
+
+- **AI Gateway logs.** A copy of every request to the model and of the answer that
+  came back is kept here. The copy holds the whole conversation up to that point,
+  the site content given to the model, and the answer. Beside it sit the model,
+  the token counts, the cost and the duration. Your IP address and its location
+  are in this record as well. A turn you abandon is not written to the database,
+  but the gateway has seen the request and keeps it in its log. The logs stay
+  until I delete them or the storage limit is reached.
+- **Worker logs.** Cloudflare keeps a log of every request that reaches the
+  worker. The log holds the path and the headers of the request, and a part of
+  what Cloudflare adds to it. Your IP address is among them. The content of your
+  messages is not written to it. The worker also writes the session id, a part
+  of the chain id and the token total to the same log. These logs are kept for
+  at most seven days.
 
 ## What Is Not Recorded
 
-- No cookies, and no identifier written to your browser
-- No analytics, tracking pixels or third-party advertising scripts
+- No cookie or other identifier that identifies you is written to your browser
+- No tracking pixels or third-party advertising scripts
 - No account, email address or name is asked for
 - No per-visitor usage counter is kept
 
@@ -60,6 +102,8 @@ server is not affected by that.
 The session key is held in memory and is lost when you close the tab; it is never
 written anywhere.
 
+The language and theme cookies are described above, under the site as a whole.
+
 ## How Conversations Continue
 
 Continuity is decided by a hash of the conversation itself, not by your IP
@@ -68,15 +112,16 @@ conversation.
 
 ## Third Parties
 
-| Service    | Role                                          | Privacy policy                                                            |
-|------------|-----------------------------------------------|---------------------------------------------------------------------------|
-| Cloudflare | Hosting, Turnstile, Workers, D1, AI Gateway   | [cloudflare.com/privacypolicy](https://www.cloudflare.com/privacypolicy/) |
-| Anthropic  | Runs the model                                | [anthropic.com/legal/privacy](https://www.anthropic.com/legal/privacy)    |
+| Service    | Role                                                       | Privacy policy                                                            |
+|------------|------------------------------------------------------------|---------------------------------------------------------------------------|
+| Cloudflare | Hosting, Web Analytics, Turnstile, Workers, D1, AI Gateway | [cloudflare.com/privacypolicy](https://www.cloudflare.com/privacypolicy/) |
+| Anthropic  | Runs the model                                             | [anthropic.com/legal/privacy](https://www.anthropic.com/legal/privacy)    |
 
 ## Open Source
 
-Everything this page describes can be checked: the structure visible in the
-source is the one running in production.
+Everything the site and the worker do can be checked: the structure visible in
+the source is the one running in production. What Cloudflare keeps on its own
+side does not show in the source.
 
 [github.com/ARAS-Workspace/emrearascom-www](https://github.com/ARAS-Workspace/emrearascom-www)
 
@@ -84,3 +129,10 @@ source is the one running in production.
 
 To ask for your records to be deleted, or with any question:
 [r.emrearas@proton.me](mailto:r.emrearas@proton.me)
+
+## Changes
+
+13 December 2026: The IP address is now stored as it is, with the network and
+location Cloudflare reports for it. Until then only a SHA-256 digest of the
+address was kept. The Web Analytics measurement, the preference cookies and the
+logs Cloudflare keeps were also added to this notice on this date.

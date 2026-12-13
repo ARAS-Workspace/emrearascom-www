@@ -1,6 +1,6 @@
 {
   "seo": {
     "title": "Gizlilik Bildirimi",
-    "description": "Site ajanına yazılan sorular ve alınan cevaplar kaydedilir. Hangi verilerin tutulduğunu, ip_hash'in ne olduğunu ve neyin tutulmadığını açıkça anlatan bildirim."
+    "description": "Site ajanına yazılan sorular ve alınan cevaplar IP adresinizle birlikte kaydedilir. Sitede neyin ölçüldüğünü, neyin nerede tutulduğunu ve neyin tutulmadığını açıkça anlatan bildirim."
   }
 }

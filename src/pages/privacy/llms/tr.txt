@@ -12,10 +12,27 @@
 
 # Gizlilik Bildirimi
 
-Bu bildirim yalnızca **/ai** sayfasındaki site ajanını kapsar. Sitenin geri kalanı
-statik olarak sunulur; orada çerez, oturum veya kayıt yoktur.
+Bu bildirim sitenin tamamını kapsar. En çok veri **/ai** sayfasındaki site
+ajanında işlenir ve bildirimin büyük bölümü onu anlatır.
 
-## Genel Bakış
+## Sitenin Geneli
+
+Sayfalar statik olarak sunulur ve site Cloudflare üzerinden yayınlanır. Cloudflare
+bu sırada her isteği ve isteğin geldiği IP adresini görür. Bu isteklerden trafik
+istatistikleri üretir.
+
+Sayfalarda Cloudflare Web Analytics çalışır. Betiği sayfaya Cloudflare ekler.
+Betik sayfa görüntülemelerini ve yükleme sürelerini ölçer. Ölçümle birlikte ülke,
+sayfanın yolu, sizi siteye getiren adres, cihaz türü, tarayıcı ve işletim sistemi
+kaydedilir. Cloudflare bu ölçümün çerez ya da tarayıcı deposu kullanmadığını ve
+ziyaretçilerin parmak izini çıkarmadığını belirtir.
+
+Dil ya da temayı değiştirirseniz seçiminiz `preferred_locale` ve
+`preferred_theme` adlı iki çerezde tutulur. İkisi de yalnızca seçtiğiniz değeri
+taşır. Tarayıcınız bu çerezleri bir yıl sonra siler. Site onları sayfayı
+seçtiğiniz dilde ve temada sunmak için okur.
+
+## Site Ajanı
 
 Site ajanına yazdığınız her soru ve aldığınız her cevap **kaydedilir**. Bu bir yan
 etki değil, tasarımın kendisidir: kayıtlar birbirine hash zinciriyle bağlanır ve
@@ -25,39 +42,63 @@ soru sormadan önce bunu bilmenizi isterim.
 
 ## Mimari
 
-| Bileşen              | Nerede çalışır | Ne görür                       |
-| -------------------- | -------------- | ------------------------------ |
-| Sohbet arayüzü       | Tarayıcınız    | Yazdıklarınız, konuşma geçmişi |
-| Cloudflare Turnstile | Cloudflare     | İnsan doğrulaması              |
-| Worker               | Cloudflare     | Mesajlar, IP adresiniz         |
-| AI Gateway           | Cloudflare     | Modele giden istekler, maliyet |
-| Claude (Anthropic)   | Anthropic      | Konuşma ve site içeriği        |
-| D1 veritabanı        | Cloudflare     | Konuşma kayıtları              |
+| Bileşen              | Nerede çalışır | Ne görür                                                           |
+| -------------------- | -------------- | ------------------------------------------------------------------ |
+| Sohbet arayüzü       | Tarayıcınız    | Yazdıklarınız, konuşma geçmişi                                     |
+| Cloudflare Turnstile | Cloudflare     | İnsan doğrulaması için tarayıcı sinyalleri, IP adresiniz           |
+| Worker               | Cloudflare     | Mesajlar, IP adresiniz, adresin ağ ve konum bilgisi                |
+| AI Gateway           | Cloudflare     | Modele giden istekler ve yanıtlar, maliyet, IP adresiniz ve konumu |
+| Claude (Anthropic)   | Anthropic      | Konuşma ve site içeriği                                            |
+| D1 veritabanı        | Cloudflare     | Konuşma kayıtları, IP adresiniz, ağ ve konum bilgisi               |
 
 ## Kaydedilen Veriler
 
 Her tur için veritabanına şunlar yazılır:
 
 - **Sorunuz ve ajanın cevabı**, olduğu gibi
-- **`ip_hash`** — IP adresinizin SHA-256 özeti
+- **IP adresiniz**, olduğu gibi
+- **Cloudflare'in bu adres için bildirdiği ağ ve konum bilgisi**
+- Cloudflare'in isteğe verdiği kimlik
 - Konuşmanın dili, kullanılan model, token sayıları, yanıt süresi, zaman damgası
 - Zincir doğrulaması için üç hash değeri
 
-### `ip_hash` Hakkında Açık Olayım
+Bu kayıtlar için tanımlı bir saklama süresi yoktur. Ben silmedikçe dururlar.
 
-IP adresiniz düz metin olarak saklanmaz, ancak saklanan özet **tuzsuz** bir
-SHA-256'dır. IPv4 adres uzayı 2³² olduğu için bu özet, veritabanına erişimi olan
-biri tarafından **geri çevrilebilir**. Bunu bir anonimleştirme olarak sunmuyorum.
+### IP Adresi Hakkında Açık Olayım
 
-Bu değer benim için bir belirteçtir: bir konuşmanın farklı adreslerden sürdürülüp
-sürdürülmediğini görmemi sağlar. O an internete çıktığınız cihazı doğrudan
-tanımlayan veriyi olduğu gibi kaydetmek yerine, iyi niyetle maskelenmiş hâlini
-tutuyorum.
+IP adresiniz özetlenmeden, olduğu gibi saklanır. Bu, o an internete çıktığınız
+cihazı doğrudan tanımlayan veridir.
+
+Adresin yanında Cloudflare'in o adres için bildirdikleri durur. Bunlar isteği
+karşılayan veri merkezi, ağın numarası (ASN) ve adı, ülke, bölge, şehir, posta
+kodu, enlem ve boylam, saat dilimi ve kıtadır. Konum, Cloudflare'in adresi
+yerleştirdiği yerdir. Cihazınızdan alınan bir konum değildir.
+
+Bu bilgi benim için bir belirteçtir. Bir konuşmanın hangi ağdan ve nereden
+geldiğini, farklı adreslerden sürdürülüp sürdürülmediğini görmemi sağlar.
+
+## Veritabanının Dışında Kalan Kayıtlar
+
+Yukarıdaki kayıt bu sistemin tasarlanmış, düzenli kaydıdır. Kullandığım Cloudflare
+hizmetleri bunun yanında kendi günlüklerini tutar. Bunlar düzenli bir kayıt değil,
+kendiliğinden biriken günlüklerdir. Yine de vardır ve bana açıktır.
+
+- **AI Gateway günlükleri.** Modele giden her isteğin ve dönen yanıtın bir kopyası
+  burada tutulur. Kopya konuşmanın o ana kadarki tamamını, modele verilen site
+  içeriğini ve yanıtı içerir. Yanında model, token sayıları, maliyet ve süre
+  durur. IP adresiniz ve adresin konumu bu kayıtta da yer alır. Yarıda
+  bıraktığınız bir tur veritabanına yazılmaz ama gateway isteği görmüş olur ve
+  günlüğünde tutar. Günlükler ben silene ya da saklama sınırı dolana kadar kalır.
+- **Worker günlükleri.** Cloudflare, worker'a gelen her isteğin günlüğünü tutar.
+  Günlük isteğin yolunu, başlıklarını ve Cloudflare'in isteğe eklediği bilgilerin
+  bir bölümünü içerir. IP adresiniz bunların arasındadır. Mesajlarınızın içeriği
+  günlüğe yazılmaz. Worker aynı günlüğe oturum kimliğini, zincir kimliğinin bir
+  parçasını ve token toplamını da yazar. Bu günlükler en çok yedi gün saklanır.
 
 ## Kaydedilmeyenler
 
-- Çerez kullanılmaz, tarayıcınıza tanımlayıcı yazılmaz
-- Analitik, izleme pikseli veya üçüncü taraf reklam betiği yoktur
+- Sizi tanımlayan bir çerez ya da tanımlayıcı tarayıcınıza yazılmaz
+- İzleme pikseli veya üçüncü taraf reklam betiği yoktur
 - Hesap, e-posta veya isim istenmez
 - Ziyaretçi başına kullanım sayacı tutulmaz
 
@@ -70,6 +111,8 @@ işlemden etkilenmez.
 Oturum anahtarı bellekte tutulur ve sekmeyi kapattığınızda kaybolur; hiçbir yere
 yazılmaz.
 
+Dil ve tema çerezleri yukarıda, sitenin geneli anlatılırken yer alır.
+
 ## Konuşmalar Nasıl Sürdürülür
 
 Sürekliliği IP adresiniz veya bir çerez değil, konuşmanın kendisinin hash'i
@@ -77,15 +120,16 @@ belirler. Bu yüzden ağ değiştirdiğinizde konuşma kesilmez.
 
 ## Üçüncü Taraflar
 
-| Hizmet     | Rolü                                           | Gizlilik politikası                                                       |
-| ---------- | ---------------------------------------------- | ------------------------------------------------------------------------- |
-| Cloudflare | Barındırma, Turnstile, Workers, D1, AI Gateway | [cloudflare.com/privacypolicy](https://www.cloudflare.com/privacypolicy/) |
-| Anthropic  | Modeli çalıştırır                              | [anthropic.com/legal/privacy](https://www.anthropic.com/legal/privacy)    |
+| Hizmet     | Rolü                                                          | Gizlilik politikası                                                       |
+| ---------- | ------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Cloudflare | Barındırma, Web Analytics, Turnstile, Workers, D1, AI Gateway | [cloudflare.com/privacypolicy](https://www.cloudflare.com/privacypolicy/) |
+| Anthropic  | Modeli çalıştırır                                             | [anthropic.com/legal/privacy](https://www.anthropic.com/legal/privacy)    |
 
 ## Açık Kaynak
 
-Bu sayfanın anlattığı her şey denetlenebilir: kaynak kodda görünen yapı, canlı
-üretim ortamında çalışanın kendisidir.
+Sitenin ve worker'ın yaptığı her şey denetlenebilir: kaynak kodda görünen yapı,
+canlı üretim ortamında çalışanın kendisidir. Cloudflare'in kendi tarafında
+tuttukları kaynak kodda görünmez.
 
 [github.com/ARAS-Workspace/emrearascom-www](https://github.com/ARAS-Workspace/emrearascom-www)
 
@@ -93,3 +137,10 @@ Bu sayfanın anlattığı her şey denetlenebilir: kaynak kodda görünen yapı,
 
 Kayıtlarınızın silinmesini isterseniz veya sorularınız varsa:
 [r.emrearas@proton.me](mailto:r.emrearas@proton.me)
+
+## Değişiklikler
+
+13 Aralık 2026: IP adresi artık özetlenmeden saklanıyor ve yanına Cloudflare'in
+bildirdiği ağ ve konum bilgisi yazılıyor. O güne kadar adresin yalnızca SHA-256
+özeti tutuluyordu. Web Analytics ölçümü, tercih çerezleri ve Cloudflare'in tuttuğu
+günlükler de bu tarihte bildirime eklendi.
