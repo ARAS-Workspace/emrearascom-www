@@ -26,7 +26,7 @@
         "name": "Phantom-WG",
         "description": "Phantom-WG, kendi sunucu ortamınızda çalıştırabileceğiniz WireGuard altyapısına sahip bir VPN yönetim çözümüdür. Sunucu tarafında web kontrol paneli, istemci tarafında macOS ve iOS için imzalı uygulamalar sunar. Ayrı ve isteğe bağlı bir ön uç düğümü (Phantom-Frontmatter), bağlantıları TCP 443 üzerinden WebSocket Secure olarak taşır. Böylece istemciler, UDP'nin kısıtlandığı ağlardan da bağlantı sağlayabilir.",
         "href": "https://github.com/ARAS-Workspace/phantom-wg",
-        "tags": ["WireGuard", "VPN", "Sansür Direnci", "Gizlilik"],
+        "tags": ["WireGuard", "VPN", "Self-Hosted", "macOS", "iOS"],
         "external": true
       },
       {
