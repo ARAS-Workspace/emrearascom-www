@@ -29,31 +29,31 @@ export default defineConfig({
     port: 5173,
     open: false,
     // HTTPS with custom certificate for www.emrearas.com
-    https: fs.existsSync(path.resolve(__dirname, './certs/cert.pem'))
+    https: fs.existsSync(path.resolve(import.meta.dirname, './certs/cert.pem'))
       ? {
-          cert: fs.readFileSync(path.resolve(__dirname, './certs/cert.pem')),
-          key: fs.readFileSync(path.resolve(__dirname, './certs/key.pem')),
+          cert: fs.readFileSync(path.resolve(import.meta.dirname, './certs/cert.pem')),
+          key: fs.readFileSync(path.resolve(import.meta.dirname, './certs/key.pem')),
         }
       : undefined,
   },
   preview: {
     port: 5175,
     // HTTPS with custom certificate for www.emrearas.com
-    https: fs.existsSync(path.resolve(__dirname, './certs/cert.pem'))
+    https: fs.existsSync(path.resolve(import.meta.dirname, './certs/cert.pem'))
       ? {
-          cert: fs.readFileSync(path.resolve(__dirname, './certs/cert.pem')),
-          key: fs.readFileSync(path.resolve(__dirname, './certs/key.pem')),
+          cert: fs.readFileSync(path.resolve(import.meta.dirname, './certs/cert.pem')),
+          key: fs.readFileSync(path.resolve(import.meta.dirname, './certs/key.pem')),
         }
       : undefined,
   },
   resolve: {
     alias: {
-      '@shared': path.resolve(__dirname, './src/shared'),
-      '@pages': path.resolve(__dirname, './src/pages'),
-      '~@ibm/plex-sans': path.resolve(__dirname, './node_modules/@ibm/plex-sans'),
-      '~@ibm/plex-mono': path.resolve(__dirname, './node_modules/@ibm/plex-mono'),
-      '~@ibm/plex-serif': path.resolve(__dirname, './node_modules/@ibm/plex-serif'),
-      '~@ibm/plex': path.resolve(__dirname, './node_modules/@ibm/plex'),
+      '@shared': path.resolve(import.meta.dirname, './src/shared'),
+      '@pages': path.resolve(import.meta.dirname, './src/pages'),
+      '~@ibm/plex-sans': path.resolve(import.meta.dirname, './node_modules/@ibm/plex-sans'),
+      '~@ibm/plex-mono': path.resolve(import.meta.dirname, './node_modules/@ibm/plex-mono'),
+      '~@ibm/plex-serif': path.resolve(import.meta.dirname, './node_modules/@ibm/plex-serif'),
+      '~@ibm/plex': path.resolve(import.meta.dirname, './node_modules/@ibm/plex'),
     },
     extensions: ['.tsx', '.ts', '.jsx', '.js', '.mdx'],
   },
@@ -75,7 +75,7 @@ export default defineConfig({
     sourcemap: false,
     cssCodeSplit: true,
     chunkSizeWarningLimit: 1000,
-    rollupOptions: {
+    rolldownOptions: {
       output: {
         chunkFileNames: 'assets/[name]-[hash].js',
         entryFileNames: 'assets/[name]-[hash].js',
