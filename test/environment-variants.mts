@@ -74,6 +74,14 @@ describe('1. The gateway — its key alias and its address', () => {
     same(headers['cf-aig-byok-alias'], 'suite-other-key', 'cf-aig-byok-alias');
   });
 
+  test('an empty key alias asks the gateway for the key named default', async () => {
+    const bindings: Env = { ...WITH_GATEWAY, CF_AIG_KEY_ALIAS: '' };
+    const r = await turn([user(ask('Boş takma ad'))], { bindings });
+    expect(ANSWERED.test(r.names), seen(r));
+    const { headers } = upstream.modelRequests.at(-1) as ModelRequest;
+    same(headers['cf-aig-byok-alias'], 'default', 'cf-aig-byok-alias');
+  });
+
   test('a gateway token with no gateway address is 503, and the model is not called', async () => {
     const bindings: Env = { ...WITH_GATEWAY, ANTHROPIC_BASE_URL: '' };
     const before = { context: upstream.contextRequests.length, model: upstream.modelRequests.length };
@@ -91,5 +99,19 @@ describe('2. Development — the local origins are let in', () => {
       same(r.status, 204, `status for ${origin}`);
       same(allowOrigin(r), origin, `Allow-Origin for ${origin}`);
     }
+  });
+
+  test('the development origins are the four local addresses, and no other is let in', async () => {
+    const named = [
+      'https://localhost:5174',
+      'https://localhost:5173',
+      'http://localhost:5173',
+      'http://localhost:8791',
+    ];
+    same(CONFIG.cors.devOrigins.join(' '), named.join(' '), 'development origins');
+    const development: Env = { ...env, ENVIRONMENT: 'development' };
+    const r = await call(CHAT, { method: 'OPTIONS', origin: 'http://localhost:3000', bindings: development });
+    same(r.status, 204, 'status');
+    same(allowOrigin(r), '', 'Allow-Origin for a local origin outside the list');
   });
 });
