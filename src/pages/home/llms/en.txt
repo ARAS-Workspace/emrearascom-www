@@ -16,7 +16,7 @@ I build privacy-focused network systems and AI-assisted tooling. I work at ARTEK
 
 - [GitHub](https://github.com/remrearas)
 - [Email](mailto:emre@aras.tc)
-- PGP public key is shown in a modal on the page.
+- PGP public key is shown in a modal on the page. It is the messaging key (Ed448), fingerprint `4BB951076997AC9B440F09BD00181C343E26EA294CFC84997F89C945D7CFE14A`.
 
 ## Work Experience
 

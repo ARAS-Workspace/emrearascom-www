@@ -16,7 +16,7 @@ Gizlilik odaklı ağ sistemleri ve yapay zeka destekli araçlar geliştiriyorum.
 
 - [GitHub](https://github.com/remrearas)
 - [E-posta](mailto:emre@aras.tc)
-- PGP genel anahtarı sayfada bir modal içinde sunulur.
+- PGP genel anahtarı sayfada bir modal içinde sunulur. Mesajlaşma anahtarıdır (Ed448), parmak izi `4BB951076997AC9B440F09BD00181C343E26EA294CFC84997F89C945D7CFE14A`.
 
 ## İş / Deneyim
 
