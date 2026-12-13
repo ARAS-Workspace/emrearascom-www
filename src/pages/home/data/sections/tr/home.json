@@ -24,7 +24,7 @@
     "items": [
       {
         "name": "Phantom-WG",
-        "description": "Phantom-WG, kendi sunucunuzda WireGuard VPN altyapısı kurmanızı ve yönetmenizi sağlayan modüler bir araçtır. Temel VPN yönetiminin ötesinde; sansüre dayanıklı bağlantılar, çok katmanlı şifreleme ve gelişmiş gizlilik senaryoları sunar.",
+        "description": "Phantom-WG, kendi sunucu ortamınızda çalıştırabileceğiniz WireGuard altyapısına sahip bir VPN yönetim çözümüdür. Sunucu tarafında web kontrol paneli, istemci tarafında macOS ve iOS için imzalı uygulamalar sunar. Ayrı ve isteğe bağlı bir ön uç düğümü (Phantom-Frontmatter), bağlantıları TCP 443 üzerinden WebSocket Secure olarak taşır. Böylece istemciler, UDP'nin kısıtlandığı ağlardan da bağlantı sağlayabilir.",
         "href": "https://github.com/ARAS-Workspace/phantom-wg",
         "tags": ["WireGuard", "VPN", "Sansür Direnci", "Gizlilik"],
         "external": true
@@ -38,7 +38,7 @@
       },
       {
         "name": "Claude-KVM",
-        "description": "Claude KVM, VNC protokolü üzerinden uzak masaüstü ortamlarını kontrol eden bir MCP aracıdır. İnce bir JS proxy katmanı (MCP server) ve MacOS sisteminizde çalışan platformunuza native bir Swift VNC daemon'dan oluşur.",
+        "description": "Claude KVM, bir ajanın uzak masaüstünü VNC üzerinden görmesini ve kullanmasını sağlayan bir MCP sunucusudur: ekran görüntüsü, fare, klavye ve cihaz üzerinde metin algılama. Apple Silicon'lu macOS'ta çalışır ve macOS Ekran Paylaşımı dahil her VNC sunucusuna bağlanır.",
         "href": "https://github.com/ARAS-Workspace/claude-kvm",
         "tags": ["MCP", "VNC", "AI Otomasyonu", "Swift"],
         "external": true

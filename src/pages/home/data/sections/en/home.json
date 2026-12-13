@@ -24,21 +24,21 @@
     "items": [
       {
         "name": "Phantom-WG",
-        "description": "Phantom-WG is a modular tool for setting up and managing WireGuard VPN infrastructure on your own server. Beyond basic VPN management, it provides censorship-resistant connections, multi-layer encryption, and advanced privacy scenarios.",
+        "description": "Phantom-WG is a VPN management solution built on WireGuard that you run in your own server environment. It offers a web dashboard on the server side and signed applications for macOS and iOS on the client side. A separate and optional front node (Phantom-Frontmatter) carries connections as WebSocket Secure over TCP 443. This way, clients can also connect from networks where UDP is restricted.",
         "href": "https://github.com/ARAS-Workspace/phantom-wg",
         "tags": ["WireGuard", "VPN", "Censorship Resistance", "Privacy"],
         "external": true
       },
       {
         "name": "ARTEK Homepage",
-        "description": "ARTEK Homepage is a modern, multilingual corporate website built with React and the Carbon Design System.",
+        "description": "ARTEK Homepage is a modern enterprise website project built with React and Carbon Design System, featuring multi-language support.",
         "href": "https://github.com/ARAS-Workspace/artek-homepage",
         "tags": ["React", "Carbon Design"],
         "external": true
       },
       {
         "name": "Claude-KVM",
-        "description": "Claude KVM is an MCP tool that controls remote desktop environments over VNC. It consists of a thin JS proxy layer (MCP server) and a platform-native Swift VNC daemon running on your macOS system.",
+        "description": "Claude KVM is an MCP server that lets an agent see and operate a remote desktop over VNC: screenshots, mouse, keyboard and on-device text detection. It runs on macOS with Apple Silicon and connects to any VNC server, including macOS Screen Sharing.",
         "href": "https://github.com/ARAS-Workspace/claude-kvm",
         "tags": ["MCP", "VNC", "AI Automation", "Swift"],
         "external": true
