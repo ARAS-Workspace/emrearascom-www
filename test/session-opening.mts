@@ -45,10 +45,12 @@ import { afterAll, beforeAll, describe, test, vi } from 'vitest';
 import type { Env } from '../src/types';
 
 import {
+  ALLOWED_ORIGIN,
   CHALLENGE,
   CHAT,
   SIGNING_KEY,
   SITE_HOSTNAME,
+  allowOrigin,
   b64url,
   call,
   english,
@@ -142,6 +144,17 @@ describe('1. A solved challenge — Turnstile is asked, and a token comes back',
 
   test('the token opens the session gate at once', async () => {
     refused(await call(CHAT, { token: opened.token, body: hello }), 503, 'AGENT_UNAVAILABLE');
+  });
+
+  test('a session opened from the site carries its allowance, another origin gets none', async () => {
+    const ours = await openSession(solved, { origin: ALLOWED_ORIGIN });
+    same(ours.status, 200, 'status');
+    same(allowOrigin(ours), ALLOWED_ORIGIN, 'Allow-Origin');
+    same(header(ours, 'vary'), 'Origin', 'Vary');
+    const theirs = await openSession(solved, { origin: 'https://example.com' });
+    same(theirs.status, 200, 'status for another origin');
+    same(allowOrigin(theirs), '', 'Allow-Origin for another origin');
+    same(header(theirs, 'vary'), 'Origin', 'Vary for another origin');
   });
 });
 
