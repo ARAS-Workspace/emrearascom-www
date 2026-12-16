@@ -1,7 +1,7 @@
 import { defineConfig, mergeConfig, type UserConfig } from 'vite';
 import * as path from 'path';
 
-import base from './vite.config';
+import base from './vite.config.ts';
 
 // The application's server render, built as one file (`npm run build:server`).
 // `npm run prerender` imports it and writes the documents with it.
