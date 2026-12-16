@@ -102,13 +102,6 @@ jobs:
             exit 1
           fi
 
-      - name: Generate development certificate
-        run: node tools/scripts/generate_development_certificate.js
-
-      - name: Install Playwright Chromium
-        working-directory: tools/scripts
-        run: npx playwright install --with-deps chromium
-
       - name: Build and prerender
         run: npm run prod
 
