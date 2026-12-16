@@ -1,10 +1,9 @@
-import React, { lazy, Suspense } from 'react';
-import { createBrowserRouter, RouterProvider } from 'react-router-dom';
+import { lazy } from 'react';
+import type { RouteObject } from 'react-router-dom';
 
 import MainLayout from '@shared/components/layout/MainLayout';
 import ErrorPage from '@shared/pages/error/ErrorPage';
 import NotFoundPage from '@shared/pages/error/NotFoundPage';
-import LoadingSpinner from '@shared/components/ui/LoadingSpinner';
 
 // ── Home (CV) ─────────────────────────────────────────────────────
 const HomePage = lazy(() => import('@pages/home'));
@@ -22,8 +21,9 @@ const BlogPostPage = lazy(() => import('@pages/blog/post'));
 const AIPage = lazy(() => import('@pages/ai'));
 const PrivacyPage = lazy(() => import('@pages/privacy'));
 
-// ── Router ────────────────────────────────────────────────────────
-const router = createBrowserRouter([
+// ── Routes ────────────────────────────────────────────────────────
+// The table alone. The browser's router is made from it in ./browser.tsx.
+export const routes: RouteObject[] = [
   {
     path: '/',
     element: <MainLayout />,
@@ -58,14 +58,4 @@ const router = createBrowserRouter([
       },
     ],
   },
-]);
-
-const AppRouter: React.FC = () => {
-  return (
-    <Suspense fallback={<LoadingSpinner fullscreen />}>
-      <RouterProvider router={router} />
-    </Suspense>
-  );
-};
-
-export default AppRouter;
+];

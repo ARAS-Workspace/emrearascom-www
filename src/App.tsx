@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import { Theme } from '@carbon/react';
 import { LocaleProvider, ThemeProvider, useTheme } from '@shared/hooks';
 import { SEOProvider } from '@shared/contexts/SEOContext';
-import AppRouter from './router';
+import LoadingSpinner from '@shared/components/ui/LoadingSpinner';
+import AppRouter from './router/browser';
 
 const AppContent: React.FC = () => {
   const { theme } = useTheme();
@@ -10,7 +11,9 @@ const AppContent: React.FC = () => {
   return (
     <Theme theme={theme}>
       <div className="app">
-        <AppRouter />
+        <Suspense fallback={<LoadingSpinner fullscreen />}>
+          <AppRouter />
+        </Suspense>
       </div>
     </Theme>
   );
