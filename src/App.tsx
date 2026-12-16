@@ -1,7 +1,6 @@
 import React, { Suspense } from 'react';
 import { Theme } from '@carbon/react';
 import { LocaleProvider, ThemeProvider, useTheme } from '@shared/hooks';
-import { SEOProvider } from '@shared/contexts/SEOContext';
 import LoadingSpinner from '@shared/components/ui/LoadingSpinner';
 import AppRouter from './router/browser';
 
@@ -23,9 +22,7 @@ const App: React.FC = () => {
   return (
     <LocaleProvider>
       <ThemeProvider>
-        <SEOProvider>
-          <AppContent />
-        </SEOProvider>
+        <AppContent />
       </ThemeProvider>
     </LocaleProvider>
   );
