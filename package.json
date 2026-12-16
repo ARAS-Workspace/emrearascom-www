@@ -14,12 +14,11 @@
     "icons": "node tools/scripts/generate-icons.js",
     "new-post": "node tools/scripts/post-tool.js create",
     "touch-post": "node tools/scripts/post-tool.js touch",
-    "routes": "node tools/scripts/build_routes.js",
     "generate-llms": "node tools/scripts/generate-llms.js",
     "gen-covers": "node tools/scripts/generate-covers.js",
     "prerender": "node tools/scripts/utils/prerender-utility/prerender.js",
     "llms": "node tools/scripts/build-llms.js",
-    "prod": "npm run gen-covers && npm run build && npm run routes && npm run build:server && npm run prerender && npm run llms",
+    "prod": "npm run gen-covers && npm run build && npm run build:server && npm run prerender && npm run llms",
     "test:worker": "node tools/scripts/test-worker.js",
     "deploy": "tools/scripts/node_modules/.bin/dotenv -e .env.cf -- tools/scripts/node_modules/.bin/wrangler pages deploy dist --branch main",
     "deploy:preview": "tools/scripts/node_modules/.bin/dotenv -e .env.cf -- tools/scripts/node_modules/.bin/wrangler pages deploy dist --branch preview"
