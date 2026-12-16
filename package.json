@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "vite --host",
     "build": "tsc --noEmit && vite build",
+    "build:server": "vite build --config vite.server.config.ts",
     "preview": "vite preview",
     "cert": "node tools/scripts/generate_development_certificate.js",
     "icons": "node tools/scripts/generate-icons.js",
@@ -18,7 +19,7 @@
     "gen-covers": "node tools/scripts/generate-covers.js",
     "prerender": "node tools/scripts/utils/prerender-utility/prerender.js",
     "llms": "node tools/scripts/build-llms.js",
-    "prod": "npm run gen-covers && npm run build && npm run routes && npm run prerender && npm run llms",
+    "prod": "npm run gen-covers && npm run build && npm run routes && npm run build:server && npm run prerender && npm run llms",
     "test:worker": "node tools/scripts/test-worker.js",
     "deploy": "tools/scripts/node_modules/.bin/dotenv -e .env.cf -- tools/scripts/node_modules/.bin/wrangler pages deploy dist --branch main",
     "deploy:preview": "tools/scripts/node_modules/.bin/dotenv -e .env.cf -- tools/scripts/node_modules/.bin/wrangler pages deploy dist --branch preview"

@@ -73,6 +73,9 @@ export default defineConfig({
   },
   build: {
     sourcemap: false,
+    // Which file each module became. The prerender reads the files each page
+    // loads from it, then takes it out of dist/.
+    manifest: true,
     cssCodeSplit: true,
     chunkSizeWarningLimit: 1000,
     rolldownOptions: {

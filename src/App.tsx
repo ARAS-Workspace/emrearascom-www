@@ -2,27 +2,35 @@ import React, { Suspense } from 'react';
 import { Theme } from '@carbon/react';
 import { LocaleProvider, ThemeProvider, useTheme } from '@shared/hooks';
 import LoadingSpinner from '@shared/components/ui/LoadingSpinner';
-import AppRouter from './router/browser';
 
-const AppContent: React.FC = () => {
+interface AppProps {
+  /** The router: the browser's own in the browser, a static one in the server render. */
+  children: React.ReactNode;
+  /**
+   * The locale and theme of the document. The server render names them, and
+   * the browser reads them back from the document it adopts.
+   */
+  locale?: string;
+  theme?: string;
+}
+
+const AppContent: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { theme } = useTheme();
 
   return (
     <Theme theme={theme}>
       <div className="app">
-        <Suspense fallback={<LoadingSpinner fullscreen />}>
-          <AppRouter />
-        </Suspense>
+        <Suspense fallback={<LoadingSpinner fullscreen />}>{children}</Suspense>
       </div>
     </Theme>
   );
 };
 
-const App: React.FC = () => {
+const App: React.FC<AppProps> = ({ children, locale, theme }) => {
   return (
-    <LocaleProvider>
-      <ThemeProvider>
-        <AppContent />
+    <LocaleProvider initial={locale}>
+      <ThemeProvider initial={theme}>
+        <AppContent>{children}</AppContent>
       </ThemeProvider>
     </LocaleProvider>
   );
