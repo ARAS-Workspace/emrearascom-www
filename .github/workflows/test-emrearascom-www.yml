@@ -1,9 +1,10 @@
 name: Test emrearascom-www
 
-# Every push runs the whole gate a deploy depends on: the build, the prerender
-# and the worker contract suite. Deploy emrearascom-www calls this same
-# workflow (workflow_call) and publishes the dist/ uploaded here, so the steps
-# exist once and what is deployed is what was tested.
+# Every push runs the whole gate a deploy depends on: the build, the
+# prerender, the worker contract suite and the browser suite. Deploy
+# emrearascom-www calls this same workflow (workflow_call) and publishes the
+# dist/ uploaded here, so the steps exist once and what is deployed is what
+# was tested.
 on:
   push:
   workflow_call:
@@ -113,6 +114,24 @@ jobs:
         # tests. Red here means the build would ship broken, so nothing is
         # uploaded for a deploy to pick up.
         run: npm run test:worker
+
+      - name: Install the test browser
+        # The browser suite runs in the headless shell of Chromium, at the
+        # build the Playwright of tools/scripts names. --with-deps brings the
+        # system libraries it needs onto the runner. Installed here, after the
+        # contract suite, so a build that fails earlier does not wait for it.
+        working-directory: tools/scripts
+        run: npx playwright install --with-deps --only-shell chromium
+
+      - name: Test the pages in a browser
+        # tools/scripts/test-browser opens every page of the dist/ that was
+        # just built in a browser, under `wrangler pages dev` like the
+        # contract suite, and follows what goes wrong while a page takes its
+        # document over (hydration): an error on the console, or a part of
+        # the document that React had to draw again. Red here means a visitor
+        # would see the page replaced under their eyes, so nothing is uploaded
+        # for a deploy to pick up.
+        run: npm run test:browser
 
       - name: Upload dist artifact
         # The tested build under a fixed name: the deploy job of the same run
