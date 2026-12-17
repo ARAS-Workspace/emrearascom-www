@@ -115,13 +115,14 @@ jobs:
         # uploaded for a deploy to pick up.
         run: npm run test:worker
 
-      - name: Install the test browser
-        # The browser suite runs in the headless shell of Chromium, at the
-        # build the Playwright of tools/scripts names. --with-deps brings the
-        # system libraries it needs onto the runner. Installed here, after the
-        # contract suite, so a build that fails earlier does not wait for it.
+      - name: Install the test browsers
+        # The browser suite runs in three engines: Chromium (its headless
+        # shell), Firefox and WebKit, at the builds the Playwright of
+        # tools/scripts names. --with-deps brings the system libraries they
+        # need onto the runner. Installed here, after the contract suite, so a
+        # build that fails earlier does not wait for them.
         working-directory: tools/scripts
-        run: npx playwright install --with-deps --only-shell chromium
+        run: npx playwright install --with-deps --only-shell chromium firefox webkit
 
       - name: Test the pages in a browser
         # tools/scripts/test-browser opens every page of the dist/ that was
@@ -142,3 +143,26 @@ jobs:
           path: dist/
           if-no-files-found: error
           retention-days: 14
+
+      - name: Build again with React's development build
+        # React leaves an attribute that differs from the document as it is
+        # and says so only in its development build: the production build
+        # above is silent about it, in a visitor's browser and in the suite
+        # alike. So the same chain is run once more under
+        # NODE_ENV=development, and the suite once more on what it builds.
+        #
+        # A development build reads the worker's address under its dev name
+        # (src/shared/components/ai-chat/config.ts). It is given the
+        # production address there, so /ai draws the chat the production
+        # build draws and not its "agent unavailable" notice.
+        #
+        # This build replaces dist/. The artifact is uploaded already and is
+        # the production build. A red here fails the job all the same, and a
+        # deploy starts only when the job has passed.
+        env:
+          NODE_ENV: development
+          VITE_AI_WORKER_DEV_ENDPOINT: ${{ vars.VITE_AI_WORKER_PRODUCTION_ENDPOINT }}
+        run: npm run prod
+
+      - name: Test the pages on the development build
+        run: npm run test:browser
