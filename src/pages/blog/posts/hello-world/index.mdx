@@ -11,21 +11,23 @@ Burası, kişisel teknik yazılarımı bir araya getirdiğim bir alan olacak. Ü
 
 Blog sisteminin mimarisi, dosya tabanlı bir yayın sistemine dayanıyor. İçerik bir veritabanında değil, deponun içinde düz dosyalar olarak durur. Her yazı `src/pages/blog/posts/<slug>/` altında kendi dizinini işgal eder. Sistem üç katmandan oluşur:
 
-- **Derleme Hattı** ([route-sources.js](https://github.com/ARAS-Workspace/emrearascom-www/blob/34aae0ee5bcb1f4b9eb2ec74d7831429e127836d/scripts/lib/route-sources.js)). İçeriği diskten toplar ve yayına hazırlar.
-- **Prerender Katmanı** ([prerender.js](https://github.com/ARAS-Workspace/emrearascom-www/blob/34aae0ee5bcb1f4b9eb2ec74d7831429e127836d/scripts/utils/prerender-utility/prerender.js)). Her sayfayı statik HTML'e dönüştürür.
-- **Cloudflare Worker** ([_worker.js](https://github.com/ARAS-Workspace/emrearascom-www/blob/34aae0ee5bcb1f4b9eb2ec74d7831429e127836d/scripts/utils/prerender-utility/_worker.js)). Elde edilen çıktıyı edge üzerinde, isteğe göre sunar.
+- **Derleme Hattı** ([route-sources.js](https://github.com/ARAS-Workspace/emrearascom-www/blob/3685e2f9def90fe41a693ee9c8a62627e8b457ff/tools/scripts/lib/route-sources.js)). İçeriği diskten toplar ve yayına hazırlar.
+- **Prerender Katmanı** ([prerender.js](https://github.com/ARAS-Workspace/emrearascom-www/blob/3685e2f9def90fe41a693ee9c8a62627e8b457ff/tools/scripts/utils/prerender-utility/prerender.js)). Her sayfayı statik HTML'e dönüştürür.
+- **Cloudflare Worker** ([_worker.js](https://github.com/ARAS-Workspace/emrearascom-www/blob/3685e2f9def90fe41a693ee9c8a62627e8b457ff/tools/scripts/utils/prerender-utility/_worker.js)). Elde edilen çıktıyı edge üzerinde, isteğe göre sunar.
 
 ### Sistem Mimarisi ve Tasarımı
 
-Router tek yetkili kaynaktır ve blog için yalnızca iki satır tutar. Biri `/blog` liste sayfası, diğeri `/blog/:slug` yazı çözücüsüdür. Somut yazı rotaları router'a elle yazılmaz. Derleme sırasında [route-sources.js](https://github.com/ARAS-Workspace/emrearascom-www/blob/34aae0ee5bcb1f4b9eb2ec74d7831429e127836d/scripts/lib/route-sources.js) diski tarar ve `posts/` altında `meta.json` içeren her dizini bir rotaya genişletir. Bu yüzden bir yazıyı yayına almak dizini eklemekten ibarettir. Aynı rota haritası üç ayrı tüketici tarafından paylaşılır:
+Router tek yetkili kaynaktır ve blog için yalnızca iki satır tutar. Biri `/blog` liste sayfası, diğeri `/blog/:slug` yazı çözücüsüdür. Somut yazı rotaları router'a elle yazılmaz. Derleme sırasında [route-sources.js](https://github.com/ARAS-Workspace/emrearascom-www/blob/3685e2f9def90fe41a693ee9c8a62627e8b457ff/tools/scripts/lib/route-sources.js) diski tarar ve `posts/` altında `meta.json` içeren her dizini bir rotaya genişletir. Bu yüzden bir yazıyı yayına almak dizini eklemekten ibarettir. Aynı rota haritası beş ayrı tüketici tarafından paylaşılır:
 
-- **Rota Listesi** ([build_routes.js](https://github.com/ARAS-Workspace/emrearascom-www/blob/34aae0ee5bcb1f4b9eb2ec74d7831429e127836d/scripts/build_routes.js)). Prerender aşamasında işlenecek somut adreslerin kaynağını oluşturur.
-- **llms.txt Üretimi** ([generate-llms.js](https://github.com/ARAS-Workspace/emrearascom-www/blob/34aae0ee5bcb1f4b9eb2ec74d7831429e127836d/scripts/generate-llms.js)). Her yazının makine tarafından okunabilir metin sürümünü türetir.
-- **llms.txt Birleştirme** ([build-llms.js](https://github.com/ARAS-Workspace/emrearascom-www/blob/34aae0ee5bcb1f4b9eb2ec74d7831429e127836d/scripts/build-llms.js)). Tüm sayfaların metin sürümlerini tek bir toplu belgede birleştirir.
+- **Prerender** ([prerender.js](https://github.com/ARAS-Workspace/emrearascom-www/blob/3685e2f9def90fe41a693ee9c8a62627e8b457ff/tools/scripts/utils/prerender-utility/prerender.js)). İşlenecek somut adresleri doğrudan bu haritadan okur. Aynı listeyi `sitemap.xml` dosyasına ve worker'a da yazar.
+- **llms.txt Üretimi** ([generate-llms.js](https://github.com/ARAS-Workspace/emrearascom-www/blob/3685e2f9def90fe41a693ee9c8a62627e8b457ff/tools/scripts/generate-llms.js)). Her yazının makine tarafından okunabilir metin sürümünü türetir.
+- **llms.txt Birleştirme** ([build-llms.js](https://github.com/ARAS-Workspace/emrearascom-www/blob/3685e2f9def90fe41a693ee9c8a62627e8b457ff/tools/scripts/build-llms.js)). Tüm sayfaların metin sürümlerini dil başına tek bir toplu belgede birleştirir.
+- **Worker Sözleşme Testi** ([test-worker.js](https://github.com/ARAS-Workspace/emrearascom-www/blob/3685e2f9def90fe41a693ee9c8a62627e8b457ff/tools/scripts/test-worker.js)). Worker'ın sözleşmesini bu adresler üzerinde sınar.
+- **Tarayıcı Testi** ([hydration.js](https://github.com/ARAS-Workspace/emrearascom-www/blob/3685e2f9def90fe41a693ee9c8a62627e8b457ff/tools/scripts/test-browser/hydration.js)). Her adresi üç tarayıcı motorunda açar ve belgenin sorunsuz sahiplenildiğini sınar.
 
-Prerender katmanı her rotayı **Playwright** ile gerçek bir tarayıcıda gezer ve statik HTML üretir. Çıktı dosyaları dil ve tema başına ayrılır. Runtime bağımlılığı yoktur.
+Prerender katmanı her rotayı ve bulunamadı sayfasını derleme sırasında **React**'in server render'ıyla çizer ve statik HTML üretir. Çıktı dosyaları dil ve tema başına ayrılır. Runtime bağımlılığı yoktur. Tarayıcıda uygulama bu belgeyi yeniden çizmez, olduğu gibi sahiplenir (hydration).
 
-Statik çıktıyı edge üzerinde [_worker.js](https://github.com/ARAS-Workspace/emrearascom-www/blob/34aae0ee5bcb1f4b9eb2ec74d7831429e127836d/scripts/utils/prerender-utility/_worker.js) sunar. **Cloudflare Worker**, isteğin diline ve temasına göre doğru HTML dosyasını seçer. `/blog/<slug>/llms.txt` isteğini aynı yazının makine-okunur metin haline yönlendirir. Önbellek politikasını da worker belirler. Hash'li derleme çıktısı, yani `/assets/*.js` ve `/assets/*.css`, kalıcıdır ve uzun süre önbelleklenir. Belge dosyaları her istekte yeniden doğrulanır, çünkü onlar geçerli hash'lere işaret eden haritadır.
+Statik çıktıyı edge üzerinde [_worker.js](https://github.com/ARAS-Workspace/emrearascom-www/blob/3685e2f9def90fe41a693ee9c8a62627e8b457ff/tools/scripts/utils/prerender-utility/_worker.js) sunar. **Cloudflare Worker**, isteğin diline ve temasına göre doğru HTML dosyasını seçer. `/blog/<slug>/llms.txt` isteğini aynı yazının makine-okunur metin haline yönlendirir. Sayfası olmayan bir adrese 404 koduyla bulunamadı belgesini döner. Önbellek politikasını da worker belirler. Hash'li derleme çıktısı, yani `/assets/*.js` ve `/assets/*.css`, kalıcıdır ve uzun süre önbelleklenir. Belge dosyaları her istekte yeniden doğrulanır, çünkü onlar geçerli hash'lere işaret eden haritadır.
 
 ### Örnek Senaryo
 
@@ -35,7 +37,7 @@ Bir yazının başından yayına izlediği yol nettir. Önce iskelet üretilir.
 npm run new-post hello-world
 ```
 
-Bu komut [post-tool.js](https://github.com/ARAS-Workspace/emrearascom-www/blob/34aae0ee5bcb1f4b9eb2ec74d7831429e127836d/scripts/post-tool.js) üzerinden `src/pages/blog/posts/hello-world/` dizinini açar. Dizin `meta.json`, `index.mdx` ve `index.en.mdx` dosyalarını içerir. Ardından üst veri ve gövdeler doldurulur. `meta.json` içinde başlık, açıklama ve etiketler `seo.tr` ile `seo.en` altında yer alır. Gövdede `#` kullanılmaz. Başlıklar `##` seviyesinden başlar ve H1 değeri `seo.title` alanından üretilir. Metin iki dilde **MDX** olarak yazılır.
+Bu komut [post-tool.js](https://github.com/ARAS-Workspace/emrearascom-www/blob/3685e2f9def90fe41a693ee9c8a62627e8b457ff/tools/scripts/post-tool.js) üzerinden `src/pages/blog/posts/hello-world/` dizinini açar. Dizin `meta.json`, `index.mdx` ve `index.en.mdx` dosyalarını içerir. Ardından üst veri ve gövdeler doldurulur. `meta.json` içinde başlık, açıklama ve etiketler `seo.tr` ile `seo.en` altında yer alır. Gövdede `#` kullanılmaz. Başlıklar `##` seviyesinden başlar ve H1 değeri `seo.title` alanından üretilir. Metin iki dilde **MDX** olarak yazılır.
 
 Yazı yerelde önizlenir.
 
@@ -43,6 +45,8 @@ Yazı yerelde önizlenir.
 npm run dev
 # https://localhost:5173/blog/hello-world
 ```
+
+Adres, `npm run cert` ile geliştirme sertifikası üretildiyse `https`, üretilmediyse `http` ile açılır.
 
 İçerik son halini alınca makine-okunur metin üretilir ve değişiklik kayda geçer.
 
@@ -53,23 +57,32 @@ git commit -m "Blog Post: Merhaba Dünya / İlk yazı ve dosya tabanlı yayın s
 git push
 ```
 
-Push anına kadar olan bölüm tümüyle elle yürür. Push sonrası tümüyle otomatiktir. `main` dalına gelen her push, [**GitHub Actions** Dağıtım İş Akışını](https://github.com/ARAS-Workspace/emrearascom-www/blob/34aae0ee5bcb1f4b9eb2ec74d7831429e127836d/.github/workflows/deploy-emrearascom-www.yml) tetikler. İş akışı üç aşamada ilerler:
+Push anına kadar olan bölüm tümüyle elle yürür. Her push, [**GitHub Actions** Test İş Akışını](https://github.com/ARAS-Workspace/emrearascom-www/blob/3685e2f9def90fe41a693ee9c8a62627e8b457ff/.github/workflows/test-emrearascom-www.yml) tetikler. Bu iş akışı siteyi derler ve sınar, yayına almaz. Yayın için [Dağıtım İş Akışı](https://github.com/ARAS-Workspace/emrearascom-www/blob/3685e2f9def90fe41a693ee9c8a62627e8b457ff/.github/workflows/deploy-emrearascom-www.yml) elle başlatılır. Bunu [deploy.sh](https://github.com/ARAS-Workspace/emrearascom-www/blob/3685e2f9def90fe41a693ee9c8a62627e8b457ff/.github/scripts/deploy.sh) betiği yapar ve hedef olarak `preview` ya da `production` alır. `production` hedefi yalnızca `main` dalından kabul edilir. Dağıtım İş Akışı aynı Test İş Akışını çağırır ve onun sınadığı çıktıyı yayınlar. Süreç üç aşamada ilerler:
 
 1. **Doğrulama.** llms dosyalarını yeniden üretir; sonuç commit'lenmiş sürümden farklıysa derlemeyi durdurur.
-2. **Derleme.** `npm run prod` ile kapak görsellerini üretir, projeyi derler, rotaları çıkarır, her sayfayı prerender eder ve llms dosyalarını dağıtım dizinine taşır.
-3. **Dağıtım.** **wrangler**, çıktıyı **Cloudflare Pages** projesine göndererek [www.emrearas.com](https://www.emrearas.com)'u günceller.
+2. **Derleme ve test.** `npm run prod` ile kapak görsellerini üretir, projeyi tarayıcı ve sunucu için derler, her sayfayı prerender eder ve llms dosyalarını dağıtım dizinine taşır. Çıktı önce worker sözleşme testinden, sonra üç tarayıcı motorunda koşan tarayıcı testinden geçer. Tarayıcı testi, **React**'in geliştirme derlemesiyle alınan ikinci bir derlemede yinelenir.
+3. **Dağıtım.** **wrangler**, sınanan çıktıyı **Cloudflare Pages** projesine gönderir. Hedef `preview` ise önizleme adresi, `production` ise [www.emrearas.com](https://www.emrearas.com) güncellenir.
 
-Aşağıdaki diyagram, `main` dalına gelen push'un tetiklediği Dağıtım İş Akışını gösterir.
+Aşağıdaki diyagram, bir push'un ve elle başlatılan bir dağıtımın izlediği yolu gösterir.
 
 <Mermaid
   chart={`flowchart TD
-    push["git push (main)"] --> ci["GitHub Actions"]
-    ci --> install["npm ci"]
-    install --> drift{"Üretilen llms<br/>commit ile aynı mı?"}
-    drift -->|Hayır| stop["Derleme durur"]
-    drift -->|Evet| build["npm run prod"]
-    build --> deploy["wrangler pages deploy"]
-    deploy --> pages["Cloudflare Pages (www.emrearas.com)"]`}
+    push["git push"] --> test
+    trigger["./deploy.sh preview || production"] --> flow["Dağıtım İş Akışı"]
+    flow --> test
+    subgraph test["Test İş Akışı"]
+        direction TB
+        install["npm ci"] --> drift{"Üretilen llms<br/>commit ile aynı mı?"}
+        drift -->|Hayır| stop["Derleme durur"]
+        drift -->|Evet| build["npm run prod"]
+        build --> contract["Worker sözleşme testi"]
+        contract --> browser["Tarayıcı testi"]
+        browser --> artifact["Sınanan çıktı saklanır"]
+        artifact --> devbuild["React geliştirme derlemesi"]
+        devbuild --> devtest["Tarayıcı testi"]
+    end
+    test -->|Yalnız Dağıtım İş Akışında| deploy["wrangler pages deploy"]
+    deploy --> pages["Cloudflare Pages"]`}
 />
 
 ### İçerik Yönetimi
@@ -78,11 +91,11 @@ Bir yazının tüm durumu kendi dizininde toplanır. Üst veri `meta.json` dosya
 
 #### llms.txt Yapısı
 
-Her yazı, insanların okuduğu HTML'in yanında makinelerin okuduğu bir metin sürümü taşır. [generate-llms.js](https://github.com/ARAS-Workspace/emrearascom-www/blob/34aae0ee5bcb1f4b9eb2ec74d7831429e127836d/scripts/generate-llms.js) **MDX** kaynağını **agentic-data-builder** aracından geçirir ve `llms/tr.txt` ile `llms/en.txt` dosyalarını üretir. Başlık gövdede bulunmadığından, üretici `seo.title` değerini dosyanın başına H1 olarak ekler. Bu dosyalar commit edilir. Derleme sırasında [build-llms.js](https://github.com/ARAS-Workspace/emrearascom-www/blob/34aae0ee5bcb1f4b9eb2ec74d7831429e127836d/scripts/build-llms.js) onları dağıtım dizinine kopyalar ve tüm sayfaları tek bir dosyada birleştirir. **Cloudflare Worker**, `Accept: text/markdown` başlığı taşıyan isteğe ya da doğrudan `llms.txt` isteğine bu metni döner. Böylece aynı adres hem insana hem makineye hizmet eder.
+Her yazı, insanların okuduğu HTML'in yanında makinelerin okuduğu bir metin sürümü taşır. [generate-llms.js](https://github.com/ARAS-Workspace/emrearascom-www/blob/3685e2f9def90fe41a693ee9c8a62627e8b457ff/tools/scripts/generate-llms.js) **MDX** kaynağını **agentic-data-builder** aracından geçirir ve `llms/tr.txt` ile `llms/en.txt` dosyalarını üretir. Başlık gövdede bulunmadığından, üretici `seo.title` değerini dosyanın başına H1 olarak ekler. Bu dosyalar commit edilir. Derleme sırasında [build-llms.js](https://github.com/ARAS-Workspace/emrearascom-www/blob/3685e2f9def90fe41a693ee9c8a62627e8b457ff/tools/scripts/build-llms.js) onları dağıtım dizinine kopyalar ve tüm sayfaları dil başına tek bir dosyada birleştirir. **Cloudflare Worker**, `Accept: text/markdown` başlığı taşıyan isteğe ya da doğrudan `llms.txt` isteğine bu metni döner. Böylece aynı adres hem insana hem makineye hizmet eder.
 
 #### Kapak Görseli
 
-Her yazının **Open Graph** kapak görseli elle hazırlanmaz. [Kapak Üreticisi](https://github.com/ARAS-Workspace/emrearascom-www/blob/34aae0ee5bcb1f4b9eb2ec74d7831429e127836d/scripts/generate-covers.js) başlık ve açıklamadan 1200x630 boyutunda bir PNG üretir. Bu dosya build ürünüdür ve `og:image` alanına bağlanır. Yeni bir yazının kapağı, prod derlemesi sırasında kendiliğinden oluşur. Bu yazının kapağı da aynı yolla üretildi.
+Her yazının **Open Graph** kapak görseli elle hazırlanmaz. [Kapak Üreticisi](https://github.com/ARAS-Workspace/emrearascom-www/blob/3685e2f9def90fe41a693ee9c8a62627e8b457ff/tools/scripts/generate-covers.js) başlık ve açıklamadan 1200x630 boyutunda bir PNG üretir. Bu dosya build ürünüdür ve `og:image` alanına bağlanır. Yeni bir yazının kapağı, prod derlemesi sırasında kendiliğinden oluşur. Bu yazının kapağı da aynı yolla üretildi.
 
 <Figure
   src="/assets/blog/hello-world/cover.tr.png"
@@ -141,7 +154,7 @@ Yazı sayfası (`/blog/hello-world`):
   "description": "İlk yazı ve dosya tabanlı yayın sisteminin tanıtımı",
   "inLanguage": "tr-TR",
   "datePublished": "2026-07-24T16:40:00+03:00",
-  "dateModified": "2026-07-24T16:40:00+03:00",
+  "dateModified": "2026-12-18T00:42:00+03:00",
   "author": {
     "@type": "Person",
     "@id": "https://www.emrearas.com/#person",
