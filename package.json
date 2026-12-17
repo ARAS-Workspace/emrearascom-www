@@ -20,6 +20,7 @@
     "llms": "node tools/scripts/build-llms.js",
     "prod": "npm run gen-covers && npm run build && npm run build:server && npm run prerender && npm run llms",
     "test:worker": "node tools/scripts/test-worker.js",
+    "test:browser": "tools/scripts/node_modules/.bin/playwright test --config tools/scripts/test-browser/playwright.config.js",
     "deploy": "tools/scripts/node_modules/.bin/dotenv -e .env.cf -- tools/scripts/node_modules/.bin/wrangler pages deploy dist --branch main",
     "deploy:preview": "tools/scripts/node_modules/.bin/dotenv -e .env.cf -- tools/scripts/node_modules/.bin/wrangler pages deploy dist --branch preview"
   },
