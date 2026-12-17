@@ -189,29 +189,32 @@ Aşağıdaki tablo, hydration sırasında oluşabilecek hataları ve prod derlem
 nasıl göründüklerini listeler. "Suspense boundary" sütunu, React'in belgedeki
 bölümü koruduğunu ya da tarayıcıda yeniden çizdiğini gösterir.
 
-| Hata                                              | Konsol           | Suspense boundary | `test:browser` |
-|---------------------------------------------------|------------------|-------------------|----------------|
-| Belgede bulunmayan metin                          | React hatası 418 | Yeniden çizilir   | Yakalar        |
-| Tarayıcının tutamadığı etiket yapısı              | React hatası 418 | Yeniden çizilir   | Yakalar        |
-| Hydration sırasında hata fırlatan bileşen         | React hatası 422 | Yeniden çizilir   | Yakalar        |
-| Kodu yüklenmemiş bölüme ulaşan state güncellemesi | Sessiz           | Yeniden çizilir   | Yakalar        |
-| Çalışırken hata fırlatan sayfa kodu               | Hata yazılır     | Korunur           | Yakalar        |
-| Derlemede bulunmayan sayfa kodu                   | Hata yazılır     | Yeniden çizilir   | Yakalar        |
-| Belgedekinden farklı nitelik (attribute)          | Sessiz           | Korunur           | Yakalamaz      |
+| Hata                                              | Konsol           | Suspense boundary | `test:browser`                  |
+|---------------------------------------------------|------------------|-------------------|---------------------------------|
+| Belgede bulunmayan metin                          | React hatası 418 | Yeniden çizilir   | Yakalar                         |
+| Tarayıcının tutamadığı etiket yapısı              | React hatası 418 | Yeniden çizilir   | Yakalar                         |
+| Hydration sırasında hata fırlatan bileşen         | React hatası 422 | Yeniden çizilir   | Yakalar                         |
+| Kodu yüklenmemiş bölüme ulaşan state güncellemesi | Sessiz           | Yeniden çizilir   | Yakalar                         |
+| Çalışırken hata fırlatan sayfa kodu               | Hata yazılır     | Korunur           | Yakalar                         |
+| Derlemede bulunmayan sayfa kodu                   | Hata yazılır     | Yeniden çizilir   | Yakalar                         |
+| Belgedekinden farklı nitelik (attribute)          | Sessiz           | Korunur           | Geliştirme derlemesinde yakalar |
 
 - Belgede bulunmayan metnin tipik nedenleri şunlardır: sunucu ve tarayıcı için ayrı dal, rastgele ya da zamana bağlı değer, ziyaretçinin saat dilimine göre biçimlenen tarih.
 - Tarayıcının tutamadığı etiket yapısına örnek, `<p>` içinde `<div>` kullanımıdır.
 - Kodu yüklenmemiş bölüme ulaşan state güncellemesinde yükleme göstergesi görünür ve konsola bir şey yazılmaz.
 
 Son satırdaki hata prod derlemesinde görünmez. React bu farkı düzeltmez ve
-yalnızca geliştirme derlemesinde konsola yazar. Geliştirme derlemesiyle
-denetlemek için tarayıcı derlemesini aşağıdaki komutla alın, ardından `npm run
-build:server`, `npm run prerender` ve `npm run test:browser` komutlarını
-çalıştırın.
+yalnızca geliştirme derlemesinde konsola yazar. Bu nedenle `test:browser`,
+React'in geliştirme derlemesini taşıyan ikinci bir derlemede de çalıştırılır. Bu
+derlemeyi yerelde aşağıdaki komutla alın, ardından `npm run test:browser`
+komutunu çalıştırın.
 
 ```bash
-NODE_ENV=development npx vite build --mode development
+NODE_ENV=development npm run prod
 ```
+
+Bu derleme `dist/` dizinindeki prod derlemesinin yerine yazılır. İşiniz
+bittiğinde `npm run prod` komutunu yeniden çalıştırın.
 
 ## Cloudflare'in Belgeye Ekledikleri
 
@@ -238,18 +241,26 @@ bulunmaz. Yalnızca canlı alan adında gözlemlenebilir.
 
 ## Testler
 
-| Komut                  | Denetlediği                                                                                                             |
-|------------------------|-------------------------------------------------------------------------------------------------------------------------|
-| `npm run prerender`    | Çizimde tamamlanmamış ya da hata vermiş bir bölüm varsa derleme durur.                                                  |
-| `npm run test:worker`  | Worker sözleşmesini derlenmiş `dist/` üzerinde sınar.                                                                   |
-| `npm run test:browser` | Rota listesindeki her sayfayı her dilde tarayıcıda açar. Konsol hatalarını ve React'in yeniden çizdiği bölümleri izler. |
+| Komut                  | Denetlediği                                                                                                                                                            |
+|------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `npm run prerender`    | Çizimde tamamlanmamış ya da hata vermiş bir bölüm varsa derleme durur.                                                                                                 |
+| `npm run test:worker`  | Worker sözleşmesini derlenmiş `dist/` üzerinde sınar.                                                                                                                  |
+| `npm run test:browser` | Rota listesindeki her sayfayı ve her sayfanın altında var olmayan bir adresi her dilde tarayıcıda açar. Konsol hatalarını ve React'in yeniden çizdiği bölümleri izler. |
 
 Testler derleme çıktısı üzerinde çalışır. Önce `npm run prod` komutunu
-çalıştırın. Push, üç denetimi de çalıştırır.
+çalıştırın. Push, üç denetimi de çalıştırır. Tarayıcı testini ayrıca React'in
+geliştirme derlemesini taşıyan ikinci derlemede çalıştırır.
 
-Tarayıcı testi Chromium'un headless shell sürümünü kullanır. Playwright sürümü
-değiştiğinde `tools/scripts/` dizininde bir kez aşağıdaki komutu çalıştırın.
+Tarayıcı testi üç tarayıcı motorunda çalışır: Chromium (headless shell sürümü),
+Firefox ve WebKit. Playwright sürümü değiştiğinde `tools/scripts/` dizininde bir
+kez aşağıdaki komutu çalıştırın.
 
 ```bash
-npx playwright install --only-shell chromium
+npx playwright install --only-shell chromium firefox webkit
+```
+
+Testi tek bir motorda çalıştırmak için motorun adını verin.
+
+```bash
+npm run test:browser -- --project=firefox
 ```

@@ -195,15 +195,15 @@ The table below lists the faults that can occur during hydration and how they
 show in a production build. The "Suspense boundary" column shows whether React
 keeps the part in the document or renders it again in the browser.
 
-| Fault                                                        | Console              | Suspense boundary | `test:browser`    |
-|--------------------------------------------------------------|----------------------|-------------------|-------------------|
-| A text the document does not hold                            | React error 418      | Rendered again    | Catches it        |
-| Markup the browser cannot hold                               | React error 418      | Rendered again    | Catches it        |
-| A component that throws during hydration                     | React error 422      | Rendered again    | Catches it        |
-| A state update that reaches a part whose code has not loaded | Silent               | Rendered again    | Catches it        |
-| Page code that throws while it runs                          | The error is written | Kept              | Catches it        |
-| Page code that is not in the build                           | The error is written | Rendered again    | Catches it        |
-| An attribute that differs from the document's                | Silent               | Kept              | Does not catch it |
+| Fault                                                        | Console              | Suspense boundary | `test:browser`                      |
+|--------------------------------------------------------------|----------------------|-------------------|-------------------------------------|
+| A text the document does not hold                            | React error 418      | Rendered again    | Catches it                          |
+| Markup the browser cannot hold                               | React error 418      | Rendered again    | Catches it                          |
+| A component that throws during hydration                     | React error 422      | Rendered again    | Catches it                          |
+| A state update that reaches a part whose code has not loaded | Silent               | Rendered again    | Catches it                          |
+| Page code that throws while it runs                          | The error is written | Kept              | Catches it                          |
+| Page code that is not in the build                           | The error is written | Rendered again    | Catches it                          |
+| An attribute that differs from the document's                | Silent               | Kept              | Catches it on the development build |
 
 - The typical causes of a text the document does not hold are these: a separate branch for the server and the browser, a random or time-dependent value, a date formatted in the visitor's time zone.
 - An example of markup the browser cannot hold is a `<div>` inside a `<p>`.
@@ -211,13 +211,16 @@ keeps the part in the document or renders it again in the browser.
 
 The fault in the last row does not show in a production build. React does not
 correct this difference and writes it to the console only in its development
-build. To check with the development build, make the browser build with the
-command below, then run `npm run build:server`, `npm run prerender` and `npm run
-test:browser`.
+build. For this reason `test:browser` is also run on a second build, which
+carries React's development build. Locally, make this build with the command
+below, then run `npm run test:browser`.
 
 ```bash
-NODE_ENV=development npx vite build --mode development
+NODE_ENV=development npm run prod
 ```
+
+This build replaces the production build in the `dist/` directory. When you are
+done, run `npm run prod` again.
 
 ## What Cloudflare Adds to the Document
 
@@ -246,18 +249,26 @@ preview deployment. They can be observed only on the live domain.
 
 ## Tests
 
-| Command                | What it checks                                                                                                                   |
-|------------------------|----------------------------------------------------------------------------------------------------------------------------------|
-| `npm run prerender`    | The build stops if a part of a render is unfinished or has failed.                                                               |
-| `npm run test:worker`  | Tests the worker contract against the built `dist/`.                                                                             |
-| `npm run test:browser` | Opens every page of the route list in every language in a browser. Follows the console errors and the parts React renders again. |
+| Command                | What it checks                                                                                                                                                                           |
+|------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `npm run prerender`    | The build stops if a part of a render is unfinished or has failed.                                                                                                                       |
+| `npm run test:worker`  | Tests the worker contract against the built `dist/`.                                                                                                                                     |
+| `npm run test:browser` | Opens every page of the route list, and beneath every page an address that does not exist, in every language in a browser. Follows the console errors and the parts React renders again. |
 
 The tests run against the build output. Run `npm run prod` first. A push runs
-all three checks.
+all three checks. It also runs the browser test on the second build, which
+carries React's development build.
 
-The browser test uses the headless shell of Chromium. When the Playwright
-version changes, run the command below once in the `tools/scripts/` directory.
+The browser test runs in three browser engines: Chromium (its headless shell),
+Firefox and WebKit. When the Playwright version changes, run the command below
+once in the `tools/scripts/` directory.
 
 ```bash
-npx playwright install --only-shell chromium
+npx playwright install --only-shell chromium firefox webkit
+```
+
+To run the test in a single engine, give the engine's name.
+
+```bash
+npm run test:browser -- --project=firefox
 ```
