@@ -10,8 +10,8 @@
  * option) any later version. See <https://www.gnu.org/licenses/>.
  */
 
-import type { Locale } from '@shared/translations';
-import type { ThemePair } from '@shared/hooks';
+import type { Locale } from '@shared/i18n';
+import type { ThemePair } from '@shared/theme';
 
 interface Site {
   /** The locales the site is served in, in the order the alternates are listed. */

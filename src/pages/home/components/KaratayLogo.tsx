@@ -11,7 +11,7 @@
  */
 
 import React from 'react';
-import { useLocale } from '@shared/hooks';
+import { useLocale } from '@shared/i18n';
 import symbolLight from './assets/KaratayLogo/symbol/light.svg?raw';
 import symbolDark from './assets/KaratayLogo/symbol/dark.svg?raw';
 import textTr from './assets/KaratayLogo/text/tr.svg?raw';

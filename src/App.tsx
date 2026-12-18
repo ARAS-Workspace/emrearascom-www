@@ -1,6 +1,7 @@
 import React, { Suspense } from 'react';
 import { Theme } from '@carbon/react';
-import { LocaleProvider, ThemeProvider, useTheme } from '@shared/hooks';
+import { LocaleProvider } from '@shared/i18n';
+import { ThemeProvider, useTheme } from '@shared/theme';
 import LoadingSpinner from '@shared/components/ui/LoadingSpinner';
 import { SeoProvider } from '@shared/seo';
 import { seoConfig } from '@local/seo/config';

@@ -20,7 +20,7 @@ import SignatureComponent from './components/SignatureComponent';
 import KaratayLogo from './components/KaratayLogo';
 import ArtekBilingualLogo from './components/ArtekBilingualLogo';
 import PgpKey from './components/PgpKey';
-import { useLocale } from '@shared/hooks';
+import { useLocale } from '@shared/i18n';
 import { person, profilePage } from '@local/seo/schemas';
 
 import homeTr from './data/sections/tr/home.json';

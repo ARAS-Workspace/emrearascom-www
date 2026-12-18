@@ -15,7 +15,7 @@ import { Grid, Column, Button } from '@carbon/react';
 import { ArrowLeft, ArrowRight } from '@carbon/icons-react';
 import { useSearchParams } from 'react-router-dom';
 
-import { useLocale } from '@shared/hooks';
+import { useLocale } from '@shared/i18n';
 import { SEO } from '@shared/seo';
 import PostCard from '@shared/components/blog/PostCard';
 import { getBlogStrings } from '@shared/components/blog/blog-i18n';

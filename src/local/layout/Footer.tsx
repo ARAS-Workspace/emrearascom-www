@@ -1,8 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Grid, Column } from '@carbon/react';
-import { useLocale } from '@shared/hooks';
-import { translate } from '@shared/translations';
+import { useLocale, translate } from '@shared/i18n';
 import './styles/Footer.scss';
 
 const Footer: React.FC = () => {

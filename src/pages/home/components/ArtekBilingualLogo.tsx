@@ -11,7 +11,8 @@
  */
 
 import React from 'react';
-import { useLocale, useTheme } from '@shared/hooks';
+import { useLocale } from '@shared/i18n';
+import { useTheme } from '@shared/theme';
 
 interface ArtekBilingualLogoProps {
   className?: string;

@@ -29,14 +29,12 @@ import {
 } from '@carbon/react';
 import { Asleep, Light, RotateClockwise } from '@carbon/icons-react';
 
-import { useTheme } from '@shared/hooks/useTheme';
-import { useLocale } from '@shared/hooks/useLocale';
-import { translate } from '@shared/translations';
+import { useLocale, translate, FlagIcon } from '@shared/i18n';
+import { useTheme } from '@shared/theme';
 import { getNavItems } from '@local/nav';
-import FlagIcon from '@shared/components/ui/FlagIcon';
 import Footer from './Footer';
 
-import '@shared/components/ui/styles/ThemeSwitcher.scss';
+import '@shared/theme/ThemeSwitcher.scss';
 
 interface RenderProps {
   isSideNavExpanded: boolean;
