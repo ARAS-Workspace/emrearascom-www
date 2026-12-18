@@ -32,11 +32,11 @@ import { Asleep, Light, RotateClockwise } from '@carbon/icons-react';
 import { useTheme } from '@shared/hooks/useTheme';
 import { useLocale } from '@shared/hooks/useLocale';
 import { translate } from '@shared/translations';
-import { getNavItems } from '@shared/content/nav';
+import { getNavItems } from '@local/nav';
 import FlagIcon from '@shared/components/ui/FlagIcon';
 import Footer from './Footer';
 
-import '../ui/styles/ThemeSwitcher.scss';
+import '@shared/components/ui/styles/ThemeSwitcher.scss';
 
 interface RenderProps {
   isSideNavExpanded: boolean;

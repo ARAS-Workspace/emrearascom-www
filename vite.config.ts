@@ -50,6 +50,7 @@ export default defineConfig({
     alias: {
       '@shared': path.resolve(import.meta.dirname, './src/shared'),
       '@pages': path.resolve(import.meta.dirname, './src/pages'),
+      '@local': path.resolve(import.meta.dirname, './src/local'),
       '~@ibm/plex-sans': path.resolve(import.meta.dirname, './node_modules/@ibm/plex-sans'),
       '~@ibm/plex-mono': path.resolve(import.meta.dirname, './node_modules/@ibm/plex-mono'),
       '~@ibm/plex-serif': path.resolve(import.meta.dirname, './node_modules/@ibm/plex-serif'),

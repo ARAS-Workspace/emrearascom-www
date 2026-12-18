@@ -16,10 +16,10 @@ import { LogoGithub, LogoLinkedin, Email, ArrowUpRight, Launch } from '@carbon/i
 import type { CarbonIconType } from '@carbon/icons-react';
 
 import SEO from '@shared/components/content/SEO';
-import SignatureComponent from '@shared/components/ui/SignatureComponent';
-import KaratayLogo from '@shared/components/ui/KaratayLogo';
-import ArtekBilingualLogo from '@shared/components/ui/ArtekBilingualLogo';
-import PgpKey from '@shared/components/ui/PgpKey';
+import SignatureComponent from './components/SignatureComponent';
+import KaratayLogo from './components/KaratayLogo';
+import ArtekBilingualLogo from './components/ArtekBilingualLogo';
+import PgpKey from './components/PgpKey';
 import { useLocale } from '@shared/hooks';
 import { createPersonSchema, createProfilePageSchema } from '@shared/utils/schema-helpers';
 

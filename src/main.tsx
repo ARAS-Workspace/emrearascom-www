@@ -5,9 +5,9 @@ import App from './App';
 import AppRouter from './router/browser';
 
 import '@shared/styles/carbon-config.scss';
-import '@shared/styles/print.scss';
+import '@local/styles/print.scss';
 
-import { printConsoleBranding } from '@shared/utils/console-branding';
+import { printConsoleBranding } from '@local/console-branding';
 printConsoleBranding();
 
 // Before the app renders, so the listener is in place before the first lazy
