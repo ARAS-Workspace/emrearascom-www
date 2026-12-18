@@ -15,13 +15,12 @@ import { Grid, Column, ClickableTile, Tag, Link } from '@carbon/react';
 import { LogoGithub, LogoLinkedin, Email, ArrowUpRight, Launch } from '@carbon/icons-react';
 import type { CarbonIconType } from '@carbon/icons-react';
 
-import SEO from '@shared/components/content/SEO';
+import { SEO, createPersonSchema, createProfilePageSchema } from '@shared/seo';
 import SignatureComponent from './components/SignatureComponent';
 import KaratayLogo from './components/KaratayLogo';
 import ArtekBilingualLogo from './components/ArtekBilingualLogo';
 import PgpKey from './components/PgpKey';
 import { useLocale } from '@shared/hooks';
-import { createPersonSchema, createProfilePageSchema } from '@shared/utils/schema-helpers';
 
 import homeTr from './data/sections/tr/home.json';
 import homeEn from './data/sections/en/home.json';

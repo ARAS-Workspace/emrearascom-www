@@ -16,11 +16,10 @@ import { ArrowLeft, ArrowRight } from '@carbon/icons-react';
 import { useSearchParams } from 'react-router-dom';
 
 import { useLocale } from '@shared/hooks';
-import SEO from '@shared/components/content/SEO';
+import { SEO, createBlogSchema } from '@shared/seo';
 import PostCard from '@shared/components/blog/PostCard';
 import { getBlogStrings } from '@shared/components/blog/blog-i18n';
 import { posts } from '@shared/components/blog/posts';
-import { createBlogSchema } from '@shared/utils/schema-helpers';
 import './styles/BlogIndex.scss';
 
 const POSTS_PER_PAGE = 10;

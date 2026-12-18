@@ -4,7 +4,7 @@ import { createStaticHandler, createStaticRouter, StaticRouterProvider } from 'r
 
 import App from './App';
 import { routes } from './router';
-import { ServerHeadContext, type HeadConfig } from '@shared/hooks/useHead';
+import { ServerHeadContext, type HeadConfig } from '@shared/seo';
 
 // The same route table the browser's router is made from.
 const handler = createStaticHandler(routes);

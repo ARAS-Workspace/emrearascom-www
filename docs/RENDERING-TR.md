@@ -156,7 +156,7 @@ biçimlendirilmiş olarak görünür.
 | `src/main.tsx`                                       | Tarayıcı girişi. Dolu kökü sahiplenir, boş kökü baştan çizer.                              |
 | `src/App.tsx`                                        | Dil ve tema sağlayıcıları ile yükleme göstergesi. İki giriş de bu bileşeni çizer.          |
 | `src/shared/hooks/useIsClient.ts`                    | Yalnızca tarayıcıda çalışan bölümlerin anahtarı                                            |
-| `src/shared/hooks/useHead.ts`                        | Head etiketleri                                                                            |
+| `src/shared/seo/useHead.ts`                          | Head etiketleri                                                                            |
 | `vite.server.config.ts`                              | Sunucu derlemesinin ayarı ve stub yönlendirmeleri                                          |
 | `tools/scripts/utils/prerender-utility/prerender.js` | Belgeleri yazan betik                                                                      |
 | `tools/scripts/utils/prerender-utility/stubs/`       | Stub modüller                                                                              |

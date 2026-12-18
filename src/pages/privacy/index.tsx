@@ -13,7 +13,7 @@
 import React, { Suspense, lazy } from 'react';
 
 import { useLocale } from '@shared/hooks';
-import SEO from '@shared/components/content/SEO';
+import { SEO } from '@shared/seo';
 import LoadingSpinner from '@shared/components/ui/LoadingSpinner';
 import MDXPageRenderer from '@shared/components/content/MDXPageRenderer';
 

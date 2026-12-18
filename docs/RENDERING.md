@@ -161,7 +161,7 @@ before any script runs.
 | `src/main.tsx`                                       | The browser entry. It adopts a filled root and renders an empty one from scratch.                  |
 | `src/App.tsx`                                        | The locale and theme providers and the loading indicator. Both entries render this component.      |
 | `src/shared/hooks/useIsClient.ts`                    | The switch of the parts that work only in the browser                                              |
-| `src/shared/hooks/useHead.ts`                        | The head tags                                                                                      |
+| `src/shared/seo/useHead.ts`                          | The head tags                                                                                      |
 | `vite.server.config.ts`                              | The configuration of the server build and the stub redirections                                    |
 | `tools/scripts/utils/prerender-utility/prerender.js` | The script that writes the documents                                                               |
 | `tools/scripts/utils/prerender-utility/stubs/`       | The stub modules                                                                                   |
