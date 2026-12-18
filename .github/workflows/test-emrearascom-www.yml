@@ -152,7 +152,7 @@ jobs:
         # NODE_ENV=development, and the suite once more on what it builds.
         #
         # A development build reads the worker's address under its dev name
-        # (src/shared/components/ai-chat/config.ts). It is given the
+        # (src/shared/ai-chat/config.ts). It is given the
         # production address there, so /ai draws the chat the production
         # build draws and not its "agent unavailable" notice.
         #
