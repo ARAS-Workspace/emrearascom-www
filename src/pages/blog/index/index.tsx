@@ -17,9 +17,9 @@ import { useSearchParams } from 'react-router-dom';
 
 import { useLocale } from '@shared/i18n';
 import { SEO } from '@shared/seo';
-import PostCard from '@shared/components/blog/PostCard';
-import { getBlogStrings } from '@shared/components/blog/blog-i18n';
-import { posts } from '@shared/components/blog/posts';
+import { PostCard } from '@shared/blog/PostCard';
+import { getBlogStrings } from '@shared/blog/blog-i18n';
+import { posts } from '@shared/blog/posts';
 import { blog } from '@local/seo/schemas';
 import './styles/BlogIndex.scss';
 

@@ -13,8 +13,8 @@
 import React from 'react';
 import { useParams } from 'react-router-dom';
 
-import BlogPost from '@shared/components/blog/BlogPost';
-import { getPost } from '@shared/components/blog/posts';
+import { BlogPost } from '@shared/blog/BlogPost';
+import { getPost } from '@shared/blog/posts';
 import { NotFoundPage } from '@shared/errors/NotFoundPage';
 import { blogPosting } from '@local/seo/schemas';
 
