@@ -2,6 +2,8 @@ import React, { Suspense } from 'react';
 import { Theme } from '@carbon/react';
 import { LocaleProvider, ThemeProvider, useTheme } from '@shared/hooks';
 import LoadingSpinner from '@shared/components/ui/LoadingSpinner';
+import { SeoProvider } from '@shared/seo';
+import { seoConfig } from '@local/seo/config';
 
 interface AppProps {
   /** The router: the browser's own in the browser, a static one in the server render. */
@@ -28,11 +30,13 @@ const AppContent: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 
 const App: React.FC<AppProps> = ({ children, locale, theme }) => {
   return (
-    <LocaleProvider initial={locale}>
-      <ThemeProvider initial={theme}>
-        <AppContent>{children}</AppContent>
-      </ThemeProvider>
-    </LocaleProvider>
+    <SeoProvider config={seoConfig}>
+      <LocaleProvider initial={locale}>
+        <ThemeProvider initial={theme}>
+          <AppContent>{children}</AppContent>
+        </ThemeProvider>
+      </LocaleProvider>
+    </SeoProvider>
   );
 };
 
