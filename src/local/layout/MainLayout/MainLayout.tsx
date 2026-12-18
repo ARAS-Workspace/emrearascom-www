@@ -32,7 +32,7 @@ import { Asleep, Light, RotateClockwise } from '@carbon/icons-react';
 import { useLocale, translate, FlagIcon } from '@shared/i18n';
 import { useTheme } from '@shared/theme';
 import { getNavItems } from '@local/nav';
-import Footer from './Footer';
+import { Footer } from '../Footer';
 
 import '@shared/theme/ThemeSwitcher.scss';
 
