@@ -155,7 +155,7 @@ biçimlendirilmiş olarak görünür.
 | `src/entry-server.tsx`                               | Server render. `render(url, locale, theme)` kökün içeriğini ve head etiketlerini döndürür. |
 | `src/main.tsx`                                       | Tarayıcı girişi. Dolu kökü sahiplenir, boş kökü baştan çizer.                              |
 | `src/App.tsx`                                        | Dil ve tema sağlayıcıları ile yükleme göstergesi. İki giriş de bu bileşeni çizer.          |
-| `src/shared/hooks/useIsClient.ts`                    | Yalnızca tarayıcıda çalışan bölümlerin anahtarı                                            |
+| `src/shared/lib/useIsClient.ts`                      | Yalnızca tarayıcıda çalışan bölümlerin anahtarı                                            |
 | `src/shared/seo/useHead.ts`                          | Head etiketleri                                                                            |
 | `vite.server.config.ts`                              | Sunucu derlemesinin ayarı ve stub yönlendirmeleri                                          |
 | `tools/scripts/utils/prerender-utility/prerender.js` | Belgeleri yazan betik                                                                      |

@@ -22,7 +22,7 @@
 
 import type { Schema } from '@shared/seo';
 import { coverPath, type BlogPostMeta } from '@shared/components/blog/blog-types';
-import { toISO } from '@shared/utils/date-helpers';
+import { toISO } from '@shared/lib/date-helpers';
 
 // ============================================================================
 // Identity constants

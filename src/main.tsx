@@ -12,7 +12,7 @@ printConsoleBranding();
 
 // Before the app renders, so the listener is in place before the first lazy
 // route is reached. See the module comment for what it recovers from.
-import { installChunkReloadGuard } from '@shared/utils/chunk-reload';
+import { installChunkReloadGuard } from '@shared/lib/chunk-reload';
 installChunkReloadGuard();
 
 const rootElement = document.getElementById('root');

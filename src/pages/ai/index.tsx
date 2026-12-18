@@ -14,7 +14,7 @@ import React, { Suspense, lazy } from 'react';
 
 import { useLocale } from '@shared/i18n';
 import { SEO } from '@shared/seo';
-import LoadingSpinner from '@shared/components/ui/LoadingSpinner';
+import { LoadingSpinner } from '@shared/ui';
 import { MDXPageRenderer } from '@shared/mdx';
 
 import metaEn from './meta/en.json';
