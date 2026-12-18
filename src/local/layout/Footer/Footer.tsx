@@ -1,12 +1,16 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Grid, Column } from '@carbon/react';
-import { useLocale, translate } from '@shared/i18n';
+import { useLang } from '@shared/i18n';
+import en from './lang/en.json';
+import tr from './lang/tr.json';
 import './Footer.scss';
 
+// The text of the footer: one file for each language, read through useLang.
+const lang = { en, tr };
+
 const Footer: React.FC = () => {
-  const { locale } = useLocale();
-  const t = translate(locale);
+  const t = useLang(lang);
 
   return (
     <footer className="footer">
@@ -14,7 +18,7 @@ const Footer: React.FC = () => {
 
       <Grid className="footer-grid" narrow>
         <Column lg={16} md={8} sm={4} className="footer-content-column">
-          <p className="footer-copyright-text">{t.footer.copyright.text}</p>
+          <p className="footer-copyright-text">{t.copyright.text}</p>
 
           {/*
             The notice describes the agent on /ai, but it is reachable from
@@ -23,7 +27,7 @@ const Footer: React.FC = () => {
             rather than an anchor, so the switch costs no reload.
           */}
           <Link to="/privacy" className="footer-privacy-link">
-            {t.footer.privacy}
+            {t.privacy}
           </Link>
         </Column>
       </Grid>

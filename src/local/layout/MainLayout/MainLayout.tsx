@@ -29,12 +29,17 @@ import {
 } from '@carbon/react';
 import { Asleep, Light, RotateClockwise } from '@carbon/icons-react';
 
-import { useLocale, translate, FlagIcon } from '@shared/i18n';
+import { useLocale, useLang, FlagIcon } from '@shared/i18n';
 import { useTheme } from '@shared/theme';
-import { getNavItems } from '@local/nav';
+import { NAV_ITEMS } from '@local/nav';
 import { Footer } from '../Footer';
+import en from './lang/en.json';
+import tr from './lang/tr.json';
 
 import '@shared/theme/ThemeSwitcher.scss';
+
+// The text of the layout: one file for each language, read through useLang.
+const lang = { en, tr };
 
 interface RenderProps {
   isSideNavExpanded: boolean;
@@ -49,9 +54,9 @@ const MainLayout: React.FC = () => {
   const { locale, changeLocale } = useLocale();
   const location = useLocation();
   const navigate = useNavigate();
-  const t = translate(locale);
+  const t = useLang(lang);
 
-  const navItems = getNavItems(locale);
+  const navItems = NAV_ITEMS.map((item) => ({ href: item.href, label: t.nav[item.label] }));
 
   // The not-found document is one file, served for every missing address,
   // and the menu in it marks the section of none. On the first render of that

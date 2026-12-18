@@ -10,33 +10,26 @@
  * option) any later version. See <https://www.gnu.org/licenses/>.
  */
 
-import type { Locale } from '@shared/i18n';
-
 /**
  * Top navigation.
  *
- * The labels live here rather than in the translation bundles: a nav entry is
- * a route plus its names, and splitting those across two files means adding a
- * page touches both. Everything the header and the mobile side nav need to
- * render an item is in one literal.
+ * An entry is a route and the key of its label. The labels stand with the
+ * layout that draws them, one file for each language
+ * (layout/MainLayout/lang, under "nav").
  */
+
+/** The keys the layout's text carries under "nav". */
+export type NavLabel = 'home' | 'blog' | 'ai';
 
 interface NavItem {
   /** Route this item points at. */
   href: string;
-  /** Per-locale label. */
-  label: Record<Locale, string>;
+  /** The key of the item's label. */
+  label: NavLabel;
 }
 
-const NAV_ITEMS: readonly NavItem[] = [
-  { href: '/', label: { tr: 'Ana Sayfa', en: 'Home' } },
-  { href: '/blog', label: { tr: 'Blog', en: 'Blog' } },
-  { href: '/ai', label: { tr: 'AI', en: 'AI' } },
-] as const;
-
-/**
- * Nav items resolved to one language.
- * @example const items = getNavItems(locale);
- */
-export const getNavItems = (locale: Locale): { href: string; label: string }[] =>
-  NAV_ITEMS.map((item) => ({ href: item.href, label: item.label[locale] ?? item.label.tr }));
+export const NAV_ITEMS: readonly NavItem[] = [
+  { href: '/', label: 'home' },
+  { href: '/blog', label: 'blog' },
+  { href: '/ai', label: 'ai' },
+];

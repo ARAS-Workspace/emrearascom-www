@@ -1,0 +1,15 @@
+{
+  "header": {
+    "appName": "Rıza Emre ARAS",
+    "darkMode": "Koyu tema",
+    "lightMode": "Açık tema"
+  },
+  "language": {
+    "switchTo": "English"
+  },
+  "nav": {
+    "home": "Ana Sayfa",
+    "blog": "Blog",
+    "ai": "AI"
+  }
+}
