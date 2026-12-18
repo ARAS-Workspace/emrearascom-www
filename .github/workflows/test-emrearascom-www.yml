@@ -1,10 +1,10 @@
 name: Test emrearascom-www
 
-# Every push runs the whole gate a deploy depends on: the build, the
-# prerender, the worker contract suite and the browser suite. Deploy
-# emrearascom-www calls this same workflow (workflow_call) and publishes the
-# dist/ uploaded here, so the steps exist once and what is deployed is what
-# was tested.
+# Every push runs the whole gate a deploy depends on: the structure check,
+# the build, the prerender, the worker contract suite and the browser suite.
+# Deploy emrearascom-www calls this same workflow (workflow_call) and
+# publishes the dist/ uploaded here, so the steps exist once and what is
+# deployed is what was tested.
 on:
   push:
   workflow_call:
@@ -43,6 +43,14 @@ jobs:
             package-lock.json
             tools/scripts/package-lock.json
             tools/agentic-data-builder/package-lock.json
+
+      - name: Check the structure of src
+        # tools/scripts/test-structure/check.js reads src/ as text and holds
+        # it to the rule its folders follow: what the shared modules may
+        # take, what a folder gives through its door, where a text stands.
+        # It needs Node alone, so it runs before anything is installed and a
+        # broken rule is said first.
+        run: npm run test:structure
 
       - name: Create .env.production
         # Vite inlines these at build time. Both are public client-side config
