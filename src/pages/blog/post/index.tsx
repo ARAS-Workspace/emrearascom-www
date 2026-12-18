@@ -16,6 +16,7 @@ import { useParams } from 'react-router-dom';
 import BlogPost from '@shared/components/blog/BlogPost';
 import { getPost } from '@shared/components/blog/posts';
 import NotFoundPage from '@shared/pages/error/NotFoundPage';
+import { blogPosting } from '@local/seo/schemas';
 
 /**
  * The one component behind every `/blog/:slug` URL.
@@ -33,7 +34,7 @@ const BlogPostPage: React.FC = () => {
 
   if (!meta) return <NotFoundPage />;
 
-  return <BlogPost meta={meta} />;
+  return <BlogPost meta={meta} schemas={[blogPosting(meta)]} />;
 };
 
 export default BlogPostPage;

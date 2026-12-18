@@ -16,10 +16,11 @@ import { ArrowLeft, ArrowRight } from '@carbon/icons-react';
 import { useSearchParams } from 'react-router-dom';
 
 import { useLocale } from '@shared/hooks';
-import { SEO, createBlogSchema } from '@shared/seo';
+import { SEO } from '@shared/seo';
 import PostCard from '@shared/components/blog/PostCard';
 import { getBlogStrings } from '@shared/components/blog/blog-i18n';
 import { posts } from '@shared/components/blog/posts';
+import { blog } from '@local/seo/schemas';
 import './styles/BlogIndex.scss';
 
 const POSTS_PER_PAGE = 10;
@@ -58,7 +59,7 @@ const BlogIndex: React.FC = () => {
         title={s.pageTitle}
         description={s.pageSubtitle}
         path="/blog"
-        schemas={[createBlogSchema(locale, { name: s.pageTitle, description: s.pageSubtitle })]}
+        schemas={[blog({ name: s.pageTitle, description: s.pageSubtitle })]}
       />
 
       <section className="blog-index">

@@ -10,17 +10,18 @@
  * option) any later version. See <https://www.gnu.org/licenses/>.
  */
 
-import React, { useMemo } from 'react';
+import React from 'react';
 import { Grid, Column, ClickableTile, Tag, Link } from '@carbon/react';
 import { LogoGithub, LogoLinkedin, Email, ArrowUpRight, Launch } from '@carbon/icons-react';
 import type { CarbonIconType } from '@carbon/icons-react';
 
-import { SEO, createPersonSchema, createProfilePageSchema } from '@shared/seo';
+import { SEO } from '@shared/seo';
 import SignatureComponent from './components/SignatureComponent';
 import KaratayLogo from './components/KaratayLogo';
 import ArtekBilingualLogo from './components/ArtekBilingualLogo';
 import PgpKey from './components/PgpKey';
 import { useLocale } from '@shared/hooks';
+import { person, profilePage } from '@local/seo/schemas';
 
 import homeTr from './data/sections/tr/home.json';
 import homeEn from './data/sections/en/home.json';
@@ -129,18 +130,16 @@ const renderAuthors = (authors: string, self: string): React.ReactNode => {
   );
 };
 
+/** The structured data of this page: the person, and the page as that person's profile. */
+const SCHEMAS = [person, profilePage];
+
 const HomePage: React.FC = () => {
   const { locale } = useLocale();
   const content = CONTENT_MAP[locale] || CONTENT_MAP.en;
 
-  const schemas = useMemo(
-    () => [createPersonSchema(locale), createProfilePageSchema(locale)],
-    [locale],
-  );
-
   return (
     <>
-      <SEO schemas={schemas} />
+      <SEO schemas={SCHEMAS} />
 
       <section className="home-page">
         <Grid className="home-grid">
