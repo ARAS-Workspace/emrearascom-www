@@ -1,0 +1,8 @@
+{
+  "pageTitle": "Blog",
+  "pageSubtitle": "Kişisel Yazılarım",
+  "empty": "Henüz yayımlanmış bir yazı yok. Yakında burada olacak.",
+  "prevPage": "Önceki",
+  "nextPage": "Sonraki",
+  "pageStatus": "Sayfa {page} / {total}"
+}

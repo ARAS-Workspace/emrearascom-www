@@ -15,13 +15,17 @@ import { Grid, Column, Button } from '@carbon/react';
 import { ArrowLeft, ArrowRight } from '@carbon/icons-react';
 import { useSearchParams } from 'react-router-dom';
 
-import { useLocale } from '@shared/i18n';
+import { useLang, fill } from '@shared/i18n';
 import { SEO } from '@shared/seo';
 import { PostCard } from '@shared/blog/PostCard';
-import { getBlogStrings } from '@shared/blog/blog-i18n';
 import { posts } from '@shared/blog/posts';
 import { blog } from '@local/seo/schemas';
+import en from './lang/en.json';
+import tr from './lang/tr.json';
 import './styles/BlogIndex.scss';
+
+// The text of the page: one file for each language, read through useLang.
+const lang = { en, tr };
 
 const POSTS_PER_PAGE = 10;
 
@@ -32,8 +36,7 @@ const POSTS_PER_PAGE = 10;
  * the sitemap, so nothing is hidden behind the pager.
  */
 const BlogIndex: React.FC = () => {
-  const { locale } = useLocale();
-  const s = getBlogStrings(locale);
+  const s = useLang(lang);
   const [searchParams, setSearchParams] = useSearchParams();
 
   const totalPages = Math.max(1, Math.ceil(posts.length / POSTS_PER_PAGE));
@@ -91,7 +94,7 @@ const BlogIndex: React.FC = () => {
                 >
                   {s.prevPage}
                 </Button>
-                <span className="blog-index__pager-status">{s.pageStatus(page, totalPages)}</span>
+                <span className="blog-index__pager-status">{fill(s.pageStatus, { page, total: totalPages })}</span>
                 <Button
                   kind="ghost"
                   size="sm"
