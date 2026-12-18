@@ -15,9 +15,9 @@ import { Modal, CodeSnippet, InlineNotification } from '@carbon/react';
 import { Password } from '@carbon/icons-react';
 
 import { useLocale, translate } from '@shared/i18n';
-import publicKey from './assets/PgpKey/public-key.asc?raw';
-import fingerprint from './assets/PgpKey/fingerprint.txt?raw';
-import './styles/PgpKey.scss';
+import publicKey from './public-key.asc?raw';
+import fingerprint from './fingerprint.txt?raw';
+import './PgpKey.scss';
 
 /**
  * A link-styled trigger (sits beside the intro's GitHub / e-mail links) that

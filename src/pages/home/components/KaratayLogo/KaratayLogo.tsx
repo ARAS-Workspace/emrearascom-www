@@ -12,11 +12,11 @@
 
 import React from 'react';
 import { useLocale } from '@shared/i18n';
-import symbolLight from './assets/KaratayLogo/symbol/light.svg?raw';
-import symbolDark from './assets/KaratayLogo/symbol/dark.svg?raw';
-import textTr from './assets/KaratayLogo/text/tr.svg?raw';
-import textEn from './assets/KaratayLogo/text/en.svg?raw';
-import './styles/KaratayLogo.scss';
+import symbolLight from './symbol/light.svg?raw';
+import symbolDark from './symbol/dark.svg?raw';
+import textTr from './text/tr.svg?raw';
+import textEn from './text/en.svg?raw';
+import './KaratayLogo.scss';
 
 interface KaratayLogoProps {
   className?: string;

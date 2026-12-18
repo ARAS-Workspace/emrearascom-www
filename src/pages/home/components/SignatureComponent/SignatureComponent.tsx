@@ -11,8 +11,8 @@
  */
 
 import React from 'react';
-import signatureMarkup from './assets/SignatureComponent/signature.svg?raw';
-import './styles/SignatureComponent.scss';
+import signatureMarkup from './signature.svg?raw';
+import './SignatureComponent.scss';
 
 interface SignatureComponentProps {
   className?: string;
