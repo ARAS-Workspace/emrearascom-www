@@ -4,6 +4,7 @@ import { LocaleProvider, ThemeProvider, useTheme } from '@shared/hooks';
 import LoadingSpinner from '@shared/components/ui/LoadingSpinner';
 import { SeoProvider } from '@shared/seo';
 import { seoConfig } from '@local/seo/config';
+import { site } from '@local/site';
 
 interface AppProps {
   /** The router: the browser's own in the browser, a static one in the server render. */
@@ -31,8 +32,8 @@ const AppContent: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 const App: React.FC<AppProps> = ({ children, locale, theme }) => {
   return (
     <SeoProvider config={seoConfig}>
-      <LocaleProvider initial={locale}>
-        <ThemeProvider initial={theme}>
+      <LocaleProvider locales={site.locales} defaultLocale={site.defaultLocale} initial={locale}>
+        <ThemeProvider themes={site.themes} initial={theme}>
           <AppContent>{children}</AppContent>
         </ThemeProvider>
       </LocaleProvider>
