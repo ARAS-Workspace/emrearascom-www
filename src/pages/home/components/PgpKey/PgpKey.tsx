@@ -14,10 +14,16 @@ import React, { useState } from 'react';
 import { Modal, CodeSnippet, InlineNotification } from '@carbon/react';
 import { Password } from '@carbon/icons-react';
 
-import { useLocale, translate } from '@shared/i18n';
+import { useLang } from '@shared/i18n';
 import publicKey from './public-key.asc?raw';
 import fingerprint from './fingerprint.txt?raw';
+import en from './lang/en.json';
+import tr from './lang/tr.json';
 import './PgpKey.scss';
+
+// The text of the link and the dialog: one file for each language, read
+// through useLang.
+const lang = { en, tr };
 
 /**
  * A link-styled trigger (sits beside the intro's GitHub / e-mail links) that
@@ -32,8 +38,7 @@ import './PgpKey.scss';
  */
 const PgpKey: React.FC = () => {
   const [open, setOpen] = useState(false);
-  const { locale } = useLocale();
-  const t = translate(locale);
+  const t = useLang(lang);
 
   return (
     <>
@@ -41,9 +46,9 @@ const PgpKey: React.FC = () => {
         type="button"
         className="home-link home-pgp-trigger"
         onClick={() => setOpen(true)}
-        aria-label={t.pgp.aria}
+        aria-label={t.aria}
       >
-        {t.pgp.label}
+        {t.label}
         <Password size={16} className="home-pgp-trigger__icon" />
       </button>
 
@@ -53,33 +58,33 @@ const PgpKey: React.FC = () => {
         passiveModal
         size="lg"
         className="pgp-modal"
-        modalHeading={t.pgp.heading}
-        modalAriaLabel={t.pgp.heading}
-        closeButtonLabel={t.pgp.close}
+        modalHeading={t.heading}
+        modalAriaLabel={t.heading}
+        closeButtonLabel={t.close}
       >
         <InlineNotification
           kind="info"
           lowContrast
           hideCloseButton
           className="home-pgp-notice"
-          title={t.pgp.noticeTitle}
-          subtitle={t.pgp.notice}
+          title={t.noticeTitle}
+          subtitle={t.notice}
         />
-        <p className="home-pgp-fingerprint__label">{t.pgp.fingerprint}</p>
+        <p className="home-pgp-fingerprint__label">{t.fingerprint}</p>
         <CodeSnippet
           type="single"
-          feedback={t.pgp.copied}
-          copyButtonDescription={t.pgp.copyFingerprint}
+          feedback={t.copied}
+          copyButtonDescription={t.copyFingerprint}
           className="home-pgp-fingerprint"
         >
           {fingerprint.trim()}
         </CodeSnippet>
         <CodeSnippet
           type="multi"
-          feedback={t.pgp.copied}
-          copyButtonDescription={t.pgp.copy}
-          showMoreText={t.pgp.showMore}
-          showLessText={t.pgp.showLess}
+          feedback={t.copied}
+          copyButtonDescription={t.copy}
+          showMoreText={t.showMore}
+          showLessText={t.showLess}
           className="home-pgp-snippet"
         >
           {publicKey.trim()}
