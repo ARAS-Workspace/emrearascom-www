@@ -2,8 +2,8 @@ import { lazy } from 'react';
 import type { RouteObject } from 'react-router-dom';
 
 import MainLayout from '@local/layout/MainLayout';
-import ErrorPage from '@shared/pages/error/ErrorPage';
-import NotFoundPage from '@shared/pages/error/NotFoundPage';
+import { ErrorPage } from '@shared/errors/ErrorPage';
+import { NotFoundPage } from '@shared/errors/NotFoundPage';
 
 // ── Home (CV) ─────────────────────────────────────────────────────
 const HomePage = lazy(() => import('@pages/home'));
