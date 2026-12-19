@@ -12,7 +12,7 @@
 
 import React, { Suspense, lazy } from 'react';
 
-import { useLocale } from '@shared/i18n';
+import { useLocale, type Locale } from '@shared/i18n';
 import { SEO } from '@shared/seo';
 import { LoadingSpinner } from '@shared/ui/LoadingSpinner';
 import { MDXPageRenderer } from '@shared/mdx/MDXPageRenderer';
@@ -28,17 +28,19 @@ import metaTr from './meta/tr.json';
  * apart. The chat component is called from inside that MDX rather than
  * mounted here, which is also what lets the llms output describe it.
  */
-const META_MAP = { tr: metaTr, en: metaEn };
+// One entry for each language (Locale): a language without its entry does not
+// pass the type check.
+const META_MAP = { tr: metaTr, en: metaEn } satisfies Record<Locale, unknown>;
 
 const BODY_MAP = {
   tr: lazy(() => import('./index.mdx')),
   en: lazy(() => import('./index.en.mdx')),
-} as const;
+} as const satisfies Record<Locale, unknown>;
 
 const AIPage: React.FC = () => {
   const { locale } = useLocale();
-  const meta = META_MAP[locale] ?? META_MAP.tr;
-  const Body = BODY_MAP[locale] ?? BODY_MAP.tr;
+  const meta = META_MAP[locale];
+  const Body = BODY_MAP[locale];
 
   return (
     <>

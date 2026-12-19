@@ -20,7 +20,7 @@ import { SignatureComponent } from './components/SignatureComponent';
 import { KaratayLogo } from './components/KaratayLogo';
 import { ArtekBilingualLogo } from './components/ArtekBilingualLogo';
 import { PgpKey } from './components/PgpKey';
-import { useLocale } from '@shared/i18n';
+import { useLocale, type Locale } from '@shared/i18n';
 import { person, profilePage } from '@local/seo/schemas';
 
 import homeTr from './data/sections/tr/home.json';
@@ -81,7 +81,9 @@ interface HomeContent {
   contact: { title: string; description: string; links: CtaLink[] };
 }
 
-const CONTENT_MAP: Record<'tr' | 'en', HomeContent> = {
+// One entry for each language (Locale): a language without its entry does not
+// pass the type check.
+const CONTENT_MAP: Record<Locale, HomeContent> = {
   tr: homeTr as HomeContent,
   en: homeEn as HomeContent,
 };
@@ -135,7 +137,7 @@ const SCHEMAS = [person, profilePage];
 
 const HomePage: React.FC = () => {
   const { locale } = useLocale();
-  const content = CONTENT_MAP[locale] || CONTENT_MAP.en;
+  const content = CONTENT_MAP[locale];
 
   return (
     <>
