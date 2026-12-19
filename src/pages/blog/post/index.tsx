@@ -13,10 +13,11 @@
 import React from 'react';
 import { useParams } from 'react-router-dom';
 
+import { useLocale } from '@shared/i18n';
 import { BlogPost } from '@shared/blog/BlogPost';
-import { getPost } from '@shared/blog/posts';
 import { NotFoundPage } from '@shared/errors/NotFoundPage';
 import { blogPosting } from '@local/seo/schemas';
+import { getPost, getPostBody } from '../registry';
 
 /**
  * The one component behind every `/blog/:slug` URL.
@@ -30,11 +31,12 @@ import { blogPosting } from '@local/seo/schemas';
  */
 const BlogPostPage: React.FC = () => {
   const { slug } = useParams();
+  const { locale } = useLocale();
   const meta = getPost(slug);
 
   if (!meta) return <NotFoundPage />;
 
-  return <BlogPost meta={meta} schemas={[blogPosting(meta)]} />;
+  return <BlogPost meta={meta} body={getPostBody(meta.slug, locale)} schemas={[blogPosting(meta)]} />;
 };
 
 export default BlogPostPage;

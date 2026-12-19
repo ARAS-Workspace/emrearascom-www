@@ -11,7 +11,7 @@ const HomePage = lazy(() => import('@pages/home'));
 // ── Blog ──────────────────────────────────────────────────────────
 // Two entries, however many posts. `/blog/:slug` is served by one generic
 // renderer that resolves the slug against the content registry, so publishing
-// a post never touches this file — see shared/blog/posts.ts.
+// a post never touches this file — see pages/blog/registry.ts.
 const BlogIndexPage = lazy(() => import('@pages/blog/index'));
 const BlogPostPage = lazy(() => import('@pages/blog/post'));
 
