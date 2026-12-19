@@ -43,8 +43,10 @@ function known<Name extends string>(names: Record<Name, true>, value: string, wh
 
 /**
  * What this site is served in. The values stand in site.json beside this
- * file. `App` gives them to the language and theme providers, and whatever
- * needs them under src/shared reads them there.
+ * file, which the build tools read too (tools/scripts/lib/site.js): it also
+ * holds the address the site is served at, which nothing here needs. `App`
+ * gives these to the language and theme providers, and whatever needs them
+ * under src/shared reads them there.
  */
 export const site: Site = {
   locales: values.locales.map((name) => known(LANGUAGES, name, 'a language')),
