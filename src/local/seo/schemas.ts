@@ -23,6 +23,7 @@
 import type { Schema } from '@shared/seo';
 import { coverPath, type BlogPostMeta } from '@shared/blog/blog-types';
 import { toISO } from '@shared/lib/date-helpers';
+import { site } from '../site';
 
 // ============================================================================
 // Identity constants
@@ -139,7 +140,7 @@ export const blog =
 export const blogPosting =
   (meta: BlogPostMeta): Schema =>
   (context) => {
-    const seo = meta.seo[context.locale] ?? meta.seo.tr;
+    const seo = meta.seo[context.locale] ?? meta.seo[site.defaultLocale];
     const path = `/blog/${meta.slug}`;
     const url = context.url(path);
     return {
