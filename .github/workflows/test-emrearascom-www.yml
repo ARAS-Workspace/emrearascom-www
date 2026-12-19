@@ -126,10 +126,11 @@ jobs:
       - name: Test the worker contract
         # tools/scripts/test-worker.js starts `wrangler pages dev` on the dist/ that
         # was just built — fully local, no credentials — and asserts the
-        # worker's documented six-stage contract, edge cases included. It also
-        # gates prerender completeness: a missing variant fails the negotiation
-        # tests. Red here means the build would ship broken, so nothing is
-        # uploaded for a deploy to pick up.
+        # worker's documented contract stage by stage, edge cases included,
+        # and what the build tells a search engine. It also gates prerender
+        # completeness: a document the suite asks for and the build lacks
+        # fails its checks. Red here means the build would ship broken, so
+        # nothing is uploaded for a deploy to pick up.
         run: npm run test:worker
 
       - name: Install the test browsers
