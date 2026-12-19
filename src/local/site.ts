@@ -11,7 +11,8 @@
  */
 
 import type { Locale } from '@shared/i18n';
-import type { ThemePair } from '@shared/theme';
+import type { AppTheme, ThemePair } from '@shared/theme';
+import values from './site.json';
 
 interface Site {
   /** The locales the site is served in, in the order the alternates are listed. */
@@ -22,12 +23,34 @@ interface Site {
   themes: ThemePair;
 }
 
+// Every language and every theme the shared modules know, by name. The two
+// types hold these lists to their own members: a name too few or too many
+// does not pass the type check.
+const LANGUAGES: Record<Locale, true> = { en: true, tr: true };
+const THEMES: Record<AppTheme, true> = { white: true, g10: true, g90: true, g100: true };
+
 /**
- * What this site is served in. `App` gives these to the language and theme
- * providers, and whatever needs them under src/shared reads them there.
+ * A value of site.json as one of the names above. The file is data, so what
+ * it holds comes as plain text: a name the shared modules do not know stops
+ * the site where it starts, with the name in the message.
+ */
+function known<Name extends string>(names: Record<Name, true>, value: string, what: string): Name {
+  if (!Object.hasOwn(names, value)) {
+    throw new Error(`src/local/site.json: "${value}" is not ${what} the shared modules know`);
+  }
+  return value as Name;
+}
+
+/**
+ * What this site is served in. The values stand in site.json beside this
+ * file. `App` gives them to the language and theme providers, and whatever
+ * needs them under src/shared reads them there.
  */
 export const site: Site = {
-  locales: ['tr', 'en'],
-  defaultLocale: 'tr',
-  themes: { light: 'white', dark: 'g100' },
+  locales: values.locales.map((name) => known(LANGUAGES, name, 'a language')),
+  defaultLocale: known(LANGUAGES, values.defaultLocale, 'a language'),
+  themes: {
+    light: known(THEMES, values.themes.light, 'a theme'),
+    dark: known(THEMES, values.themes.dark, 'a theme'),
+  },
 };

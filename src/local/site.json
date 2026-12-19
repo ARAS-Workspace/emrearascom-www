@@ -1,0 +1,8 @@
+{
+  "locales": ["tr", "en"],
+  "defaultLocale": "tr",
+  "themes": {
+    "light": "white",
+    "dark": "g100"
+  }
+}
