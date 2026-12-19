@@ -241,11 +241,11 @@ bulunmaz. Yalnızca canlı alan adında gözlemlenebilir.
 
 ## Testler
 
-| Komut                  | Denetlediği                                                                                                                                                            |
-|------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `npm run prerender`    | Çizimde tamamlanmamış ya da hata vermiş bir bölüm varsa derleme durur.                                                                                                 |
-| `npm run test:worker`  | Worker sözleşmesini derlenmiş `dist/` üzerinde sınar.                                                                                                                  |
-| `npm run test:browser` | Rota listesindeki her sayfayı ve her sayfanın altında var olmayan bir adresi her dilde tarayıcıda açar. Konsol hatalarını ve React'in yeniden çizdiği bölümleri izler. |
+| Komut                  | Denetlediği                                                                                                                                                                          |
+|------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `npm run prerender`    | Çizimde tamamlanmamış ya da hata vermiş bir bölüm varsa derleme durur.                                                                                                               |
+| `npm run test:worker`  | Worker sözleşmesini derlenmiş `dist/` üzerinde sınar.                                                                                                                                |
+| `npm run test:browser` | Rota listesindeki her sayfayı ve her sayfanın altında var olmayan bir adresi her dilde ve iki temada tarayıcıda açar. Konsol hatalarını ve React'in yeniden çizdiği bölümleri izler. |
 
 Testler derleme çıktısı üzerinde çalışır. Önce `npm run prod` komutunu
 çalıştırın. Push, üç denetimi de çalıştırır. Tarayıcı testini ayrıca React'in

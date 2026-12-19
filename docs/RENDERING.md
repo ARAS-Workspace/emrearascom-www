@@ -249,11 +249,11 @@ preview deployment. They can be observed only on the live domain.
 
 ## Tests
 
-| Command                | What it checks                                                                                                                                                                           |
-|------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `npm run prerender`    | The build stops if a part of a render is unfinished or has failed.                                                                                                                       |
-| `npm run test:worker`  | Tests the worker contract against the built `dist/`.                                                                                                                                     |
-| `npm run test:browser` | Opens every page of the route list, and beneath every page an address that does not exist, in every language in a browser. Follows the console errors and the parts React renders again. |
+| Command                | What it checks                                                                                                                                                                                              |
+|------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `npm run prerender`    | The build stops if a part of a render is unfinished or has failed.                                                                                                                                          |
+| `npm run test:worker`  | Tests the worker contract against the built `dist/`.                                                                                                                                                        |
+| `npm run test:browser` | Opens every page of the route list, and beneath every page an address that does not exist, in every language and in both themes in a browser. Follows the console errors and the parts React renders again. |
 
 The tests run against the build output. Run `npm run prod` first. A push runs
 all three checks. It also runs the browser test on the second build, which
