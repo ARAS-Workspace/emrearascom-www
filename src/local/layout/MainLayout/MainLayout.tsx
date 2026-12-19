@@ -27,16 +27,13 @@ import {
   SideNav,
   SideNavItems,
 } from '@carbon/react';
-import { Asleep, Light, RotateClockwise } from '@carbon/icons-react';
 
 import { useLocale, useLang, FlagIcon } from '@shared/i18n';
-import { useTheme } from '@shared/theme';
+import { ThemeSwitcher } from '@shared/theme';
 import { NAV_ITEMS } from '@local/nav';
 import { Footer } from '../Footer';
 import en from './lang/en.json';
 import tr from './lang/tr.json';
-
-import '@shared/theme/ThemeSwitcher.scss';
 
 // The text of the layout: one file for each language, read through useLang.
 const lang = { en, tr };
@@ -50,7 +47,6 @@ interface RenderProps {
 const normalize = (pathname: string): string => pathname.replace(/\/$/, '') || '/';
 
 const MainLayout: React.FC = () => {
-  const { theme, toggleTheme, isThemeTransitioning } = useTheme();
   const { locale, changeLocale } = useLocale();
   const location = useLocation();
   const navigate = useNavigate();
@@ -119,20 +115,7 @@ const MainLayout: React.FC = () => {
             </HeaderNavigation>
 
             <HeaderGlobalBar>
-              <HeaderGlobalAction
-                aria-label={theme === 'white' ? t.header.darkMode : t.header.lightMode}
-                onClick={toggleTheme}
-                className={`theme-switcher${isThemeTransitioning ? ' theme-transitioning' : ''}`}
-                tooltipAlignment="end"
-              >
-                {isThemeTransitioning ? (
-                  <RotateClockwise size={20} className="spinner-icon" />
-                ) : theme === 'white' ? (
-                  <Asleep size={20} />
-                ) : (
-                  <Light size={20} />
-                )}
-              </HeaderGlobalAction>
+              <ThemeSwitcher toDark={t.header.darkMode} toLight={t.header.lightMode} />
               <HeaderGlobalAction
                 aria-label={t.language.switchTo}
                 onClick={handleLocaleToggle}
