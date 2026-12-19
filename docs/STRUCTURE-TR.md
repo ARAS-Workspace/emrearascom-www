@@ -231,7 +231,8 @@ farklı bir kodla çıkar.
 ```
 
 Denetim `import` satırlarını desenle okur. Çözemediği bir proje yoluyla ya da
-çalışma anında kurulan bir yolla karşılaşırsa denetimi düşürür.
+çalışma anında kurulan bir yolla karşılaşırsa denetimi düşürür. `src/` altında
+okumadığı türden bir kod dosyası (`.js` ya da `.css` gibi) bulursa da düşürür.
 
 Betiğin yanındaki `not-yet.json` dosyası, bilinen ihlallerin listesidir ve bugün
 boştur. Listede olmayan bir ihlal denetimi düşürür. Listede yazılı olup artık

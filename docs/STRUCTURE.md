@@ -237,7 +237,9 @@ reason and exits with a non-zero code.
 ```
 
 The check reads the `import` lines by pattern. If it meets a project path it
-cannot resolve, or a path that is built at run time, it fails the check.
+cannot resolve, or a path that is built at run time, it fails the check. It
+also fails if it finds under `src/` a code file of a kind it does not read
+(such as `.js` or `.css`).
 
 The `not-yet.json` file beside the script is the list of the known violations,
 and it is empty today. A violation that is not in the list fails the check. An
