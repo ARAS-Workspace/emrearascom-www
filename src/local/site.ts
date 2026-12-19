@@ -15,6 +15,8 @@ import { isAppTheme, type ThemePair } from '@shared/theme';
 import values from './site.json';
 
 interface Site {
+  /** The address the site is served at. */
+  url: string;
   /** The locales the site is served in, in the order the alternates are listed. */
   locales: readonly Locale[];
   /** The locale the bare address serves. */
@@ -55,15 +57,19 @@ function zone(value: string): string {
 }
 
 /**
- * What this site is served in, and the time zone its dates are written in.
- * The values stand in site.json beside this file, which the build tools read
- * too (tools/scripts/lib/site.js): it also holds the address the site is
- * served at, which nothing here needs. `App` gives the languages and the
- * themes to their providers, and whatever needs them under src/shared reads
- * them there. The time zone goes to what writes a date: the blog pages hand
- * it to the components they draw, and the site's schemas read it here.
+ * Where this site is served, what it is served in, and the time zone its
+ * dates are written in. The values stand in site.json beside this file, which
+ * the build tools read too (tools/scripts/lib/site.js). The address goes into
+ * the site's SEO identity (seo/config.ts), so the tags of a page name the
+ * address the site map is written with. The build tools hold it to the form
+ * of an address before they draw a page with it, and it is given here as it
+ * stands. `App` gives the languages and the themes to their providers, and
+ * whatever needs them under src/shared reads them there. The time zone goes
+ * to what writes a date: the blog pages hand it to the components they draw,
+ * and the site's schemas read it here.
  */
 export const site: Site = {
+  url: values.url,
   locales: values.locales.map((name) => known(isLocale, name, 'a language')),
   defaultLocale: known(isLocale, values.defaultLocale, 'a language'),
   themes: {
