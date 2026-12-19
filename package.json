@@ -22,6 +22,7 @@
     "test:worker": "node tools/scripts/test-worker.js",
     "test:browser": "tools/scripts/node_modules/.bin/playwright test --config tools/scripts/test-browser/playwright.config.js",
     "test:structure": "node tools/scripts/test-structure/check.js",
+    "test:carbon-texts": "node tools/scripts/test-carbon-texts.js",
     "deploy": "tools/scripts/node_modules/.bin/dotenv -e .env.cf -- tools/scripts/node_modules/.bin/wrangler pages deploy dist --branch main",
     "deploy:preview": "tools/scripts/node_modules/.bin/dotenv -e .env.cf -- tools/scripts/node_modules/.bin/wrangler pages deploy dist --branch preview"
   },
