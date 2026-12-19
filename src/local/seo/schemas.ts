@@ -151,8 +151,8 @@ export const blogPosting =
       headline: seo.title,
       description: seo.description,
       inLanguage: context.language,
-      datePublished: toISO(meta.kv.createdAt),
-      dateModified: toISO(meta.kv.updatedAt),
+      datePublished: toISO(meta.kv.createdAt, site.timeZone),
+      dateModified: toISO(meta.kv.updatedAt, site.timeZone),
       // A byline that names someone other than the site owner must not resolve
       // to the owner's Person node, or the schema would credit the wrong author.
       author:

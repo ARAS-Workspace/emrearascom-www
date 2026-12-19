@@ -21,6 +21,8 @@ interface Site {
   defaultLocale: Locale;
   /** The two themes the switch goes between. The light one is what a first visit gets. */
   themes: ThemePair;
+  /** The time zone the dates of the content are written in, by its name in the IANA database. */
+  timeZone: string;
 }
 
 // Every language and every theme the shared modules know, by name. The two
@@ -42,11 +44,29 @@ function known<Name extends string>(names: Record<Name, true>, value: string, wh
 }
 
 /**
- * What this site is served in. The values stand in site.json beside this
- * file, which the build tools read too (tools/scripts/lib/site.js): it also
- * holds the address the site is served at, which nothing here needs. `App`
- * gives these to the language and theme providers, and whatever needs them
- * under src/shared reads them there.
+ * The time zone of site.json as a zone the runtime knows. A name `Intl` does
+ * not take stops the site where it starts, the way a language or a theme the
+ * shared modules do not know does. A value that is no text is stopped too:
+ * `Intl` would take the zone of the machine for it.
+ */
+function zone(value: string): string {
+  try {
+    if (typeof value !== 'string') throw new RangeError('not a name');
+    new Intl.DateTimeFormat('en', { timeZone: value });
+  } catch {
+    throw new Error(`src/local/site.json: "${value}" is not a time zone the runtime knows`);
+  }
+  return value;
+}
+
+/**
+ * What this site is served in, and the time zone its dates are written in.
+ * The values stand in site.json beside this file, which the build tools read
+ * too (tools/scripts/lib/site.js): it also holds the address the site is
+ * served at, which nothing here needs. `App` gives the languages and the
+ * themes to their providers, and whatever needs them under src/shared reads
+ * them there. The time zone goes to what writes a date: the blog pages hand
+ * it to the components they draw, and the site's schemas read it here.
  */
 export const site: Site = {
   locales: values.locales.map((name) => known(LANGUAGES, name, 'a language')),
@@ -55,4 +75,5 @@ export const site: Site = {
     light: known(THEMES, values.themes.light, 'a theme'),
     dark: known(THEMES, values.themes.dark, 'a theme'),
   },
+  timeZone: zone(values.timeZone),
 };

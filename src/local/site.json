@@ -2,6 +2,7 @@
   "url": "https://www.emrearas.com",
   "locales": ["tr", "en"],
   "defaultLocale": "tr",
+  "timeZone": "Europe/Istanbul",
   "themes": {
     "light": "white",
     "dark": "g100"

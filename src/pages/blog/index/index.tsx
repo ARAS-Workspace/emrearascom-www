@@ -19,6 +19,7 @@ import { useLang, fill } from '@shared/i18n';
 import { SEO } from '@shared/seo';
 import { PostCard } from '@shared/blog/PostCard';
 import { blog } from '@local/seo/schemas';
+import { site } from '@local/site';
 import { posts } from '../registry';
 import en from './lang/en.json';
 import tr from './lang/tr.json';
@@ -76,7 +77,7 @@ const BlogIndex: React.FC = () => {
             {visible.length > 0 ? (
               <div className="blog-index__list">
                 {visible.map((post) => (
-                  <PostCard key={post.slug} meta={post} />
+                  <PostCard key={post.slug} meta={post} timeZone={site.timeZone} />
                 ))}
               </div>
             ) : (

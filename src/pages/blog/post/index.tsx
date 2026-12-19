@@ -17,6 +17,7 @@ import { useLocale } from '@shared/i18n';
 import { BlogPost } from '@shared/blog/BlogPost';
 import { NotFoundPage } from '@shared/errors/NotFoundPage';
 import { blogPosting } from '@local/seo/schemas';
+import { site } from '@local/site';
 import { getPost, getPostBody } from '../registry';
 
 /**
@@ -36,7 +37,14 @@ const BlogPostPage: React.FC = () => {
 
   if (!meta) return <NotFoundPage />;
 
-  return <BlogPost meta={meta} body={getPostBody(meta.slug, locale)} schemas={[blogPosting(meta)]} />;
+  return (
+    <BlogPost
+      meta={meta}
+      body={getPostBody(meta.slug, locale)}
+      schemas={[blogPosting(meta)]}
+      timeZone={site.timeZone}
+    />
+  );
 };
 
 export default BlogPostPage;
