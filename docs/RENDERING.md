@@ -6,9 +6,9 @@ Every page of the site is an HTML document produced at build time from React's
 server render. The browser does not render this document again. It adopts the
 document as it stands (hydration) and attaches its event listeners to it. This
 guide describes at which stage and with which files a page is rendered. The
-rules to follow when adding a component or a page are here as well. For adding
-posts and for the build commands, see
-[USAGE-BLOG-TOOLS.md](USAGE-BLOG-TOOLS.md).
+rules to follow when adding a component or a page are here as well. For the
+layout of the source, see [STRUCTURE.md](STRUCTURE.md). For adding posts and
+for the build commands, see [USAGE-BLOG-TOOLS.md](USAGE-BLOG-TOOLS.md).
 
 ## Rendering Stages
 

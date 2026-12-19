@@ -7,8 +7,9 @@ Sitenin her sayfası, derleme sırasında React'in server render çıktısından
 gibi sahiplenir (hydration) ve olay dinleyicilerini üzerine bağlar. Bu kılavuz,
 bir sayfanın hangi aşamada ve hangi dosyalarla çizildiğini anlatır. Yeni bir
 bileşen ya da sayfa eklenirken uyulması gereken kurallar da burada yer alır.
-Yazı ekleme ve derleme komutları için
-[USAGE-BLOG-TOOLS-TR.md](USAGE-BLOG-TOOLS-TR.md) belgesine bakın.
+Kaynak düzeni için [STRUCTURE-TR.md](STRUCTURE-TR.md), yazı ekleme ve derleme
+komutları için [USAGE-BLOG-TOOLS-TR.md](USAGE-BLOG-TOOLS-TR.md) belgesine
+bakın.
 
 ## Çizim Aşamaları
 

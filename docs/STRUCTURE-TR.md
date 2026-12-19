@@ -1,5 +1,7 @@
 # Kaynak Düzeni (Structure) Kılavuzu
 
+For English: [STRUCTURE.md](STRUCTURE.md)
+
 Sitenin kaynağı `src/` altında üç alana ayrılır. Paylaşılan modüller bir alanda,
 sitenin kendine özgü dosyaları bir alanda, sayfalar bir alanda durur. Bu kılavuz
 bir dosyanın hangi alana konacağını, bir klasörün dışarıya neyi nasıl verdiğini
