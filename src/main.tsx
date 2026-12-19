@@ -4,9 +4,9 @@ import ReactDOM from 'react-dom/client';
 import App from './App';
 import AppRouter from './router/browser';
 
-import '@shared/styles/carbon-config.scss';
-// What the site does once of its own, its print style sheet and its lines on
-// the console: the only file of the site this one names.
+// What the site does once of its own: its style sheets, Carbon's with the
+// component styles it renders and the one for print, and its lines on the
+// console. The only file of the site this one names.
 import '@local/start';
 
 // Before the app renders, so the listener is in place before the first lazy
