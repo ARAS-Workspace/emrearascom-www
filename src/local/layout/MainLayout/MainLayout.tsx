@@ -115,7 +115,7 @@ const MainLayout: React.FC = () => {
             </HeaderNavigation>
 
             <HeaderGlobalBar>
-              <ThemeSwitcher toDark={t.header.darkMode} toLight={t.header.lightMode} />
+              <ThemeSwitcher />
               <HeaderGlobalAction
                 aria-label={t.language.switchTo}
                 onClick={handleLocaleToggle}
