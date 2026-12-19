@@ -91,7 +91,7 @@ const MainLayout: React.FC = () => {
             <SkipToContent href="#main-content" />
 
             <HeaderMenuButton
-              aria-label={isSideNavExpanded ? 'Close menu' : 'Open menu'}
+              aria-label={isSideNavExpanded ? t.menu.close : t.menu.open}
               onClick={onClickSideNavExpand}
               isActive={isSideNavExpanded}
             />
@@ -131,7 +131,7 @@ const MainLayout: React.FC = () => {
                 the hamburger sets `expanded`; without it Carbon's `--ux` rail
                 stays a persistent 256px panel on desktop and overlaps content. */}
             <SideNav
-              aria-label="Navigation"
+              aria-label={t.menu.label}
               expanded={isSideNavExpanded}
               onSideNavBlur={onClickSideNavExpand}
               isPersistent={false}

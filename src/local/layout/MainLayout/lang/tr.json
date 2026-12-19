@@ -5,6 +5,11 @@
   "language": {
     "switchTo": "English"
   },
+  "menu": {
+    "open": "Menüyü aç",
+    "close": "Menüyü kapat",
+    "label": "Gezinme"
+  },
   "nav": {
     "home": "Ana Sayfa",
     "blog": "Blog",
