@@ -1,6 +1,6 @@
 # Blog Tooling Guide
 
-Türkçe için: [USAGE-BLOG-TOOLS.tr.md](USAGE-BLOG-TOOLS-TR.md)
+Türkçe için: [USAGE-BLOG-TOOLS-TR.md](USAGE-BLOG-TOOLS-TR.md)
 
 The blog is file based. Each post lives in its own directory under
 `src/pages/blog/posts/<slug>/`. The router is never edited: if a directory
