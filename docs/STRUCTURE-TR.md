@@ -19,7 +19,8 @@ ekleme ve derleme komutları için
 | `src/pages`  | Sayfalar, sayfaların kendi bileşenleri ve içerikleri.                                                     | `src/shared` ve `src/local`                        |
 
 `src/shared` altındaki hiçbir dosya `src/local` ya da `src/pages` altından bir
-şey almaz. Paylaşılan bir bileşen siteye özgü bir değere ihtiyaç duyuyorsa değer
+şey almaz. `src/local` altındaki hiçbir dosya da `src/pages` altından bir şey
+almaz. Paylaşılan bir bileşen siteye özgü bir değere ihtiyaç duyuyorsa değer
 bileşene prop olarak ya da bir sağlayıcı (provider) üzerinden verilir.
 
 Proje içi yollar üç alias ile yazılır: `@shared`, `@local` ve `@pages`.
@@ -206,7 +207,7 @@ denetimi çalıştırır.
 
 | No | Kural                                                                           |
 |----|---------------------------------------------------------------------------------|
-| 1  | Paylaşılan modüller siteden hiçbir şey almaz.                                   |
+| 1  | Paylaşılan modüller siteden, sitenin kendi alanı sayfalardan hiçbir şey almaz.  |
 | 2  | Bir birimin dışından yalnızca kapısı alınır.                                    |
 | 3  | Bir birimin içinde birim bulunmaz.                                              |
 | 4  | Kapı yalnızca dışa aktarır.                                                     |

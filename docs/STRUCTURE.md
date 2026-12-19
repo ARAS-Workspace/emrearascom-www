@@ -18,9 +18,10 @@ that checks these rules is here as well. For how the pages are rendered, see
 | `src/local`  | The site's values, its SEO identity and schemas, the page layout, the menu, the start file and the site's style sheets.          | `src/shared`                                |
 | `src/pages`  | The pages, the pages' own components and their content.                                                                          | `src/shared` and `src/local`                |
 
-No file under `src/shared` takes anything from `src/local` or `src/pages`. If a
-shared component needs a value that is specific to the site, the value is given
-to the component as a prop or through a provider.
+No file under `src/shared` takes anything from `src/local` or `src/pages`, and
+no file under `src/local` takes anything from `src/pages`. If a shared component
+needs a value that is specific to the site, the value is given to the component
+as a prop or through a provider.
 
 Paths inside the project are written with three aliases: `@shared`, `@local` and
 `@pages`.
@@ -210,17 +211,17 @@ The command reads the files under `src/` as text and checks nine rules. It runs
 on Node alone, the packages do not have to be installed. Every push runs this
 check.
 
-| No | Rule                                                                                 |
-|----|--------------------------------------------------------------------------------------|
-| 1  | The shared modules take nothing from the site.                                       |
-| 2  | From outside a unit only its door is taken.                                          |
-| 3  | No unit stands inside a unit.                                                        |
-| 4  | A door only exports.                                                                 |
-| 5  | A component taken from another folder stands inside a unit.                          |
-| 6  | A `lang` folder holds one file for each language, and the files carry the same keys. |
-| 7  | A folder whose name starts with a capital letter has a door.                         |
-| 8  | No text is read from a central bundle.                                               |
-| 9  | A shared module takes only from the steps below its own.                             |
+| No | Rule                                                                                           |
+|----|------------------------------------------------------------------------------------------------|
+| 1  | The shared modules take nothing from the site, and the site's own area nothing from the pages. |
+| 2  | From outside a unit only its door is taken.                                                    |
+| 3  | No unit stands inside a unit.                                                                  |
+| 4  | A door only exports.                                                                           |
+| 5  | A component taken from another folder stands inside a unit.                                    |
+| 6  | A `lang` folder holds one file for each language, and the files carry the same keys.           |
+| 7  | A folder whose name starts with a capital letter has a door.                                   |
+| 8  | No text is read from a central bundle.                                                         |
+| 9  | A shared module takes only from the steps below its own.                                       |
 
 If all the rules hold, the output ends with this line.
 
