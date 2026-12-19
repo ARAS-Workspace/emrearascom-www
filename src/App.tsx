@@ -33,7 +33,7 @@ const AppContent: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 const App: React.FC<AppProps> = ({ children, locale, theme }) => {
   return (
     <SeoProvider config={seoConfig}>
-      <LocaleProvider locales={site.locales} defaultLocale={site.defaultLocale} initial={locale}>
+      <LocaleProvider defaultLocale={site.defaultLocale} initial={locale}>
         <ThemeProvider themes={site.themes} initial={theme}>
           <AppContent>{children}</AppContent>
         </ThemeProvider>
