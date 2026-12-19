@@ -95,7 +95,7 @@ in them is taken by its own name.
 The text a component writes to the screen stands in the component's own `lang`
 folder. The folder holds one JSON file for each language, and the files carry
 the same keys. There is no fallback language. A text that is missing in one
-language fails the check.
+language, or left empty, fails the check.
 
 A component reads its text with `useLang`. `useLang` returns the text in the
 language the page is shown in.

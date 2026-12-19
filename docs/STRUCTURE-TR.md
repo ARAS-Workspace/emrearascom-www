@@ -92,7 +92,8 @@ dosya kendi adıyla alınır.
 
 Bir bileşenin ekrana yazdığı metin, bileşenin kendi `lang` klasöründe durur.
 Klasörde her dil için bir JSON dosyası bulunur ve dosyalar aynı anahtarları
-taşır. Yedek dil yoktur. Bir dilde eksik kalan metin denetimi düşürür.
+taşır. Yedek dil yoktur. Bir dilde eksik kalan ya da boş bırakılan metin
+denetimi düşürür.
 
 Bileşen metnini `useLang` ile okur. `useLang`, sayfanın gösterildiği dildeki
 metni döndürür.
