@@ -5,10 +5,9 @@ import App from './App';
 import AppRouter from './router/browser';
 
 import '@shared/styles/carbon-config.scss';
-import '@local/styles/print.scss';
-
-import { printConsoleBranding } from '@local/console-branding';
-printConsoleBranding();
+// What the site does once of its own, its print style sheet and its lines on
+// the console: the only file of the site this one names.
+import '@local/start';
 
 // Before the app renders, so the listener is in place before the first lazy
 // route is reached. See the module comment for what it recovers from.
