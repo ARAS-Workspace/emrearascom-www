@@ -129,9 +129,26 @@ Texts follow these rules.
 2. There is no central translation file that gathers all the texts.
 3. The text of a shared component does not name the site. A sentence that is specific to the site is given to the component by the site, as a prop.
 
-The languages the application knows are written in the `Locale` type in
-`src/shared/i18n/locale.ts`. The languages the site is published in are among
-the site's values.
+The languages the application knows are written in
+`src/shared/i18n/languages.json`. Each key of the file is a language. Under the
+key stand the language's own name (`nativeName`) and the path of its flag
+(`flag`).
+
+```json
+{
+  "en": {
+    "nativeName": "English",
+    "flag": "/assets/flags/en.svg"
+  },
+  "tr": {
+    "nativeName": "Türkçe",
+    "flag": "/assets/flags/tr.svg"
+  }
+}
+```
+
+The `Locale` type is derived from the keys of this file. The site is published
+in all of these languages. The site's values name only the default language.
 
 The chat component (`src/shared/ai-chat`) also carries Carbon's own interface
 texts in its `lang` files, under the `carbon` group. The values in the English
@@ -172,16 +189,30 @@ application and the build tools read the same file.
 | Value           | Meaning                                                                                                                         |
 |-----------------|---------------------------------------------------------------------------------------------------------------------------------|
 | `url`           | The address the site is published at.                                                                                           |
-| `locales`       | The languages the site is published in. The order is the order of the alternate links.                                          |
 | `defaultLocale` | The language the bare address serves.                                                                                           |
 | `timeZone`      | The time zone the dates in the content are written in. It is written by its IANA name (for example `Europe/Istanbul`).          |
 | `themes`        | The light (`light`) and the dark (`dark`) theme. The values are Carbon theme names. The light theme is served on a first visit. |
 
 The application reads the file through `src/local/site.ts`. `site.ts` holds the
-language and theme names to the names the shared modules know, and the time zone
-to the zones the runtime knows. A value that is not recognised stops the site at
-its start, and the error message names the value. The build tools read the file
-with `readSite` in `tools/scripts/lib/site.js`.
+default language and the theme names to the names the shared modules know, and
+the time zone to the zones the runtime knows. A value that is not recognised
+stops the site at its start, and the error message names the value. The build
+tools read the file with `readSite` in `tools/scripts/lib/site.js`.
+
+The languages the site is published in are not written in this file. The site
+is published in every language the shared modules know
+(`src/shared/i18n/languages.json`). The list of languages starts with the
+default language, and the other languages follow in the order of the file. The
+alternate links and the site map write the languages in this order. In the
+application `LocaleProvider` builds the list, and `readSite` gives it to the
+build tools. If a `locales` value is found in `site.json`, the build stops.
+
+The default language also decides the names of the content files. The files
+that carry no language in their name (`index.mdx`, `seo.json`) are the files of
+the default language. The files of the other languages carry the language in
+their name (`index.en.mdx`, `seo.en.json`). To change the default language,
+changing the value alone is not enough: the build tools take the file that
+carries no language in its name as the file of the new default language.
 
 The other files under `src/local` are these.
 
@@ -242,6 +273,10 @@ cannot resolve, or a path that is built at run time, it fails the check. It
 also fails if it finds under `src/` a code file of a kind it does not read
 (such as `.js` or `.css`).
 
+The check reads the languages from the keys of
+`src/shared/i18n/languages.json`. The sixth rule holds for this file as well:
+every language carries the same fields, and no field is left empty.
+
 The `not-yet.json` file beside the script is the list of the known violations,
 and it is empty today. A violation that is not in the list fails the check. An
 entry that is written in the list and is no longer found fails the check too.
@@ -268,11 +303,18 @@ To add a shared module:
 
 To add a language:
 
-1. Add the language to the `Locale` type in `src/shared/i18n/locale.ts` and to the list below it.
-2. Write the language's own name and the path of its flag into `src/shared/i18n/lang/<language>.json`. Put the flag image under `public/assets/flags/`.
-3. Add the `<language>.json` file to every `lang` folder. `npm run test:structure` shows the folders that are left without it.
-4. Write the language into the `locales` list in `src/local/site.json`. Add the `src/local/seo/seo.<language>.json` identity file and bind it to the identity in `src/local/seo/config.ts`.
-5. Run `npm run build`. The command starts with the type check. The type check shows the pages and the tables whose content is missing in that language.
+1. Add the language to `src/shared/i18n/languages.json`: write the language's own name and the path of its flag. Put the flag image under `public/assets/flags/`.
+2. Add the `<language>.json` file to every `lang` folder and write the file into the `lang` table of the component. `npm run test:structure` shows the folders that are left without it.
+3. Add the site's content in that language: the `src/local/seo/seo.<language>.json` identity file (it is bound to the identity in `src/local/seo/config.ts`), the content files of the pages, and the posts.
+4. Run `npm run build`. The command starts with the type check. The type check shows the components, the pages and the tables whose text or content is missing in that language.
 
-The language button in the site's layout switches between two languages. When a
-third language is added, the button has to change as well.
+The language that is added is among the languages the site is published in by
+itself. No change is needed in `site.json`.
+
+The four places below write the languages by name, and the two checks do not
+show them. When a third language is added, they have to change as well.
+
+1. The language button in the site's layout (`src/local/layout/MainLayout`) switches between two languages.
+2. The chat component (`src/shared/ai-chat`) maps the language name by hand for Carbon's date and number format.
+3. The tool that generates the `llms` texts of the pages (`tools/agentic-data-builder`) carries one template file for each language (`template.<language>.md`) and one sentence in each language for the chat block.
+4. The worker contract tests (`tools/scripts/test-worker.js`) write their examples with this site's languages: `tr` is the default language, `en` is the second language, and `de` is a language the site is not published in.

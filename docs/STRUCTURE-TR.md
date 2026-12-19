@@ -127,8 +127,25 @@ Metinler şu kurallara uyar.
 2. Bütün metinlerin toplandığı merkezî bir çeviri dosyası yoktur.
 3. Paylaşılan bir bileşenin metni siteyi anmaz. Siteye özgü cümleyi site, bileşene prop olarak verir.
 
-Uygulamanın bildiği diller `src/shared/i18n/locale.ts` dosyasındaki `Locale`
-tipinde yazılıdır. Sitenin yayınlandığı diller sitenin değerleri arasındadır.
+Uygulamanın bildiği diller `src/shared/i18n/languages.json` dosyasında
+yazılıdır. Dosyadaki her anahtar bir dildir. Anahtarın altında dilin kendi adı
+(`nativeName`) ve bayrağının yolu (`flag`) durur.
+
+```json
+{
+  "en": {
+    "nativeName": "English",
+    "flag": "/assets/flags/en.svg"
+  },
+  "tr": {
+    "nativeName": "Türkçe",
+    "flag": "/assets/flags/tr.svg"
+  }
+}
+```
+
+`Locale` tipi bu dosyadaki anahtarlardan türer. Site bu dillerin hepsinde
+yayınlanır. Sitenin değerleri yalnızca varsayılan dili söyler.
 
 Sohbet bileşeni (`src/shared/ai-chat`), Carbon'ın kendi arayüz metinlerini de
 `lang` dosyalarında `carbon` grubu altında taşır. İngilizce dosyadaki değerler
@@ -167,16 +184,28 @@ ve derleme araçları aynı dosyayı okur.
 | Değer           | Anlamı                                                                                                 |
 |-----------------|--------------------------------------------------------------------------------------------------------|
 | `url`           | Sitenin yayınlandığı adres.                                                                            |
-| `locales`       | Sitenin yayınlandığı diller. Sıra, alternatif bağlantıların sırasıdır.                                 |
 | `defaultLocale` | Yalın adresin sunduğu dil.                                                                             |
 | `timeZone`      | İçerikteki tarihlerin yazıldığı saat dilimi. IANA adıyla yazılır (örnek: `Europe/Istanbul`).           |
 | `themes`        | Açık (`light`) ve koyu (`dark`) tema. Değerler Carbon tema adlarıdır. İlk ziyarette açık tema sunulur. |
 
-Uygulama dosyayı `src/local/site.ts` üzerinden okur. `site.ts`, dil ve tema
-adlarını paylaşılan modüllerin bildiği adlarla, saat dilimini çalışma ortamının
-bildiği dilimlerle karşılaştırır. Tanınmayan bir değer siteyi açılışta durdurur
-ve hata iletisi değeri adıyla söyler. Derleme araçları dosyayı
+Uygulama dosyayı `src/local/site.ts` üzerinden okur. `site.ts`, varsayılan dili
+ve tema adlarını paylaşılan modüllerin bildiği adlarla, saat dilimini çalışma
+ortamının bildiği dilimlerle karşılaştırır. Tanınmayan bir değer siteyi açılışta
+durdurur ve hata iletisi değeri adıyla söyler. Derleme araçları dosyayı
 `tools/scripts/lib/site.js` içindeki `readSite` ile okur.
+
+Sitenin yayınlandığı diller bu dosyada yazılmaz. Site, paylaşılan modüllerin
+bildiği bütün dillerde yayınlanır (`src/shared/i18n/languages.json`). Dil
+listesi varsayılan dille başlar, öteki diller dosyadaki sırayla gelir.
+Alternatif bağlantılar ve site haritası dilleri bu sırayla yazar. Uygulamada
+listeyi `LocaleProvider` kurar, derleme araçlarına `readSite` verir.
+`site.json` dosyasında bir `locales` değeri bulunursa derleme durur.
+
+Varsayılan dil, içerik dosyalarının adını da belirler. Adında dil taşımayan
+dosyalar (`index.mdx`, `seo.json`) varsayılan dilin dosyalarıdır. Öteki
+dillerin dosyaları dili adlarında taşır (`index.en.mdx`, `seo.en.json`).
+Varsayılan dili değiştirmek için yalnızca değeri değiştirmek yetmez: derleme
+araçları adında dil taşımayan dosyayı yeni varsayılan dilin dosyası sayar.
 
 `src/local` altındaki öteki dosyalar şunlardır.
 
@@ -236,6 +265,10 @@ Denetim `import` satırlarını desenle okur. Çözemediği bir proje yoluyla ya
 çalışma anında kurulan bir yolla karşılaşırsa denetimi düşürür. `src/` altında
 okumadığı türden bir kod dosyası (`.js` ya da `.css` gibi) bulursa da düşürür.
 
+Denetim dilleri `src/shared/i18n/languages.json` dosyasındaki anahtarlardan
+okur. Altıncı kural bu dosya için de geçerlidir: her dil aynı alanları taşır
+ve hiçbir alan boş bırakılmaz.
+
 Betiğin yanındaki `not-yet.json` dosyası, bilinen ihlallerin listesidir ve bugün
 boştur. Listede olmayan bir ihlal denetimi düşürür. Listede yazılı olup artık
 bulunmayan bir kayıt da denetimi düşürür.
@@ -262,11 +295,18 @@ Paylaşılan bir modül eklemek için:
 
 Yeni bir dil eklemek için:
 
-1. Dili `src/shared/i18n/locale.ts` dosyasındaki `Locale` tipine ve altındaki listeye ekleyin.
-2. Dilin kendi adını ve bayrağının yolunu `src/shared/i18n/lang/<dil>.json` dosyasına yazın. Bayrak görselini `public/assets/flags/` altına koyun.
-3. Her `lang` klasörüne `<dil>.json` dosyasını ekleyin. Eksik kalan klasörleri `npm run test:structure` gösterir.
-4. Dili `src/local/site.json` dosyasındaki `locales` listesine yazın. `src/local/seo/seo.<dil>.json` kimlik dosyasını ekleyin ve `src/local/seo/config.ts` içinde kimliğe bağlayın.
-5. `npm run build` komutunu çalıştırın. Komut tip denetimiyle başlar. Tip denetimi, o dilde içeriği eksik kalan sayfaları ve tabloları gösterir.
+1. Dili `src/shared/i18n/languages.json` dosyasına ekleyin: dilin kendi adını ve bayrağının yolunu yazın. Bayrak görselini `public/assets/flags/` altına koyun.
+2. Her `lang` klasörüne `<dil>.json` dosyasını ekleyin ve dosyayı bileşendeki `lang` tablosuna yazın. Eksik kalan klasörleri `npm run test:structure` gösterir.
+3. Sitenin o dildeki içeriğini ekleyin: `src/local/seo/seo.<dil>.json` kimlik dosyası (`src/local/seo/config.ts` içinde kimliğe bağlanır), sayfaların içerik dosyaları ve yazılar.
+4. `npm run build` komutunu çalıştırın. Komut tip denetimiyle başlar. Tip denetimi, o dilde metni ya da içeriği eksik kalan bileşenleri, sayfaları ve tabloları gösterir.
 
-Sitenin düzenindeki dil düğmesi iki dil arasında geçiş yapar. Üçüncü bir dil
-eklendiğinde düğmenin de değişmesi gerekir.
+Eklenen dil, sitenin yayınlandığı diller arasına kendiliğinden girer.
+`site.json` dosyasında bir değişiklik gerekmez.
+
+Aşağıdaki dört yer dilleri adıyla yazar ve iki denetim bunları göstermez.
+Üçüncü bir dil eklendiğinde bunların da değişmesi gerekir.
+
+1. Sitenin düzenindeki dil düğmesi (`src/local/layout/MainLayout`) iki dil arasında geçiş yapar.
+2. Sohbet bileşeni (`src/shared/ai-chat`), Carbon'ın tarih ve sayı biçimi için dil adını elle eşler.
+3. Sayfaların `llms` metinlerini üreten araç (`tools/agentic-data-builder`), her dil için bir şablon dosyası (`template.<dil>.md`) ve sohbet bloğu için her dilde bir cümle taşır.
+4. Worker sözleşme testleri (`tools/scripts/test-worker.js`), örneklerini bu sitenin dilleriyle yazar: `tr` varsayılan dildir, `en` ikinci dildir, `de` sitenin yayınlanmadığı bir dildir.
