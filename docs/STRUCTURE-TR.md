@@ -268,19 +268,20 @@ araçları adında dil taşımayan dosyayı yeni varsayılan dilin dosyası saya
 
 `src/local` altındaki öteki dosyalar şunlardır.
 
-| Dosya                             | İçeriği                                                                                                                                                                              |
-|-----------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `seo/seo.json`, `seo/seo.en.json` | Sitenin SEO kimliği: ad, başlık, açıklama, bölge, yazar, profiller ve görseller. Dil başına bir dosya bulunur. Sitenin adresi bu dosyalara yazılmaz, `site.json` dosyasından alınır. |
-| `seo/config.ts`                   | Kimliği ve adresi birleştirir, SEO modülüne verir.                                                                                                                                   |
-| `seo/schemas.ts`                  | Sayfaların yapısal veri (JSON-LD) şemaları.                                                                                                                                          |
-| `brand/logo.svg`                  | Sitenin logosunun çizimi. `npm run icons` komutu `public/assets/images/logo.png` dosyasını bundan çizer.                                                                             |
-| `brand/cover.ts`                  | Yazı kapaklarının tasarımı: ölçüler, yazı boyutları, renkler ve imzanın yeri. İmzanın çizimi yanındaki `cover-signature.svg` dosyasındadır. Yazısı olmayan bir sitede gerekmez.      |
-| `layout/`                         | Sayfa düzeni: `MainLayout` ve `Footer`.                                                                                                                                              |
-| `nav.ts`                          | Menüde yer alan sayfalar.                                                                                                                                                            |
-| `start.ts`                        | Sitenin açılışta bir kez yaptıkları. Stil dosyalarını yükler ve konsol satırlarını yazar.                                                                                            |
-| `console-branding.ts`             | Konsola yazılan satırlar.                                                                                                                                                            |
-| `styles/carbon.scss`              | Carbon'ın temelini `src/shared/styles` altından alır ve sitenin çizdiği Carbon bileşenlerinin stillerini sayar.                                                                      |
-| `styles/print.scss`               | Baskı stili.                                                                                                                                                                         |
+| Dosya                             | İçeriği                                                                                                                                                                                   |
+|-----------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `seo/seo.json`, `seo/seo.en.json` | Sitenin SEO kimliği: ad, başlık, açıklama, bölge, yazar, profiller ve görseller. Dil başına bir dosya bulunur. Sitenin adresi bu dosyalara yazılmaz, `site.json` dosyasından alınır.      |
+| `seo/config.ts`                   | Kimliği ve adresi birleştirir, SEO modülüne verir.                                                                                                                                        |
+| `seo/schemas.ts`                  | Sayfaların yapısal veri (JSON-LD) şemaları.                                                                                                                                               |
+| `brand/logo.svg`                  | Sitenin logosunun çizimi. `npm run icons` komutu `public/assets/images/logo.png` dosyasını bundan çizer.                                                                                  |
+| `brand/cover.ts`                  | Yazı kapaklarının tasarımı: ölçüler, yazı boyutları, renkler ve imzanın yeri. İmzanın çizimi yanındaki `cover-signature.svg` dosyasındadır. Yazısı olmayan bir sitede gerekmez.           |
+| `llms/rules.ts`                   | Sitenin kendi bileşenlerinin `llms` metinlerinde ne yazacağı. Dosyayı metin üreticisi okur, uygulama okumaz. Yalnızca MDX içinde kendi bileşenini çizen sitede bulunur, bu sitede yoktur. |
+| `layout/`                         | Sayfa düzeni: `MainLayout` ve `Footer`.                                                                                                                                                   |
+| `nav.ts`                          | Menüde yer alan sayfalar.                                                                                                                                                                 |
+| `start.ts`                        | Sitenin açılışta bir kez yaptıkları. Stil dosyalarını yükler ve konsol satırlarını yazar.                                                                                                 |
+| `console-branding.ts`             | Konsola yazılan satırlar.                                                                                                                                                                 |
+| `styles/carbon.scss`              | Carbon'ın temelini `src/shared/styles` altından alır ve sitenin çizdiği Carbon bileşenlerinin stillerini sayar.                                                                           |
+| `styles/print.scss`               | Baskı stili.                                                                                                                                                                              |
 
 Bir sayfada ya da paylaşılan bir bileşende yeni bir Carbon bileşeni
 kullandığınızda, stilini `styles/carbon.scss` dosyasındaki listeye ekleyin.
@@ -373,4 +374,4 @@ Aşağıdaki üç yer dilleri adıyla yazar ve iki denetim bunları göstermez.
 
 1. Sitenin düzenindeki dil düğmesi (`src/local/layout/MainLayout`) iki dil arasında geçiş yapar.
 2. Sohbet bileşeni (`src/shared/ai-chat`), Carbon'ın tarih ve sayı biçimi için dil adını elle eşler.
-3. Sayfaların `llms` metinlerini üreten araç (`tools/agentic-data-builder`), her dil için bir şablon dosyası (`template.<dil>.md`) ve sohbet bloğu için her dilde bir cümle taşır. Bütün sayfaları tek dosyada toplayan araç da (`tools/scripts/build-llms.js`) başlığını iki dilde yazar.
+3. Sayfaların `llms` metinlerini üreten araç (`tools/agentic-data-builder`), her dil için bir şablon dosyası (`template.<dil>.md`), sohbet bloğu ve oyun için de her dilde bir cümle taşır. Bütün sayfaları tek dosyada toplayan araç da (`tools/scripts/build-llms.js`) başlığını iki dilde yazar.
