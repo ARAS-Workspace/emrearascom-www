@@ -22,7 +22,7 @@
 
 import type { Schema } from '@shared/seo';
 import { coverPath, type BlogPostMeta } from '@shared/blog/blog-types';
-import { toISO } from '@shared/lib/date-helpers';
+import { toISO, toPlainISO } from '@shared/lib/date-helpers';
 import { site } from '../site';
 
 // ============================================================================
@@ -118,20 +118,28 @@ export const profilePage: Schema = (context) => ({
 /**
  * The post listing. The visible name and description are passed in rather
  * than written here again: the listing page's own copy stays their one source.
+ * The listing changes with its posts, so its date is the latest of theirs.
  */
 export const blog =
-  (copy: { name: string; description: string }): Schema =>
-  (context) => ({
-    '@type': 'Blog',
-    '@id': context.id('blog', '/blog'),
-    url: context.url('/blog'),
-    name: copy.name,
-    description: copy.description,
-    inLanguage: context.language,
-    isPartOf: webSite(context),
-    author: personRef(context),
-    publisher: personRef(context),
-  });
+  (copy: { name: string; description: string }, posts: readonly BlogPostMeta[]): Schema =>
+  (context) => {
+    const changed = posts
+      .map((post) => post.kv.updatedAt)
+      .sort((a, b) => toPlainISO(a).localeCompare(toPlainISO(b)))
+      .at(-1);
+    return {
+      '@type': 'Blog',
+      '@id': context.id('blog', '/blog'),
+      url: context.url('/blog'),
+      name: copy.name,
+      description: copy.description,
+      inLanguage: context.language,
+      ...(changed ? { dateModified: toISO(changed, site.timeZone) } : {}),
+      isPartOf: webSite(context),
+      author: personRef(context),
+      publisher: personRef(context),
+    };
+  };
 
 /**
  * One post. Tags ride along as `keywords` — the one place they carry weight,

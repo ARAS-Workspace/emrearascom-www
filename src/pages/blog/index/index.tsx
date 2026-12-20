@@ -63,7 +63,7 @@ const BlogIndex: React.FC = () => {
         title={s.pageTitle}
         description={s.pageSubtitle}
         path="/blog"
-        schemas={[blog({ name: s.pageTitle, description: s.pageSubtitle })]}
+        schemas={[blog({ name: s.pageTitle, description: s.pageSubtitle }, posts)]}
       />
 
       <section className="blog-index">
