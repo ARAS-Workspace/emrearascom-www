@@ -60,7 +60,7 @@ git push
 Push anına kadar olan bölüm tümüyle elle yürür. Her push, [**GitHub Actions** Test İş Akışını](https://github.com/ARAS-Workspace/emrearascom-www/blob/3685e2f9def90fe41a693ee9c8a62627e8b457ff/.github/workflows/test-emrearascom-www.yml) tetikler. Bu iş akışı siteyi derler ve sınar, yayına almaz. Yayın için [Dağıtım İş Akışı](https://github.com/ARAS-Workspace/emrearascom-www/blob/3685e2f9def90fe41a693ee9c8a62627e8b457ff/.github/workflows/deploy-emrearascom-www.yml) elle başlatılır. Bunu [deploy.sh](https://github.com/ARAS-Workspace/emrearascom-www/blob/3685e2f9def90fe41a693ee9c8a62627e8b457ff/.github/scripts/deploy.sh) betiği yapar ve hedef olarak `preview` ya da `production` alır. `production` hedefi yalnızca `main` dalından kabul edilir. Dağıtım İş Akışı aynı Test İş Akışını çağırır ve onun sınadığı çıktıyı yayınlar. Süreç üç aşamada ilerler:
 
 1. **Doğrulama.** Önce `src` altındaki dosya yapısını proje kuralına karşı denetler. Bağımlılıklar kurulunca sohbet bileşenindeki **Carbon** metinlerini kurulu paketle karşılaştırır. Bu denetimlerden biri tutmazsa derlemeyi durdurur. Ardından llms dosyalarını yeniden üretir; sonuç commit'lenmiş sürümden farklıysa derlemeyi durdurur.
-2. **Derleme ve test.** `npm run prod` ile kapak görsellerini üretir, projeyi tarayıcı ve sunucu için derler, her sayfayı prerender eder ve llms dosyalarını dağıtım dizinine taşır. Çıktı önce worker sözleşme testinden, sonra üç tarayıcı motorunda koşan tarayıcı testinden geçer. Tarayıcı testi, **React**'in geliştirme derlemesiyle alınan ikinci bir derlemede yinelenir.
+2. **Derleme ve test.** `npm run prod` ile kapak görsellerini üretir, projeyi tarayıcı ve sunucu için derler, her sayfayı prerender eder ve llms dosyalarını dağıtım dizinine taşır. Çıktı önce worker sözleşme testinden, sonra üç tarayıcı motorunda koşan tarayıcı testinden geçer. Aynı anda ayrı bir makinede proje bir kez de **React**'in geliştirme derlemesiyle derlenir ve tarayıcı testi orada da koşar.
 3. **Dağıtım.** **wrangler**, sınanan çıktıyı **Cloudflare Pages** projesine gönderir. Hedef `preview` ise önizleme adresi, `production` ise [www.emrearas.com](https://www.emrearas.com) güncellenir.
 
 Aşağıdaki diyagram, bir push'un ve elle başlatılan bir dağıtımın izlediği yolu gösterir.
@@ -72,18 +72,24 @@ Aşağıdaki diyagram, bir push'un ve elle başlatılan bir dağıtımın izledi
     flow --> test
     subgraph test["Test İş Akışı"]
         direction TB
-        structure{"src yapısı<br/>kurala uyuyor mu?"} -->|Hayır| stop["Derleme durur"]
-        structure -->|Evet| install["npm ci"]
-        install --> texts{"Carbon metinleri<br/>paketle aynı mı?"}
-        texts -->|Hayır| stop
-        texts -->|Evet| drift{"Üretilen llms<br/>commit ile aynı mı?"}
-        drift -->|Hayır| stop
-        drift -->|Evet| build["npm run prod"]
-        build --> contract["Worker sözleşme testi"]
-        contract --> browser["Tarayıcı testi"]
-        browser --> artifact["Sınanan çıktı saklanır"]
-        artifact --> devbuild["React geliştirme derlemesi"]
-        devbuild --> devtest["Tarayıcı testi"]
+        subgraph production["Üretim derlemesi"]
+            direction TB
+            structure{"src yapısı<br/>kurala uyuyor mu?"} -->|Hayır| stop["Derleme durur"]
+            structure -->|Evet| install["npm ci"]
+            install --> texts{"Carbon metinleri<br/>paketle aynı mı?"}
+            texts -->|Hayır| stop
+            texts -->|Evet| drift{"Üretilen llms<br/>commit ile aynı mı?"}
+            drift -->|Hayır| stop
+            drift -->|Evet| build["npm run prod"]
+            build --> contract["Worker sözleşme testi"]
+            contract --> browser["Tarayıcı testi"]
+            browser --> artifact["Sınanan çıktı saklanır"]
+        end
+        subgraph development["React geliştirme derlemesi"]
+            direction TB
+            devinstall["npm ci"] --> devbuild["npm run prod"]
+            devbuild --> devtest["Tarayıcı testi"]
+        end
     end
     test -->|Yalnız Dağıtım İş Akışında| deploy["wrangler pages deploy"]
     deploy --> pages["Cloudflare Pages"]`}
@@ -124,6 +130,7 @@ Liste sayfası (`/blog`):
   "name": "Blog",
   "description": "Kişisel Yazılarım",
   "inLanguage": "tr-TR",
+  "dateModified": "2026-12-20T15:36:00+03:00",
   "isPartOf": {
     "@type": "WebSite",
     "@id": "https://www.emrearas.com/#website",
@@ -158,7 +165,7 @@ Yazı sayfası (`/blog/hello-world`):
   "description": "İlk yazı ve dosya tabanlı yayın sisteminin tanıtımı",
   "inLanguage": "tr-TR",
   "datePublished": "2026-07-24T16:40:00+03:00",
-  "dateModified": "2026-12-18T00:42:00+03:00",
+  "dateModified": "2026-12-20T15:36:00+03:00",
   "author": {
     "@type": "Person",
     "@id": "https://www.emrearas.com/#person",
