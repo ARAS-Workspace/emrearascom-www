@@ -1,6 +1,6 @@
-name: Deploy emrearascom-www
+name: Deploy
 
-# Manual only. A push runs Test emrearascom-www and goes no further; a deploy
+# Manual only. A push runs the Test workflow and goes no further; a deploy
 # is asked for here. The run tests the chosen ref with that same workflow and
 # publishes the dist/ it uploaded.
 on:
@@ -22,7 +22,7 @@ permissions:
 # same project, and the one that finishes last wins — which may be the older
 # build. A second run waits instead; the in-flight deploy always completes.
 concurrency:
-  group: deploy-emrearascom-www
+  group: deploy
   cancel-in-progress: false
 
 jobs:
@@ -44,7 +44,7 @@ jobs:
   test:
     name: Test
     needs: preflight
-    uses: ./.github/workflows/test-emrearascom-www.yml
+    uses: ./.github/workflows/test.yml
 
   deploy:
     name: Deploy to Cloudflare Pages
@@ -85,12 +85,12 @@ jobs:
       - name: Download the tested dist
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: emrearascom-www-dist
+          name: site-dist
           path: dist
 
       - name: Deploy to Cloudflare Pages
         # npm run deploy = wrangler pages deploy dist --branch main, targeting the
-        # `emrearascom-www` project (wrangler.jsonc `name`) → www.emrearas.com.
+        # project wrangler.jsonc names.
         # npm run deploy:preview publishes the same dist to the preview branch.
         env:
           TARGET: ${{ inputs.target }}
