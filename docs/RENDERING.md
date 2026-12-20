@@ -80,7 +80,7 @@ run too.
 
 For this reason three libraries are replaced with stub modules (empty modules)
 in the server build. The redirection is made with the `alias` setting in
-`vite.server.config.ts`. The stub modules are in the
+`base/vite.server.config.ts`. The stub modules are in the
 `tools/scripts/utils/prerender-utility/stubs/` directory. The replacement
 applies to the server build only. The build that goes to the browser contains
 the real libraries.
@@ -96,7 +96,7 @@ nothing else. Nothing in it is called on the server.
 
 The decision to render is made in the component, the decision to load in the
 build configuration. The component decides with `useIsClient` when the real part
-is rendered. `vite.server.config.ts` decides whether the library enters the
+is rendered. `base/vite.server.config.ts` decides whether the library enters the
 server build. Content files know neither of the two decisions.
 
 ## What the Document Carries
@@ -163,18 +163,22 @@ list of the files is the `preload_fonts` setting
 | File                                                 | Role                                                                                               |
 |------------------------------------------------------|----------------------------------------------------------------------------------------------------|
 | `src/router/index.tsx`                               | The route table (`routes`). The browser and the server use the same table.                         |
-| `src/router/browser.tsx`                             | The browser's router                                                                               |
-| `src/entry-server.tsx`                               | The server render. `render(url, locale, theme)` returns the content of the root and the head tags. |
-| `src/main.tsx`                                       | The browser entry. It adopts a filled root and renders an empty one from scratch.                  |
-| `src/App.tsx`                                        | The locale and theme providers and the loading indicator. Both entries render this component.      |
+| `base/entry/browser.tsx`                             | The browser's router                                                                               |
+| `base/entry/entry-server.tsx`                        | The server render. `render(url, locale, theme)` returns the content of the root and the head tags. |
+| `base/entry/main.tsx`                                | The browser entry. It adopts a filled root and renders an empty one from scratch.                  |
+| `base/entry/App.tsx`                                 | The locale and theme providers and the loading indicator. Both entries render this component.      |
 | `src/shared/lib/useIsClient.ts`                      | The switch of the parts that work only in the browser                                              |
 | `src/shared/seo/useHead.ts`                          | The head tags                                                                                      |
-| `vite.server.config.ts`                              | The configuration of the server build and the stub redirections                                    |
+| `base/vite.server.config.ts`                         | The configuration of the server build and the stub redirections                                    |
 | `tools/scripts/utils/prerender-utility/prerender.js` | The script that writes the documents                                                               |
 | `tools/scripts/utils/prerender-utility/stubs/`       | The stub modules                                                                                   |
 | `tools/scripts/utils/prerender-utility/_worker.js`   | The worker. It selects the documents by language and theme.                                        |
 | `tools/scripts/lib/route-sources.js`                 | Reads the router and gives the route list.                                                         |
 | `tools/scripts/test-browser/`                        | The browser tests                                                                                  |
+
+`base`, `src/shared` and `tools` are shared branches.
+[STRUCTURE.md](STRUCTURE.md#shared-branches) describes how a change in these
+folders is committed.
 
 ## Adding a Page or a Component
 
@@ -188,7 +192,7 @@ The steps to follow when adding a new part that works only in the browser:
 
 1. Wrap the part with `useIsClient`. The placeholder must be rendered while the value is `false`, the real part while it is `true`.
 2. Write the placeholder by the two rules above.
-3. If the library it uses cannot be loaded on the server, add a redirection to `vite.server.config.ts` and a stub module to the `stubs/` directory.
+3. If the library it uses cannot be loaded on the server, add a redirection to `base/vite.server.config.ts` and a stub module to the `stubs/` directory.
 4. Run `npm run prod` and `npm run test:browser`.
 
 A text that changes with the date, the time zone or the visitor must be rendered

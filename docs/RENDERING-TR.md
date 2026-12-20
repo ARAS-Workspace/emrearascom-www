@@ -77,7 +77,7 @@ yüklenmesini engellemez. Server render, placeholder'ı çizmek için bu dosyay�
 yükler. Dosya yüklenirken en üstündeki `import` satırları da çalışır.
 
 Bu nedenle üç kütüphane, sunucu derlemesinde stub modüllerle (boş modül)
-değiştirilir. Yönlendirme `vite.server.config.ts` içindeki `alias` ayarıyla
+değiştirilir. Yönlendirme `base/vite.server.config.ts` içindeki `alias` ayarıyla
 yapılır. Stub modüller `tools/scripts/utils/prerender-utility/stubs/` dizininde
 bulunur. Değişim yalnızca sunucu derlemesinde geçerlidir. Tarayıcıya giden
 derleme gerçek kütüphaneleri içerir.
@@ -93,7 +93,7 @@ yapmaz. İçindeki hiçbir şey sunucuda çağrılmaz.
 
 Çizim kararı bileşende, yükleme kararı derleme ayarında verilir. Asıl bölümün ne
 zaman çizileceğini bileşen `useIsClient` ile belirler. Kütüphanenin sunucu
-derlemesine girip girmeyeceğini `vite.server.config.ts` belirler. İçerik
+derlemesine girip girmeyeceğini `base/vite.server.config.ts` belirler. İçerik
 dosyaları bu iki kararı da bilmez.
 
 ## Belgenin Taşıdığı Bilgiler
@@ -159,18 +159,22 @@ görünür. Dosyaların listesi `preload_fonts` ayarındadır
 | Dosya                                                | Görevi                                                                                     |
 |------------------------------------------------------|--------------------------------------------------------------------------------------------|
 | `src/router/index.tsx`                               | Rota tablosu (`routes`). Tarayıcı ve sunucu aynı tabloyu kullanır.                         |
-| `src/router/browser.tsx`                             | Tarayıcının router'ı                                                                       |
-| `src/entry-server.tsx`                               | Server render. `render(url, locale, theme)` kökün içeriğini ve head etiketlerini döndürür. |
-| `src/main.tsx`                                       | Tarayıcı girişi. Dolu kökü sahiplenir, boş kökü baştan çizer.                              |
-| `src/App.tsx`                                        | Dil ve tema sağlayıcıları ile yükleme göstergesi. İki giriş de bu bileşeni çizer.          |
+| `base/entry/browser.tsx`                             | Tarayıcının router'ı                                                                       |
+| `base/entry/entry-server.tsx`                        | Server render. `render(url, locale, theme)` kökün içeriğini ve head etiketlerini döndürür. |
+| `base/entry/main.tsx`                                | Tarayıcı girişi. Dolu kökü sahiplenir, boş kökü baştan çizer.                              |
+| `base/entry/App.tsx`                                 | Dil ve tema sağlayıcıları ile yükleme göstergesi. İki giriş de bu bileşeni çizer.          |
 | `src/shared/lib/useIsClient.ts`                      | Yalnızca tarayıcıda çalışan bölümlerin anahtarı                                            |
 | `src/shared/seo/useHead.ts`                          | Head etiketleri                                                                            |
-| `vite.server.config.ts`                              | Sunucu derlemesinin ayarı ve stub yönlendirmeleri                                          |
+| `base/vite.server.config.ts`                         | Sunucu derlemesinin ayarı ve stub yönlendirmeleri                                          |
 | `tools/scripts/utils/prerender-utility/prerender.js` | Belgeleri yazan betik                                                                      |
 | `tools/scripts/utils/prerender-utility/stubs/`       | Stub modüller                                                                              |
 | `tools/scripts/utils/prerender-utility/_worker.js`   | Worker. Belgeleri dil ve temaya göre seçer.                                                |
 | `tools/scripts/lib/route-sources.js`                 | Router'ı okur ve rota listesini verir.                                                     |
 | `tools/scripts/test-browser/`                        | Tarayıcı testleri                                                                          |
+
+`base`, `src/shared` ve `tools` ortak dallardır. Bu klasörlerdeki bir
+değişikliğin nasıl commit'lendiğini
+[STRUCTURE-TR.md](STRUCTURE-TR.md#ortak-dallar) anlatır.
 
 ## Yeni Sayfa ve Bileşen Ekleme
 
@@ -183,7 +187,7 @@ Yalnızca tarayıcıda çalışan yeni bir bölüm eklerken izlenecek adımlar:
 
 1. Bölümü `useIsClient` ile sarın. Değer `false` iken placeholder, `true` iken asıl bölüm çizilmelidir.
 2. Placeholder'ı yukarıdaki iki kurala göre yazın.
-3. Kullanılan kütüphane sunucuda yüklenemiyorsa `vite.server.config.ts` içine bir yönlendirme ve `stubs/` dizinine bir stub modül ekleyin.
+3. Kullanılan kütüphane sunucuda yüklenemiyorsa `base/vite.server.config.ts` içine bir yönlendirme ve `stubs/` dizinine bir stub modül ekleyin.
 4. `npm run prod` ve `npm run test:browser` komutlarını çalıştırın.
 
 Tarihe, saat dilimine ya da ziyaretçiye göre değişen bir metin, sunucuda ve

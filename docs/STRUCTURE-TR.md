@@ -23,17 +23,65 @@ ekleme ve derleme komutları için
 almaz. Paylaşılan bir bileşen siteye özgü bir değere ihtiyaç duyuyorsa değer
 bileşene prop olarak ya da bir sağlayıcı (provider) üzerinden verilir.
 
-Proje içi yollar üç alias ile yazılır: `@shared`, `@local` ve `@pages`.
+Proje içi yollar üç alias ile yazılır: `@shared`, `@local` ve `@pages`. Giriş
+dosyaları rota tablosunu `@routes` ile alır.
 
 Giriş dosyaları bu üç alanın dışındadır ve uygulamayı bir araya getirir.
 
-| Dosya                    | İşlevi                                                                                                     |
-|--------------------------|------------------------------------------------------------------------------------------------------------|
-| `src/main.tsx`           | Tarayıcı girişi. Siteden yalnızca `@local/start` dosyasını alır.                                           |
-| `src/App.tsx`            | Dil, tema ve SEO sağlayıcılarını kurar. Değerleri `@local/site` ve `@local/seo/config` dosyalarından alır. |
-| `src/entry-server.tsx`   | Server render girişi.                                                                                      |
-| `src/router/browser.tsx` | Tarayıcı router'ı.                                                                                         |
-| `src/router/index.tsx`   | Rota tablosu. Sitenin sayfalarını sayar.                                                                   |
+| Dosya                         | İşlevi                                                                                                     |
+|-------------------------------|------------------------------------------------------------------------------------------------------------|
+| `base/entry/main.tsx`         | Tarayıcı girişi. Siteden yalnızca `@local/start` dosyasını alır.                                           |
+| `base/entry/App.tsx`          | Dil, tema ve SEO sağlayıcılarını kurar. Değerleri `@local/site` ve `@local/seo/config` dosyalarından alır. |
+| `base/entry/entry-server.tsx` | Server render girişi.                                                                                      |
+| `base/entry/browser.tsx`      | Tarayıcı router'ı.                                                                                         |
+| `src/router/index.tsx`        | Rota tablosu. Sitenin sayfalarını sayar.                                                                   |
+
+## Ortak Dallar
+
+Siteye özgü olmayan parçalar
+[www-framework](https://github.com/ARAS-Workspace/www-framework) deposunda durur.
+Her parça orada ayrı bir daldır ve bu depoda bir submodule olarak yer alır.
+
+| Klasör       | Dal      | İçinde duranlar                                                         |
+|--------------|----------|-------------------------------------------------------------------------|
+| `src/shared` | `shared` | Paylaşılan modüller.                                                    |
+| `tools`      | `tools`  | Derleme betikleri, prerender ve testler.                                |
+| `base`       | `base`   | Ortak paketlerin listesi, Vite ve TypeScript ayarları, giriş dosyaları. |
+
+Yeni bir klonda bu üç klasör boştur. Önce klasörler doldurulur, ardından paketler
+kurulur.
+
+```bash
+./framework.sh
+```
+
+```bash
+npm ci
+```
+
+Derleme betiklerinin ve `llms` üreticisinin kendi paketleri vardır. Bunlar da
+`npm run prod`, testler ve `npm run generate-llms` için kurulur.
+
+```bash
+npm --prefix tools/scripts ci
+```
+
+```bash
+npm --prefix tools/agentic-data-builder ci
+```
+
+Bu klasörlerdeki bir dosyayı değiştirmek için:
+
+1. Değişikliği yapın ve testleri sitede çalıştırın.
+2. Klasörün içinde commit'leyin ve push edin. Commit, klasörün kendi dalına girer.
+3. Sitede de commit'leyin ve push edin. Site artık klasörün yeni commit'ini gösterir.
+
+`./framework.sh update` komutu her dalın en yeni commit'ini getirir. Betiğin
+öteki işlevleri www-framework deposunun README dosyasında yazılıdır.
+
+Sitenin `package.json` dosyası yalnızca sitenin kendi paketlerini listeler. Her
+sitenin kullandığı paketler `base/package.json` dosyasındadır. Sitenin kendi Vite
+eklentisi `vite.config.ts` dosyasına yazılır.
 
 ## Birim ve Aile
 
@@ -129,20 +177,21 @@ Metinler şu kurallara uyar.
 
 Uygulamanın bildiği diller `src/shared/i18n/languages.json` dosyasında
 yazılıdır. Dosyadaki her anahtar bir dildir. Anahtarın altında dilin kendi adı
-(`nativeName`) ve bayrağının yolu (`flag`) durur.
+(`nativeName`) durur.
 
 ```json
 {
   "en": {
-    "nativeName": "English",
-    "flag": "/assets/flags/en.svg"
+    "nativeName": "English"
   },
   "tr": {
-    "nativeName": "Türkçe",
-    "flag": "/assets/flags/tr.svg"
+    "nativeName": "Türkçe"
   }
 }
 ```
+
+Dilin bayrağı `src/shared/i18n/flags/` klasöründe, adı dilin anahtarı olan SVG
+dosyasıdır.
 
 `Locale` tipi bu dosyadaki anahtarlardan türer. Site bu dillerin hepsinde
 yayınlanır. Sitenin değerleri yalnızca varsayılan dili söyler.
@@ -173,8 +222,9 @@ basamaklardan almaz.
 İkinci basamaktaki `seo`, aynı basamakta duran `theme` modülünden alamaz.
 
 Basamak tablosu `tools/scripts/test-structure/check.js` dosyasındaki `STEPS`
-listesidir. Yeni bir modül, eklendiği değişiklikte bu listeye yazılır.
-Kaldırılan modül aynı değişiklikte listeden çıkarılır.
+listesidir. Yeni bir modül eklendiğinde bu listeye yazılır, kaldırılan modül
+listeden çıkarılır. Modüller `shared`, liste `tools` dalındadır. Site iki dalın
+yeni commit'lerini birlikte alır.
 
 ## Sitenin Değerleri
 
@@ -242,7 +292,8 @@ Listenin sırası Carbon'ın kendi sırasıdır. Sırayı dosyadaki açıklama a
 npm run test:structure
 ```
 
-Komut, `src/` altındaki dosyaları metin olarak okur ve dokuz kuralı denetler.
+Komut, `src/` ve `base/entry/` altındaki dosyaları metin olarak okur ve dokuz
+kuralı denetler.
 Yalnızca Node ile çalışır, paketlerin kurulu olması gerekmez. Her push bu
 denetimi çalıştırır.
 
@@ -273,7 +324,7 @@ farklı bir kodla çıkar.
 ```
 
 Denetim `import` satırlarını desenle okur. Çözemediği bir proje yoluyla ya da
-çalışma anında kurulan bir yolla karşılaşırsa denetimi düşürür. `src/` altında
+çalışma anında kurulan bir yolla karşılaşırsa denetimi düşürür. Bu klasörlerde
 okumadığı türden bir kod dosyası (`.js` ya da `.css` gibi) bulursa da düşürür.
 
 Denetim dilleri `src/shared/i18n/languages.json` dosyasındaki anahtarlardan
@@ -285,6 +336,9 @@ boştur. Listede olmayan bir ihlal denetimi düşürür. Listede yazılı olup a
 bulunmayan bir kayıt da denetimi düşürür.
 
 ## Yeni Bileşen, Modül ve Dil Ekleme
+
+Paylaşılan bir dosyaya dokunan adımlarda değişiklik [Ortak Dallar](#ortak-dallar)
+bölümündeki sırayla commit'lenir.
 
 Paylaşılan bir bileşen eklemek için:
 
@@ -306,7 +360,7 @@ Paylaşılan bir modül eklemek için:
 
 Yeni bir dil eklemek için:
 
-1. Dili `src/shared/i18n/languages.json` dosyasına ekleyin: dilin kendi adını ve bayrağının yolunu yazın. Bayrak görselini `public/assets/flags/` altına koyun.
+1. Dili `src/shared/i18n/languages.json` dosyasına kendi adıyla ekleyin. Bayrak görselini `src/shared/i18n/flags/<dil>.svg` olarak koyun ve `FlagIcon.tsx` içindeki tabloya yazın.
 2. Her `lang` klasörüne `<dil>.json` dosyasını ekleyin ve dosyayı bileşendeki `lang` tablosuna yazın. Eksik kalan klasörleri `npm run test:structure` gösterir.
 3. Sitenin o dildeki içeriğini ekleyin: `src/local/seo/seo.<dil>.json` kimlik dosyası (`src/local/seo/config.ts` içinde kimliğe bağlanır), sayfaların içerik dosyaları ve yazılar.
 4. `npm run build` komutunu çalıştırın. Komut tip denetimiyle başlar. Tip denetimi, o dilde metni ya da içeriği eksik kalan bileşenleri, sayfaları ve tabloları gösterir.

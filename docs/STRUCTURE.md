@@ -24,18 +24,65 @@ needs a value that is specific to the site, the value is given to the component
 as a prop or through a provider.
 
 Paths inside the project are written with three aliases: `@shared`, `@local` and
-`@pages`.
+`@pages`. The entry files take the route table with `@routes`.
 
 The entry files stand outside these three areas and put the application
 together.
 
-| File                     | What it does                                                                                                          |
-|--------------------------|-----------------------------------------------------------------------------------------------------------------------|
-| `src/main.tsx`           | The browser entry. Of the site it takes only the `@local/start` file.                                                 |
-| `src/App.tsx`            | Sets up the language, theme and SEO providers. Takes the values from the `@local/site` and `@local/seo/config` files. |
-| `src/entry-server.tsx`   | The server render entry.                                                                                              |
-| `src/router/browser.tsx` | The browser router.                                                                                                   |
-| `src/router/index.tsx`   | The route table. Lists the pages of the site.                                                                         |
+| File                          | What it does                                                                                                          |
+|-------------------------------|-----------------------------------------------------------------------------------------------------------------------|
+| `base/entry/main.tsx`         | The browser entry. Of the site it takes only the `@local/start` file.                                                 |
+| `base/entry/App.tsx`          | Sets up the language, theme and SEO providers. Takes the values from the `@local/site` and `@local/seo/config` files. |
+| `base/entry/entry-server.tsx` | The server render entry.                                                                                              |
+| `base/entry/browser.tsx`      | The browser router.                                                                                                   |
+| `src/router/index.tsx`        | The route table. Lists the pages of the site.                                                                         |
+
+## Shared Branches
+
+The parts that are not specific to the site stand in the
+[www-framework](https://github.com/ARAS-Workspace/www-framework) repository. Each
+part is a branch of its own there and a submodule in this repository.
+
+| Folder       | Branch   | What stands in it                                                                    |
+|--------------|----------|--------------------------------------------------------------------------------------|
+| `src/shared` | `shared` | The shared modules.                                                                  |
+| `tools`      | `tools`  | The build scripts, the prerender and the tests.                                      |
+| `base`       | `base`   | The list of shared packages, the Vite and TypeScript configuration, the entry files. |
+
+In a fresh clone these three folders are empty. The folders are filled first and
+the packages are installed after that.
+
+```bash
+./framework.sh
+```
+
+```bash
+npm ci
+```
+
+The build scripts and the `llms` generator have packages of their own. They are
+installed too for `npm run prod`, the tests and `npm run generate-llms`.
+
+```bash
+npm --prefix tools/scripts ci
+```
+
+```bash
+npm --prefix tools/agentic-data-builder ci
+```
+
+To change a file in these folders:
+
+1. Make the change and run the tests in the site.
+2. Commit inside the folder and push. The commit goes onto the folder's own branch.
+3. Commit and push in the site as well. The site then names the folder's new commit.
+
+`./framework.sh update` brings the newest commit of each branch. The README of
+the www-framework repository describes what else the script does.
+
+The site's `package.json` lists only the site's own packages. The packages every
+site uses are in `base/package.json`. A Vite plugin of the site's own is written
+into `vite.config.ts`.
 
 ## Unit and Family
 
@@ -131,21 +178,21 @@ Texts follow these rules.
 
 The languages the application knows are written in
 `src/shared/i18n/languages.json`. Each key of the file is a language. Under the
-key stand the language's own name (`nativeName`) and the path of its flag
-(`flag`).
+key stands the language's own name (`nativeName`).
 
 ```json
 {
   "en": {
-    "nativeName": "English",
-    "flag": "/assets/flags/en.svg"
+    "nativeName": "English"
   },
   "tr": {
-    "nativeName": "Türkçe",
-    "flag": "/assets/flags/tr.svg"
+    "nativeName": "Türkçe"
   }
 }
 ```
+
+The flag of a language is the SVG file in `src/shared/i18n/flags/` that carries
+the key of the language as its name.
 
 The `Locale` type is derived from the keys of this file. The site is published
 in all of these languages. The site's values name only the default language.
@@ -178,8 +225,9 @@ Example: `blog`, on the fourth step, may take from the `mdx` and `seo` modules.
 the same step.
 
 The step table is the `STEPS` list in `tools/scripts/test-structure/check.js`. A
-new module is written into this list in the change that adds it. A module that
-is removed is taken out of the list in the same change.
+new module is written into this list, and a module that is removed is taken out
+of it. The modules are in the `shared` branch and the list is in the `tools`
+branch. The site takes the new commits of the two branches together.
 
 ## The Site's Values
 
@@ -249,9 +297,9 @@ order. The comment in the file describes the order.
 npm run test:structure
 ```
 
-The command reads the files under `src/` as text and checks nine rules. It runs
-on Node alone, the packages do not have to be installed. Every push runs this
-check.
+The command reads the files under `src/` and `base/entry/` as text and checks
+nine rules. It runs on Node alone, the packages do not have to be installed.
+Every push runs this check.
 
 | No | Rule                                                                                           |
 |----|------------------------------------------------------------------------------------------------|
@@ -281,7 +329,7 @@ reason and exits with a non-zero code.
 
 The check reads the `import` lines by pattern. If it meets a project path it
 cannot resolve, or a path that is built at run time, it fails the check. It
-also fails if it finds under `src/` a code file of a kind it does not read
+also fails if it finds in these folders a code file of a kind it does not read
 (such as `.js` or `.css`).
 
 The check reads the languages from the keys of
@@ -293,6 +341,9 @@ and it is empty today. A violation that is not in the list fails the check. An
 entry that is written in the list and is no longer found fails the check too.
 
 ## Adding a Component, a Module and a Language
+
+In the steps that touch a shared file, the change is committed in the order given
+under [Shared Branches](#shared-branches).
 
 To add a shared component:
 
@@ -314,7 +365,7 @@ To add a shared module:
 
 To add a language:
 
-1. Add the language to `src/shared/i18n/languages.json`: write the language's own name and the path of its flag. Put the flag image under `public/assets/flags/`.
+1. Add the language to `src/shared/i18n/languages.json` with its own name. Put the flag image at `src/shared/i18n/flags/<language>.svg` and write it into the table in `FlagIcon.tsx`.
 2. Add the `<language>.json` file to every `lang` folder and write the file into the `lang` table of the component. `npm run test:structure` shows the folders that are left without it.
 3. Add the site's content in that language: the `src/local/seo/seo.<language>.json` identity file (it is bound to the identity in `src/local/seo/config.ts`), the content files of the pages, and the posts.
 4. Run `npm run build`. The command starts with the type check. The type check shows the components, the pages and the tables whose text or content is missing in that language.
