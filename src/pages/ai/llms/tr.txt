@@ -16,12 +16,12 @@
 
 ## Referanslar
 
-| Kaynak                        | Adres                                                                                                |
-| ----------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Organizasyon (ARAS-Workspace) | [github.com/ARAS-Workspace](https://github.com/ARAS-Workspace)                                       |
-| Depo (emrearascom-www)        | [github.com/ARAS-Workspace/emrearascom-www](https://github.com/ARAS-Workspace/emrearascom-www)       |
-| Worker                        | [workers/ai-worker](https://github.com/ARAS-Workspace/emrearascom-www/tree/workers/ai-worker)        |
-| React Arayüz Bileşeni         | [src/shared/ai-chat](https://github.com/ARAS-Workspace/emrearascom-www/tree/main/src/shared/ai-chat) |
+| Kaynak                        | Adres                                                                                          |
+| ----------------------------- | ---------------------------------------------------------------------------------------------- |
+| Organizasyon (ARAS-Workspace) | [github.com/ARAS-Workspace](https://github.com/ARAS-Workspace)                                 |
+| Depo (emrearascom-www)        | [github.com/ARAS-Workspace/emrearascom-www](https://github.com/ARAS-Workspace/emrearascom-www) |
+| Worker                        | [workers/ai-worker](https://github.com/ARAS-Workspace/emrearascom-www/tree/workers/ai-worker)  |
+| React Arayüz Bileşeni         | [www-framework/ai-chat](https://github.com/ARAS-Workspace/www-framework/tree/shared/ai-chat)   |
 
 ## Gizlilik
 
