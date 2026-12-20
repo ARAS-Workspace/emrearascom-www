@@ -12,11 +12,11 @@ ekleme ve derleme komutları için
 
 ## Alanlar
 
-| Alan         | İçinde duranlar                                                                                           | Alabildiği yerler                                  |
-|--------------|-----------------------------------------------------------------------------------------------------------|----------------------------------------------------|
-| `src/shared` | Siteye özgü olmayan modüller: dil, tema, SEO, MDX bileşenleri, blog, sohbet ve hata sayfaları.            | Yalnızca `src/shared`. Sırayı basamaklar belirler. |
-| `src/local`  | Sitenin değerleri, SEO kimliği ve şemaları, sayfa düzeni, menü, açılış dosyası ve sitenin stil dosyaları. | `src/shared`                                       |
-| `src/pages`  | Sayfalar, sayfaların kendi bileşenleri ve içerikleri.                                                     | `src/shared` ve `src/local`                        |
+| Alan         | İçinde duranlar                                                                                                   | Alabildiği yerler                                  |
+|--------------|-------------------------------------------------------------------------------------------------------------------|----------------------------------------------------|
+| `src/shared` | Siteye özgü olmayan modüller: dil, tema, SEO, MDX bileşenleri, blog, sohbet ve hata sayfaları.                    | Yalnızca `src/shared`. Sırayı basamaklar belirler. |
+| `src/local`  | Sitenin değerleri, SEO kimliği ve şemaları, logosu, sayfa düzeni, menü, açılış dosyası ve sitenin stil dosyaları. | `src/shared`                                       |
+| `src/pages`  | Sayfalar, sayfaların kendi bileşenleri ve içerikleri.                                                             | `src/shared` ve `src/local`                        |
 
 `src/shared` altındaki hiçbir dosya `src/local` ya da `src/pages` altından bir
 şey almaz. `src/local` altındaki hiçbir dosya da `src/pages` altından bir şey
@@ -181,18 +181,27 @@ Kaldırılan modül aynı değişiklikte listeden çıkarılır.
 Sitenin kendine özgü değerleri `src/local/site.json` dosyasında durur. Uygulama
 ve derleme araçları aynı dosyayı okur.
 
-| Değer           | Anlamı                                                                                                 |
-|-----------------|--------------------------------------------------------------------------------------------------------|
-| `url`           | Sitenin yayınlandığı adres.                                                                            |
-| `defaultLocale` | Yalın adresin sunduğu dil.                                                                             |
-| `timeZone`      | İçerikteki tarihlerin yazıldığı saat dilimi. IANA adıyla yazılır (örnek: `Europe/Istanbul`).           |
-| `themes`        | Açık (`light`) ve koyu (`dark`) tema. Değerler Carbon tema adlarıdır. İlk ziyarette açık tema sunulur. |
+| Değer            | Anlamı                                                                                                 |
+|------------------|--------------------------------------------------------------------------------------------------------|
+| `url`            | Sitenin yayınlandığı adres.                                                                            |
+| `defaultLocale`  | Yalın adresin sunduğu dil.                                                                             |
+| `timeZone`       | İçerikteki tarihlerin yazıldığı saat dilimi. IANA adıyla yazılır (örnek: `Europe/Istanbul`).           |
+| `unlistedRoutes` | Site haritasında yer almayan rotalar. Liste boş olabilir.                                              |
+| `themes`         | Açık (`light`) ve koyu (`dark`) tema. Değerler Carbon tema adlarıdır. İlk ziyarette açık tema sunulur. |
 
 Uygulama dosyayı `src/local/site.ts` üzerinden okur. `site.ts`, varsayılan dili
 ve tema adlarını paylaşılan modüllerin bildiği adlarla, saat dilimini çalışma
 ortamının bildiği dilimlerle karşılaştırır. Tanınmayan bir değer siteyi açılışta
 durdurur ve hata iletisi değeri adıyla söyler. Derleme araçları dosyayı
-`tools/scripts/lib/site.js` içindeki `readSite` ile okur.
+`tools/scripts/lib/site.js` içindeki `readSite` ile okur. `unlistedRoutes`
+değerini yalnızca araçlar okur. Listede sitenin bir rotası olmayan bir ad
+bulunursa derleme durur.
+
+`index.html` sitenin değerlerini taşımaz, onları adıyla ister. Derleme ve
+geliştirme sunucusu bu adların yerine değerleri yazar
+(`tools/scripts/lib/shell.js`). Ana ekranda görünen ad ve tema rengi
+`public/manifest.json` dosyasındaki `short_name` ve `theme_color` değerlerinden
+gelir. Dil, sitenin varsayılan dilidir.
 
 Sitenin yayınlandığı diller bu dosyada yazılmaz. Site, paylaşılan modüllerin
 bildiği bütün dillerde yayınlanır (`src/shared/i18n/languages.json`). Dil
@@ -214,6 +223,8 @@ araçları adında dil taşımayan dosyayı yeni varsayılan dilin dosyası saya
 | `seo/seo.json`, `seo/seo.en.json` | Sitenin SEO kimliği: ad, başlık, açıklama, bölge, yazar, profiller ve görseller. Dil başına bir dosya bulunur. Sitenin adresi bu dosyalara yazılmaz, `site.json` dosyasından alınır. |
 | `seo/config.ts`                   | Kimliği ve adresi birleştirir, SEO modülüne verir.                                                                                                                                   |
 | `seo/schemas.ts`                  | Sayfaların yapısal veri (JSON-LD) şemaları.                                                                                                                                          |
+| `brand/logo.svg`                  | Sitenin logosunun çizimi. `npm run icons` komutu `public/assets/images/logo.png` dosyasını bundan çizer.                                                                             |
+| `brand/cover.ts`                  | Yazı kapaklarının tasarımı: ölçüler, yazı boyutları, renkler ve imzanın yeri. İmzanın çizimi yanındaki `cover-signature.svg` dosyasındadır. Yazısı olmayan bir sitede gerekmez.      |
 | `layout/`                         | Sayfa düzeni: `MainLayout` ve `Footer`.                                                                                                                                              |
 | `nav.ts`                          | Menüde yer alan sayfalar.                                                                                                                                                            |
 | `start.ts`                        | Sitenin açılışta bir kez yaptıkları. Stil dosyalarını yükler ve konsol satırlarını yazar.                                                                                            |
@@ -303,10 +314,9 @@ Yeni bir dil eklemek için:
 Eklenen dil, sitenin yayınlandığı diller arasına kendiliğinden girer.
 `site.json` dosyasında bir değişiklik gerekmez.
 
-Aşağıdaki dört yer dilleri adıyla yazar ve iki denetim bunları göstermez.
+Aşağıdaki üç yer dilleri adıyla yazar ve iki denetim bunları göstermez.
 Üçüncü bir dil eklendiğinde bunların da değişmesi gerekir.
 
 1. Sitenin düzenindeki dil düğmesi (`src/local/layout/MainLayout`) iki dil arasında geçiş yapar.
 2. Sohbet bileşeni (`src/shared/ai-chat`), Carbon'ın tarih ve sayı biçimi için dil adını elle eşler.
-3. Sayfaların `llms` metinlerini üreten araç (`tools/agentic-data-builder`), her dil için bir şablon dosyası (`template.<dil>.md`) ve sohbet bloğu için her dilde bir cümle taşır.
-4. Worker sözleşme testleri (`tools/scripts/test-worker.js`), örneklerini bu sitenin dilleriyle yazar: `tr` varsayılan dildir, `en` ikinci dildir, `de` sitenin yayınlanmadığı bir dildir.
+3. Sayfaların `llms` metinlerini üreten araç (`tools/agentic-data-builder`), her dil için bir şablon dosyası (`template.<dil>.md`) ve sohbet bloğu için her dilde bir cümle taşır. Bütün sayfaları tek dosyada toplayan araç da (`tools/scripts/build-llms.js`) başlığını iki dilde yazar.

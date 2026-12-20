@@ -12,11 +12,11 @@ that checks these rules is here as well. For how the pages are rendered, see
 
 ## Areas
 
-| Area         | What stands in it                                                                                                                | Where it may take from                      |
-|--------------|----------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------|
-| `src/shared` | The modules that are not specific to the site: language, theme, SEO, the MDX components, the blog, the chat and the error pages. | Only `src/shared`. The steps set the order. |
-| `src/local`  | The site's values, its SEO identity and schemas, the page layout, the menu, the start file and the site's style sheets.          | `src/shared`                                |
-| `src/pages`  | The pages, the pages' own components and their content.                                                                          | `src/shared` and `src/local`                |
+| Area         | What stands in it                                                                                                                 | Where it may take from                      |
+|--------------|-----------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------|
+| `src/shared` | The modules that are not specific to the site: language, theme, SEO, the MDX components, the blog, the chat and the error pages.  | Only `src/shared`. The steps set the order. |
+| `src/local`  | The site's values, its SEO identity and schemas, its logo, the page layout, the menu, the start file and the site's style sheets. | `src/shared`                                |
+| `src/pages`  | The pages, the pages' own components and their content.                                                                           | `src/shared` and `src/local`                |
 
 No file under `src/shared` takes anything from `src/local` or `src/pages`, and
 no file under `src/local` takes anything from `src/pages`. If a shared component
@@ -186,18 +186,27 @@ is removed is taken out of the list in the same change.
 The values that are specific to the site stand in `src/local/site.json`. The
 application and the build tools read the same file.
 
-| Value           | Meaning                                                                                                                         |
-|-----------------|---------------------------------------------------------------------------------------------------------------------------------|
-| `url`           | The address the site is published at.                                                                                           |
-| `defaultLocale` | The language the bare address serves.                                                                                           |
-| `timeZone`      | The time zone the dates in the content are written in. It is written by its IANA name (for example `Europe/Istanbul`).          |
-| `themes`        | The light (`light`) and the dark (`dark`) theme. The values are Carbon theme names. The light theme is served on a first visit. |
+| Value            | Meaning                                                                                                                         |
+|------------------|---------------------------------------------------------------------------------------------------------------------------------|
+| `url`            | The address the site is published at.                                                                                           |
+| `defaultLocale`  | The language the bare address serves.                                                                                           |
+| `timeZone`       | The time zone the dates in the content are written in. It is written by its IANA name (for example `Europe/Istanbul`).          |
+| `unlistedRoutes` | The routes that do not stand in the site map. The list may be empty.                                                            |
+| `themes`         | The light (`light`) and the dark (`dark`) theme. The values are Carbon theme names. The light theme is served on a first visit. |
 
 The application reads the file through `src/local/site.ts`. `site.ts` holds the
 default language and the theme names to the names the shared modules know, and
 the time zone to the zones the runtime knows. A value that is not recognised
 stops the site at its start, and the error message names the value. The build
-tools read the file with `readSite` in `tools/scripts/lib/site.js`.
+tools read the file with `readSite` in `tools/scripts/lib/site.js`. Only the
+tools read the `unlistedRoutes` value. If the list holds a name that is no route
+of the site, the build stops.
+
+`index.html` carries no value of the site, it asks for them by name. The build
+and the development server write the values in place of these names
+(`tools/scripts/lib/shell.js`). The name shown on a home screen and the theme
+colour come from the `short_name` and `theme_color` values in
+`public/manifest.json`. The language is the site's default language.
 
 The languages the site is published in are not written in this file. The site
 is published in every language the shared modules know
@@ -221,6 +230,8 @@ The other files under `src/local` are these.
 | `seo/seo.json`, `seo/seo.en.json` | The site's SEO identity: name, title, description, region, author, profiles and images. There is one file for each language. The site's address is not written into these files, it is taken from `site.json`. |
 | `seo/config.ts`                   | Joins the identity and the address and gives them to the SEO module.                                                                                                                                           |
 | `seo/schemas.ts`                  | The structured data (JSON-LD) schemas of the pages.                                                                                                                                                            |
+| `brand/logo.svg`                  | The drawing of the site's logo. The `npm run icons` command draws `public/assets/images/logo.png` from it.                                                                                                     |
+| `brand/cover.ts`                  | The design of the post covers: sizes, font sizes, colours and the place of the signature. The drawing of the signature is the `cover-signature.svg` file beside it. A site without posts does not need it.     |
 | `layout/`                         | The page layout: `MainLayout` and `Footer`.                                                                                                                                                                    |
 | `nav.ts`                          | The pages that stand in the menu.                                                                                                                                                                              |
 | `start.ts`                        | What the site does once at its start. It loads the style sheets and writes the console lines.                                                                                                                  |
@@ -311,10 +322,9 @@ To add a language:
 The language that is added is among the languages the site is published in by
 itself. No change is needed in `site.json`.
 
-The four places below write the languages by name, and the two checks do not
+The three places below write the languages by name, and the two checks do not
 show them. When a third language is added, they have to change as well.
 
 1. The language button in the site's layout (`src/local/layout/MainLayout`) switches between two languages.
 2. The chat component (`src/shared/ai-chat`) maps the language name by hand for Carbon's date and number format.
-3. The tool that generates the `llms` texts of the pages (`tools/agentic-data-builder`) carries one template file for each language (`template.<language>.md`) and one sentence in each language for the chat block.
-4. The worker contract tests (`tools/scripts/test-worker.js`) write their examples with this site's languages: `tr` is the default language, `en` is the second language, and `de` is a language the site is not published in.
+3. The tool that generates the `llms` texts of the pages (`tools/agentic-data-builder`) carries one template file for each language (`template.<language>.md`) and one sentence in each language for the chat block. The tool that gathers all pages into one file (`tools/scripts/build-llms.js`) also writes its header in the two languages.
