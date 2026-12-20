@@ -11,11 +11,13 @@
  */
 
 /**
- * OG card layout — the single place the design lives.
+ * The design of a post's cover: the OG card of this site, in one place.
  *
- * `lib/render.js` turns this plus a post's values into a PNG. Every coordinate,
- * font size and colour is here; changing the card is editing this file, not the
- * renderer. Paths are relative to this file's directory.
+ * `npm run gen-covers` (tools/scripts/generate-covers.js) draws it with a
+ * post's values into a PNG. Every coordinate, font size and colour is here;
+ * changing the card is editing this file, not the renderer. The path of the
+ * signature is relative to this file's directory, and `font` names one of the
+ * two faces the renderer carries: `regular` or `semibold`.
  *
  * Canvas is the canonical OG size, 1200×630 (1.91:1) — the one image Open
  * Graph, Twitter `summary_large_image` and LinkedIn all accept. The draft's
@@ -29,26 +31,17 @@
  *   date ← formatted kv.createdAt · tags ← joined meta.tags
  */
 
-export const config = {
+export const cover = {
   canvas: {
     width: 1200,
     height: 630,
     background: '#161616',
   },
 
-  // resvg selects fonts by these family names; `family` must match the font's
-  // internal name (SemiBold registers as "IBM Plex Sans SemiBold", not weight
-  // 600 on the base family). `defaultFont` is the fallback family for resvg.
-  defaultFont: 'regular',
-  fonts: {
-    regular: { file: 'fonts/IBMPlexSans-Regular.ttf', family: 'IBM Plex Sans' },
-    semibold: { file: 'fonts/IBMPlexSans-SemiBold.ttf', family: 'IBM Plex Sans SemiBold' },
-  },
-
   // Signature outlined paths (no font dependency). Its own coordinate box is
   // 485.9×524.19; scaled and offset here to sit in the bottom-right corner.
   signature: {
-    file: 'signature.svg',
+    file: 'cover-signature.svg',
     fill: '#ffffff',
     x: 705,
     y: 120,
