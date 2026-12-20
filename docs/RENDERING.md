@@ -147,9 +147,16 @@ The `prerender` step does the following, in order:
 4. It renders every route and the "not found" page in every language and theme.
 5. If a part of a render is unfinished or has failed, that document is not written and the build stops.
 6. It places the render into the shell document and writes the documents as `index[.theme][.locale].html`.
+7. It writes the worker, `sitemap.xml` and `robots.txt`. If one of them cannot be written, the build stops.
 
 Because the page's style links are in the document, the page appears styled
 before any script runs.
+
+Every document also preloads the font files that all pages use. The fonts are
+declared with `font-display: optional`. A font that does not arrive by the first
+paint is not used on that visit, and the text appears in the system font. The
+list of the files is the `preload_fonts` setting
+(`tools/scripts/utils/prerender-utility/config.yaml`).
 
 ## Files
 

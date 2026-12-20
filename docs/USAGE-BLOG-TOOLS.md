@@ -42,7 +42,8 @@ After editing the content, refresh the updated date:
 npm run touch-post wireguard-notes
 ```
 
-This updates only the `updatedAt` field in `meta.json`. If the content changed,
+This updates only the `updatedAt` field in `meta.json`. The site map takes the
+date of the post and of the blog list from this field. If the content changed,
 run `npm run generate-llms` and commit the result.
 
 ## Removing or Unpublishing a Post

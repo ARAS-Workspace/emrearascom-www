@@ -143,9 +143,16 @@ dizinlerinden okunur (`buildRouteList`, `tools/scripts/lib/route-sources.js`).
 4. Her rotayı ve "bulunamadı" sayfasını her dil ve temada çizer.
 5. Çizimde tamamlanmamış ya da hata vermiş bir bölüm varsa o belge yazılmaz ve derleme durur.
 6. Çizimi kabuk belgeye yerleştirir ve belgeleri `index[.theme][.locale].html` adıyla yazar.
+7. Worker'ı, `sitemap.xml` ve `robots.txt` dosyalarını yazar. Biri yazılamazsa derleme durur.
 
 Sayfanın stil bağlantıları belgede bulunduğu için sayfa, hiçbir betik çalışmadan
 biçimlendirilmiş olarak görünür.
+
+Her belge, bütün sayfaların kullandığı yazı tipi dosyalarını da ön yükleme ile
+ister. Yazı tipleri `font-display: optional` ile tanımlıdır. İlk boyamaya
+yetişmeyen yazı tipi o ziyarette kullanılmaz ve metin sistem yazı tipiyle
+görünür. Dosyaların listesi `preload_fonts` ayarındadır
+(`tools/scripts/utils/prerender-utility/config.yaml`).
 
 ## Dosyalar
 

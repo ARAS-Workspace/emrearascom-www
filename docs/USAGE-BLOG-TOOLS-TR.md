@@ -43,9 +43,9 @@ otomatik olarak üretilir. Elle bir işlem gerekmez.
 npm run touch-post wireguard-notlari
 ```
 
-Bu işlem yalnızca `meta.json` içindeki `updatedAt` alanını günceller. İçerik
-değiştiyse `npm run generate-llms` komutunu çalıştırın ve değişiklikleri commit
-edin.
+Bu işlem yalnızca `meta.json` içindeki `updatedAt` alanını günceller. Site
+haritası, yazının ve blog listesinin tarihini bu alandan alır. İçerik değiştiyse
+`npm run generate-llms` komutunu çalıştırın ve değişiklikleri commit edin.
 
 ## Yazı Silme ve Yayından Kaldırma
 
