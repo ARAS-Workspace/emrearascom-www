@@ -66,15 +66,13 @@
 
 // Text: monochrome — dark ink on light, white on dark.
 .karatay-logo__text {
-  .cls-3,
-  .cls-4 {
+  .cls-3 {
     fill: #231f20;
   }
 }
 
 :root[data-carbon-theme='g100'] .karatay-logo__text {
-  .cls-3,
-  .cls-4 {
+  .cls-3 {
     fill: #ffffff;
   }
 }

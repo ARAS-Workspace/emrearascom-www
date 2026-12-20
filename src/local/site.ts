@@ -38,17 +38,24 @@ function known<Name extends string>(knows: (name: string) => name is Name, value
   return value;
 }
 
+/** Whether the runtime takes a name as a time zone. */
+function knowsZone(name: string): boolean {
+  try {
+    new Intl.DateTimeFormat('en', { timeZone: name });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * The time zone of site.json as a zone the runtime knows. A name `Intl` does
  * not take stops the site where it starts, the way a language or a theme the
  * shared modules do not know does. A value that is no text is stopped too:
  * `Intl` would take the zone of the machine for it.
  */
-function zone(value: string): string {
-  try {
-    if (typeof value !== 'string') throw new RangeError('not a name');
-    new Intl.DateTimeFormat('en', { timeZone: value });
-  } catch {
+function zone(value: unknown): string {
+  if (typeof value !== 'string' || !knowsZone(value)) {
     throw new Error(`src/local/site.json: "${value}" is not a time zone the runtime knows`);
   }
   return value;
