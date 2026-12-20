@@ -22,7 +22,8 @@ const AIPage = lazy(() => import('@pages/ai'));
 const PrivacyPage = lazy(() => import('@pages/privacy'));
 
 // ── Routes ────────────────────────────────────────────────────────
-// The table alone. The browser's router is made from it in ./browser.tsx.
+// The table alone. The browser's router is made from it in
+// base/entry/browser.tsx.
 export const routes: RouteObject[] = [
   {
     path: '/',
