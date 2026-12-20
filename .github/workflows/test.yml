@@ -24,6 +24,10 @@ jobs:
     concurrency:
       group: ${{ github.workflow }}-site-${{ github.ref }}
       cancel-in-progress: ${{ github.event_name == 'push' }}
+    env:
+      # The packages of Carbon report their use to IBM from an install that
+      # runs in CI. This is the switch they name for it.
+      IBM_TELEMETRY_DISABLED: 'true'
     steps:
       - name: Harden runner
         uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
