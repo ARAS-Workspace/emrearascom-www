@@ -7,6 +7,8 @@ import remarkMdxFrontmatter from 'remark-mdx-frontmatter';
 import * as path from 'path';
 import * as fs from 'fs';
 
+import { siteShell } from './tools/scripts/lib/shell.js';
+
 export default defineConfig({
   plugins: [
     mdx({
@@ -19,6 +21,8 @@ export default defineConfig({
       providerImportSource: '@mdx-js/react',
     }) as Plugin,
     react(),
+    // index.html holds no value of the site: it asks for them by name.
+    siteShell(import.meta.dirname),
     // No compression plugin, deliberately: Cloudflare's edge compresses every
     // response at its own quality regardless of what is uploaded — measured
     // live, the edge's brotli body was 12-33% larger than the stored .br for
@@ -28,7 +32,7 @@ export default defineConfig({
   server: {
     port: 5173,
     open: false,
-    // HTTPS with custom certificate for www.emrearas.com
+    // HTTPS with the certificate `npm run cert` makes for the site's host
     https: fs.existsSync(path.resolve(import.meta.dirname, './certs/cert.pem'))
       ? {
           cert: fs.readFileSync(path.resolve(import.meta.dirname, './certs/cert.pem')),
@@ -38,7 +42,7 @@ export default defineConfig({
   },
   preview: {
     port: 5175,
-    // HTTPS with custom certificate for www.emrearas.com
+    // HTTPS with the certificate `npm run cert` makes for the site's host
     https: fs.existsSync(path.resolve(import.meta.dirname, './certs/cert.pem'))
       ? {
           cert: fs.readFileSync(path.resolve(import.meta.dirname, './certs/cert.pem')),
