@@ -2,6 +2,7 @@
   "url": "https://www.emrearas.com",
   "defaultLocale": "tr",
   "timeZone": "Europe/Istanbul",
+  "unlistedRoutes": [],
   "themes": {
     "light": "white",
     "dark": "g100"

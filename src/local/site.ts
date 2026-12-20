@@ -12,7 +12,7 @@
 
 import { isLocale, type Locale } from '@shared/i18n';
 import { isAppTheme, type ThemePair } from '@shared/theme';
-import values from './site.json';
+import { defaultLocale, themes, timeZone, url } from './site.json';
 
 interface Site {
   /** The address the site is served at. */
@@ -57,23 +57,25 @@ function zone(value: string): string {
 /**
  * Where this site is served, the language and the themes it starts from, and
  * the time zone its dates are written in. The values stand in site.json
- * beside this file, which the build tools read too (tools/scripts/lib/site.js).
- * The address goes into the site's SEO identity (seo/config.ts), so the tags
- * of a page name the address the site map is written with. The build tools
- * hold it to the form of an address before they draw a page with it, and it
- * is given here as it stands. The languages the site is served in are not
- * among the values: they are the languages of the shared modules, and the
- * site names the default one. `App` gives the default language and the
- * themes to their providers, and whatever needs them under src/shared reads
- * them there. The time zone goes to what writes a date: the blog pages hand
- * it to the components they draw, and the site's schemas read it here.
+ * beside this file, which the build tools read too
+ * (tools/scripts/lib/site.js). What only the tools read of it, the routes
+ * the site map leaves out, is not taken here. The address goes into the
+ * site's SEO identity (seo/config.ts), so the tags of a page name the
+ * address the site map is written with. The build tools hold it to the form
+ * of an address before they draw a page with it, and it is given here as it
+ * stands. The languages the site is served in are not among the values: they
+ * are the languages of the shared modules, and the site names the default
+ * one. `App` gives the default language and the themes to their providers,
+ * and whatever needs them under src/shared reads them there. The time zone
+ * goes to what writes a date: the blog pages hand it to the components they
+ * draw, and the site's schemas read it here.
  */
 export const site: Site = {
-  url: values.url,
-  defaultLocale: known(isLocale, values.defaultLocale, 'a language'),
+  url,
+  defaultLocale: known(isLocale, defaultLocale, 'a language'),
   themes: {
-    light: known(isAppTheme, values.themes.light, 'a theme'),
-    dark: known(isAppTheme, values.themes.dark, 'a theme'),
+    light: known(isAppTheme, themes.light, 'a theme'),
+    dark: known(isAppTheme, themes.dark, 'a theme'),
   },
-  timeZone: zone(values.timeZone),
+  timeZone: zone(timeZone),
 };
