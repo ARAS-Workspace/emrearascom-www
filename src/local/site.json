@@ -6,5 +6,10 @@
   "themes": {
     "light": "white",
     "dark": "g100"
+  },
+  "contentSecurityPolicy": {
+    "script-src": ["'wasm-unsafe-eval'"],
+    "connect-src": ["%VITE_AI_WORKER_PRODUCTION_ENDPOINT%"],
+    "frame-src": ["https://challenges.cloudflare.com"]
   }
 }

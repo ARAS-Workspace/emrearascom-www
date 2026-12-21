@@ -215,7 +215,7 @@ basamaklardan almaz.
 |---------|--------------------------------------|
 | 1       | `i18n`, `lib`, `styles`              |
 | 2       | `seo`, `theme`, `ui`                 |
-| 3       | `mdx`                                |
+| 3       | `mdx`, `site`                        |
 | 4       | `ai-chat`, `blog`, `errors`, `games` |
 
 Örnek: dördüncü basamaktaki `blog`, `mdx` ve `seo` modüllerinden alabilir.
@@ -231,21 +231,36 @@ yeni commit'lerini birlikte alır.
 Sitenin kendine özgü değerleri `src/local/site.json` dosyasında durur. Uygulama
 ve derleme araçları aynı dosyayı okur.
 
-| Değer            | Anlamı                                                                                                 |
-|------------------|--------------------------------------------------------------------------------------------------------|
-| `url`            | Sitenin yayınlandığı adres.                                                                            |
-| `defaultLocale`  | Yalın adresin sunduğu dil.                                                                             |
-| `timeZone`       | İçerikteki tarihlerin yazıldığı saat dilimi. IANA adıyla yazılır (örnek: `Europe/Istanbul`).           |
-| `unlistedRoutes` | Site haritasında yer almayan rotalar. Liste boş olabilir.                                              |
-| `themes`         | Açık (`light`) ve koyu (`dark`) tema. Değerler Carbon tema adlarıdır. İlk ziyarette açık tema sunulur. |
+| Değer                   | Anlamı                                                                                                               |
+|-------------------------|----------------------------------------------------------------------------------------------------------------------|
+| `url`                   | Sitenin yayınlandığı adres.                                                                                          |
+| `defaultLocale`         | Yalın adresin sunduğu dil.                                                                                           |
+| `timeZone`              | İçerikteki tarihlerin yazıldığı saat dilimi. IANA adıyla yazılır (örnek: `Europe/Istanbul`).                         |
+| `unlistedRoutes`        | Site haritasında yer almayan rotalar. Liste boş olabilir.                                                            |
+| `themes`                | Açık (`light`) ve koyu (`dark`) tema. Değerler Carbon tema adlarıdır. İlk ziyarette açık tema sunulur.               |
+| `redirects`             | Sayfa olmayan ve bir sayfaya götüren adresler, `permanent` (308) ve `temporary` (307) altında. Değer yazılmayabilir. |
+| `contentSecurityPolicy` | Sitenin, belgelerinin içerik güvenlik politikasına yönergeye göre eklediği kaynaklar. Değer yazılmayabilir.          |
 
-Uygulama dosyayı `src/local/site.ts` üzerinden okur. `site.ts`, varsayılan dili
-ve tema adlarını paylaşılan modüllerin bildiği adlarla, saat dilimini çalışma
-ortamının bildiği dilimlerle karşılaştırır. Tanınmayan bir değer siteyi açılışta
-durdurur ve hata iletisi değeri adıyla söyler. Derleme araçları dosyayı
-`tools/scripts/lib/site.js` içindeki `readSite` ile okur. `unlistedRoutes`
-değerini yalnızca araçlar okur. Listede sitenin bir rotası olmayan bir ad
-bulunursa derleme durur.
+Uygulama dosyayı `src/local/site.ts` üzerinden okur. `site.ts` değerleri
+`knownSite`'a (`src/shared/site`) verir. `knownSite`, varsayılan dili ve tema
+adlarını paylaşılan modüllerin bildiği adlarla, saat dilimini çalışma ortamının
+bildiği dilimlerle karşılaştırır. Tanınmayan bir değer siteyi açılışta durdurur
+ve hata iletisi değeri adıyla söyler. Derleme araçları dosyayı
+`tools/scripts/lib/site.js` içindeki `readSite` ile okur. `unlistedRoutes`,
+`redirects` ve `contentSecurityPolicy` değerlerini yalnızca araçlar okur.
+`unlistedRoutes` sitenin rotası olmayan bir adres taşırsa derleme durur.
+`redirects` bir rotayı başka yere gönderirse ya da rota olmayan bir adrese
+götürürse de durur.
+
+Worker her belgeyi bir içerik güvenlik politikasıyla (Content Security Policy)
+gönderir (`tools/scripts/lib/csp.js`). Bir script yalnızca etiketi yanıtın
+nonce'unu taşıyorsa çalışır. Onun yüklediklerine de aynı güven verilir.
+Politika her sitede aynıdır. Site, sayfalarının gereksindiği kaynakları
+`contentSecurityPolicy` altında yönergeye göre ekler. Bu site sohbetin
+worker'ının kaynağını (origin), Turnstile'ın çerçevesini ve `'wasm-unsafe-eval'`
+iznini ekler. Blog'daki kod bloklarını Shiki renklendirir ve motoru
+WebAssembly'dir. `%NAME%` diye yazılan kaynak, `NAME` derleme değişkeninin
+kaynağıdır. Böylece worker'ın adresi depoya yazılmaz.
 
 `index.html` sitenin değerlerini taşımaz, onları adıyla ister. Derleme ve
 geliştirme sunucusu bu adların yerine değerleri yazar

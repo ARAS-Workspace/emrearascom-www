@@ -217,7 +217,7 @@ the steps above.
 |------|--------------------------------------|
 | 1    | `i18n`, `lib`, `styles`              |
 | 2    | `seo`, `theme`, `ui`                 |
-| 3    | `mdx`                                |
+| 3    | `mdx`, `site`                        |
 | 4    | `ai-chat`, `blog`, `errors`, `games` |
 
 Example: `blog`, on the fourth step, may take from the `mdx` and `seo` modules.
@@ -234,21 +234,35 @@ branch. The site takes the new commits of the two branches together.
 The values that are specific to the site stand in `src/local/site.json`. The
 application and the build tools read the same file.
 
-| Value            | Meaning                                                                                                                         |
-|------------------|---------------------------------------------------------------------------------------------------------------------------------|
-| `url`            | The address the site is published at.                                                                                           |
-| `defaultLocale`  | The language the bare address serves.                                                                                           |
-| `timeZone`       | The time zone the dates in the content are written in. It is written by its IANA name (for example `Europe/Istanbul`).          |
-| `unlistedRoutes` | The routes that do not stand in the site map. The list may be empty.                                                            |
-| `themes`         | The light (`light`) and the dark (`dark`) theme. The values are Carbon theme names. The light theme is served on a first visit. |
+| Value                   | Meaning                                                                                                                         |
+|-------------------------|---------------------------------------------------------------------------------------------------------------------------------|
+| `url`                   | The address the site is published at.                                                                                           |
+| `defaultLocale`         | The language the bare address serves.                                                                                           |
+| `timeZone`              | The time zone the dates in the content are written in. It is written by its IANA name (for example `Europe/Istanbul`).          |
+| `unlistedRoutes`        | The routes that do not stand in the site map. The list may be empty.                                                            |
+| `themes`                | The light (`light`) and the dark (`dark`) theme. The values are Carbon theme names. The light theme is served on a first visit. |
+| `redirects`             | The addresses that are no page and lead to one, under `permanent` (308) and `temporary` (307). The value may be left out.       |
+| `contentSecurityPolicy` | The sources the site adds to the content security policy of its documents, by directive. The value may be left out.             |
 
-The application reads the file through `src/local/site.ts`. `site.ts` holds the
-default language and the theme names to the names the shared modules know, and
-the time zone to the zones the runtime knows. A value that is not recognised
-stops the site at its start, and the error message names the value. The build
-tools read the file with `readSite` in `tools/scripts/lib/site.js`. Only the
-tools read the `unlistedRoutes` value. If the list holds a name that is no route
-of the site, the build stops.
+The application reads the file through `src/local/site.ts`. `site.ts` hands the
+values to `knownSite` (`src/shared/site`), which holds the default language and
+the theme names to the names the shared modules know, and the time zone to the
+zones the runtime knows. A value that is not recognised stops the site at its
+start, and the error message names the value. The build tools read the file with
+`readSite` in `tools/scripts/lib/site.js`. Only the tools read the
+`unlistedRoutes`, `redirects` and `contentSecurityPolicy` values. The build
+stops when `unlistedRoutes` names an address that is no route of the site, and
+when `redirects` sends a route away or leads to an address that is no route.
+
+The worker sends every document with a content security policy
+(`tools/scripts/lib/csp.js`). A script runs only when its tag carries the nonce
+of the response, and what it loads is trusted with it. The policy is the same
+on every site. A site adds the sources its pages need under
+`contentSecurityPolicy`, by directive. This site adds the origin of the chat's
+worker, the frame of Turnstile and `'wasm-unsafe-eval'`: the code blocks of the
+blog are coloured by Shiki, whose engine is WebAssembly. A source written
+`%NAME%` is the origin of the build variable `NAME`, so the address of the
+worker is not written in the repository.
 
 `index.html` carries no value of the site, it asks for them by name. The build
 and the development server write the values in place of these names
