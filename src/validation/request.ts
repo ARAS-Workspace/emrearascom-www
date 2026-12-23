@@ -101,6 +101,14 @@ export function validateChatRequest(rawBody: unknown): ValidationResult {
 		messages.push({ role, content });
 	}
 
+	// The key a conversation's chain starts from. Its presence is checked here,
+	// with the rest of the body; whether this worker issued it is checked by the
+	// handler, which answers a key it did not issue as it answers a forged history.
+	const conversation = typeof body.conversation === 'string' ? body.conversation : '';
+	if (conversation === '') {
+		details.push({ field: 'conversation', message: t.errors.conversationMissing });
+	}
+
 	if (details.length > 0) {
 		return { valid: false, details, locale };
 	}
@@ -115,5 +123,5 @@ export function validateChatRequest(rawBody: unknown): ValidationResult {
 		return { valid: false, details, locale };
 	}
 
-	return { valid: true, request: { messages }, locale };
+	return { valid: true, request: { messages, conversation }, locale };
 }

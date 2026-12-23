@@ -17,7 +17,10 @@
  * out: POST /api/v1/conversation, behind the session token. The client asks
  * for one before the first message of a conversation and keeps it beside the
  * conversation. This file holds the endpoint to that: who is given a key, the
- * key's format, and the secret and the purpose it is signed with.
+ * key's format, and the secret and the purpose it is signed with. Then the
+ * chat side: a message carries the key, a key the worker did not issue is
+ * refused like a forged history, and the chain a conversation is recorded
+ * under starts from its key.
  *
  * It runs the way every suite here does (see harness.mts).
  *
@@ -25,29 +28,45 @@
  *   npm test -- test/conversation-key.mts
  */
 
-import { createHmac } from 'node:crypto';
+import { createHash, createHmac } from 'node:crypto';
 
-import { afterAll, describe, test, vi } from 'vitest';
+import { applyD1Migrations } from 'cloudflare:test';
+import { env } from 'cloudflare:workers';
+import { afterAll, beforeAll, describe, test, vi } from 'vitest';
 
 import {
   ALLOWED_ORIGIN,
+  ANSWERED,
   CONVERSATION,
   CONVERSATION_SIGNING_KEY,
+  DATABASE,
   SIGNING_KEY,
+  WITH_GATEWAY,
   allowOrigin,
+  ask,
+  assistant,
   b64url,
   call,
+  chat,
+  chatBody,
+  cidOf,
   english,
   expect,
+  fields,
   header,
   message,
+  mintConversationKey,
   mintToken,
+  readBlocks,
   refused,
   same,
+  seen,
   turkish,
+  turn,
   upstream,
+  user,
 } from './harness.mts';
-import type { Called } from './harness.mts';
+import type { Called, Message } from './harness.mts';
 
 /** What a conversation key carries (src/session/conversation.ts), read back out of it. */
 interface Payload {
@@ -71,10 +90,29 @@ const partsOf = (key: string) => {
   return { encoded, signature, payload: JSON.parse(Buffer.from(encoded, 'base64url').toString()) as Payload };
 };
 
-const signedWith = (text: string, secret: string) => b64url(createHmac('sha256', secret).update(text).digest());
+const signedWith = (text: string, secret: string) =>
+  b64url(createHmac('sha256', secret).update(text).digest());
 
 /** A key asked for with a fresh, valid session, from the site. */
 const issue = () => call(CONVERSATION, { token: mintToken(), origin: ALLOWED_ORIGIN });
+
+/** One turn of a conversation under a key, with a gateway to answer it. */
+const under = (key: string, messages: Message[]) =>
+  turn(messages, { extra: { conversation: key }, bindings: WITH_GATEWAY });
+
+// The chain's first link and the links after it, written out again from
+// src/integrity/chain.ts.
+const sha256 = (text: string) => createHash('sha256').update(text).digest('hex');
+const normalize = (text: string) => text.replace(/\r\n/g, '\n').replace(/\r/g, '\n').normalize('NFC');
+const chainedFrom = (cid: string, messages: Message[]) =>
+  messages.reduce(
+    (link, m) => sha256(JSON.stringify({ previous: link, role: m.role, content: normalize(m.content) })),
+    sha256(JSON.stringify({ conversation: cid })),
+  );
+
+beforeAll(async () => {
+  await applyD1Migrations(DATABASE, env.TEST_MIGRATIONS);
+});
 
 // A call to an address the harness does not answer was refused where it was
 // made. Here it also fails the run, whatever the tests made of it.
@@ -146,7 +184,7 @@ describe('2. The key — its fields, its secret and its purpose', () => {
   test('a key is signed neither with the session secret nor without its purpose', async () => {
     const { encoded, signature } = partsOf(keyOf(await issue()));
     expect(CONVERSATION_SIGNING_KEY !== SIGNING_KEY, 'the run was given one secret for both');
-    expect(signature !== signedWith(`conversation.${encoded}`, SIGNING_KEY), 'signed with the session secret');
+    expect(signature !== signedWith(`conversation.${encoded}`, SIGNING_KEY), 'the session secret');
     expect(signature !== signedWith(encoded, CONVERSATION_SIGNING_KEY), 'signed without its purpose');
   });
 
@@ -160,5 +198,78 @@ describe('2. The key — its fields, its secret and its purpose', () => {
     } finally {
       clock.mockRestore();
     }
+  });
+});
+
+describe('3. The chain starts from the key — a conversation is its key and its words', () => {
+  test('a message with no key, or with a key that is not text, is 400 and names the field', async () => {
+    for (const conversation of [undefined, 7, '']) {
+      const r = await chat(chatBody([user(ask('Anahtarsız'))], { conversation }));
+      refused(r, 400, 'VALIDATION_ERROR');
+      same(fields(r), 'conversation', `fields for ${String(conversation)}`);
+    }
+  });
+
+  test('a key the worker did not issue is refused like a forged history', async () => {
+    const [payload, signature] = mintConversationKey().split('.');
+    const others = {
+      'signed with the session secret': mintConversationKey({}, SIGNING_KEY),
+      'signed without its purpose': mintConversationKey({}, CONVERSATION_SIGNING_KEY, ''),
+      'a session token': mintToken(),
+      'a payload with no conversation id': mintConversationKey({ cid: undefined }),
+      'a conversation id that is not a UUID': mintConversationKey({ cid: 'conversation-1' }),
+      'another payload under a valid signature': `${b64url(
+        JSON.stringify({ cid: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', iat: 1 }),
+      )}.${signature}`,
+      'a signature cut short': `${payload}.${signature.slice(0, 8)}`,
+      'a word': 'anahtar',
+    };
+    const before = upstream.modelRequests.length;
+    for (const [what, key] of Object.entries(others)) {
+      const r = await under(key, [user(ask('Yabancı anahtar'))]);
+      refused(r, 409, 'INTEGRITY_VIOLATION');
+      turkish(message(r));
+      same(upstream.modelRequests.length, before, `model requests after ${what}`);
+    }
+  });
+
+  const opening = ask('Anahtarla açılan');
+  const key = mintConversationKey({ iat: 1_600_000_000 });
+  let answer = '';
+
+  test('a conversation goes on under its key, past the session and the second it began in', async () => {
+    const first = await under(key, [user(opening)]);
+    expect(ANSWERED.test(first.names), seen(first));
+    answer = first.answer;
+    const next = await under(key, [user(opening), assistant(answer), user(ask('Anahtarla devam'))]);
+    expect(ANSWERED.test(next.names), seen(next));
+  });
+
+  test('the hash on record starts from the key', async () => {
+    const blocks = await readBlocks();
+    const opened = blocks.find((b) => b.user_message === opening);
+    expect(opened !== undefined, 'the opening turn is not on record');
+    same(opened.context_hash, chainedFrom(cidOf(key), [user(opening), assistant(answer)]), 'context_hash');
+  });
+
+  test('the same words under another key are not that conversation, and the model is not asked', async () => {
+    const before = upstream.modelRequests.length;
+    const history = [user(opening), assistant(answer), user(ask('Başka anahtar'))];
+    const r = await under(mintConversationKey(), history);
+    refused(r, 409, 'INTEGRITY_VIOLATION');
+    same(upstream.modelRequests.length, before, 'model requests');
+  });
+
+  test('two conversations in the same words are two chains, and both are on record', async () => {
+    const words = 'Aynı sözlerle iki sohbet';
+    const keys = [mintConversationKey(), mintConversationKey()];
+    for (const each of keys) {
+      const r = await under(each, [user(words)]);
+      expect(ANSWERED.test(r.names), seen(r));
+    }
+    const recorded = (await readBlocks()).filter((b) => b.user_message === words);
+    same(recorded.length, 2, 'blocks');
+    expect(recorded[0].context_hash !== recorded[1].context_hash, 'one context_hash for both');
+    expect(recorded[0].chain_id !== recorded[1].chain_id, 'one chain for both');
   });
 });

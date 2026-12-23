@@ -10,7 +10,7 @@
  * option) any later version. See <https://www.gnu.org/licenses/>.
  */
 
-import { canonicalizeMessages, normalizeMessages, normalizeText } from './normalize';
+import { normalizeMessages, normalizeText } from './normalize';
 import type { ChainAnchor, ChatMessage, ConversationBlock, Env } from '../types';
 
 /**
@@ -22,6 +22,10 @@ import type { ChainAnchor, ChatMessage, ConversationBlock, Env } from '../types'
  *  - Genesis = exactly 1 message → fresh chain_id (32 random bytes hex).
  *  - Continuation → drop the trailing user message, hash the prior
  *    context, look up D1 `context_hash` (UNIQUE); missing ⇒ violation.
+ *  - The context hash starts from the conversation's key: its first link is
+ *    the key's conversation id, and every message is hashed onto the link
+ *    before it. A history replayed under another key, or under none, reaches
+ *    another hash. The key itself is never stored.
  *  - Genesis prev_hash: ZERO_HASH inside the hash input, NULL in D1.
  *  - created_at: Date.now() (epoch milliseconds).
  */
@@ -35,11 +39,18 @@ async function sha256Hex(input: string): Promise<string> {
 }
 
 /**
- * Hash of a full conversation context (the continuation lookup key).
- * @example const contextHash = await hashContext(priorMessages);
+ * Hash of a full conversation context (the continuation lookup key), chained
+ * from the conversation's key. Explicit field order in every link: the first
+ * is {conversation}, each next one {previous, role, content}, the content in
+ * normal form (NFC, LF).
+ * @example const contextHash = await hashContext(conversation.cid, priorMessages);
  */
-export async function hashContext(messages: ChatMessage[]): Promise<string> {
-	return sha256Hex(canonicalizeMessages(normalizeMessages(messages)));
+export async function hashContext(cid: string, messages: ChatMessage[]): Promise<string> {
+	let link = await sha256Hex(JSON.stringify({ conversation: cid }));
+	for (const message of normalizeMessages(messages)) {
+		link = await sha256Hex(JSON.stringify({ previous: link, role: message.role, content: message.content }));
+	}
+	return link;
 }
 
 /**
@@ -74,9 +85,9 @@ type IntegrityCheck =
 /**
  * Classify and verify the client-sent history against D1. The caller has
  * already validated that the last message is a user turn.
- * @example const check = await verifyHistory(env, request.messages);
+ * @example const check = await verifyHistory(env, request.messages, conversation.cid);
  */
-export async function verifyHistory(env: Env, messages: ChatMessage[]): Promise<IntegrityCheck> {
+export async function verifyHistory(env: Env, messages: ChatMessage[], cid: string): Promise<IntegrityCheck> {
 	// Genesis — a single user message anchors a brand new chain.
 	if (messages.length === 1) {
 		const chainId = [...crypto.getRandomValues(new Uint8Array(32))]
@@ -88,7 +99,7 @@ export async function verifyHistory(env: Env, messages: ChatMessage[]): Promise<
 	// Continuation — the prior context (everything before the new user
 	// message) must already be anchored in D1.
 	const priorMessages = messages.slice(0, -1);
-	const priorContextHash = await hashContext(priorMessages);
+	const priorContextHash = await hashContext(cid, priorMessages);
 
 	const anchor = await env.AI_LOGS_DB.prepare(
 		'SELECT chain_id, block_hash, block_index FROM conversation_logs WHERE context_hash = ?',

@@ -39,6 +39,8 @@ export interface Translations {
 		conversationFull: string;
 		agentUnavailable: string;
 		integrityViolation: string;
+		conversationMissing: string;
+		conversationKeyInvalid: string;
 		apiError: string;
 		emptyResponse: string;
 	};
@@ -64,6 +66,8 @@ const tr: Translations = {
 		conversationFull: 'Bu konuşma uzunluk sınırına ulaştı. Yeni bir konuşma başlatarak devam edebilirsiniz.',
 		agentUnavailable: 'Ajan şu anda yanıt veremiyor. Daha sonra yeni bir konuşma başlatarak tekrar deneyebilirsiniz.',
 		integrityViolation: 'Sohbet geçmişi doğrulanamadı. Lütfen yeni bir sohbet başlatın.',
+		conversationMissing: 'conversation alanı bir konuşma anahtarı taşımalıdır.',
+		conversationKeyInvalid: 'Sohbetin anahtarı doğrulanamadı. Lütfen yeni bir sohbet başlatın.',
 		apiError: 'Yanıt üretilirken bir hata oluştu. Lütfen tekrar deneyin.',
 		emptyResponse: 'Üzgünüm, bir yanıt üretemedim. Lütfen sorunuzu farklı bir şekilde sormayı deneyin.',
 	},
@@ -89,6 +93,8 @@ const en: Translations = {
 		conversationFull: 'This conversation has reached its length limit. Start a new conversation to carry on.',
 		agentUnavailable: 'The agent cannot answer right now. You can start a new conversation and try again later.',
 		integrityViolation: 'The conversation history could not be verified. Please start a new chat.',
+		conversationMissing: 'The conversation field must carry a conversation key.',
+		conversationKeyInvalid: 'The key of the conversation could not be verified. Please start a new chat.',
 		apiError: 'An error occurred while generating the response. Please try again.',
 		emptyResponse: "I'm sorry, I couldn't generate a response. Please try rephrasing your question.",
 	},

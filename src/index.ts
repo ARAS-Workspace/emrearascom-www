@@ -45,7 +45,7 @@ import {
 	verifyHistory,
 } from './integrity/chain';
 import { getLlmsContext } from './llms/context';
-import { issueConversationKey } from './session/conversation';
+import { issueConversationKey, verifyConversationKey } from './session/conversation';
 import { issueSessionToken, verifySessionToken } from './session/token';
 import { validateChatRequest } from './validation/request';
 import { verifyTurnstileToken } from './session/turnstile';
@@ -282,14 +282,23 @@ async function handleChat(request: Request, env: Env): Promise<Response> {
 		});
 	}
 
-	// 3. Integrity — the client-sent history must anchor in D1
-	const integrity = await verifyHistory(env, validation.request.messages);
+	// 3. The conversation key — issued by this worker, or the history it opens
+	// is not one the worker can vouch for. A key it did not issue is answered
+	// as a forged history is: the conversation ends and a new one is started.
+	const conversation = await verifyConversationKey(validation.request.conversation, env.CONVERSATION_SIGNING_KEY);
+	if (conversation === null) {
+		logWarn('conversation_key_invalid');
+		return errorResponse(request, env, 'INTEGRITY_VIOLATION', tl.errors.conversationKeyInvalid, 409);
+	}
+
+	// 4. Integrity — the client-sent history must anchor in D1, under its key
+	const integrity = await verifyHistory(env, validation.request.messages, conversation.cid);
 	if (integrity.kind === 'violation') {
 		logWarn('integrity_violation');
 		return errorResponse(request, env, 'INTEGRITY_VIOLATION', tl.errors.integrityViolation, 409);
 	}
 
-	// 4. Upstream configuration. The gateway holds the spend limit, the rate
+	// 5. Upstream configuration. The gateway holds the spend limit, the rate
 	// limit and the provider key, so a worker that cannot reach it has no
 	// ceiling to fall back on — better to refuse the turn than to answer it
 	// unbounded. Misconfiguration is an operator error, so it reads as the
@@ -308,7 +317,7 @@ async function handleChat(request: Request, env: Env): Promise<Response> {
 		return errorResponse(request, env, 'AGENT_UNAVAILABLE', tl.errors.agentUnavailable, 503);
 	}
 
-	// 5. Fresh site context (fetched per message, outside the chain)
+	// 6. Fresh site context (fetched per message, outside the chain)
 	let llmsContext: string;
 	try {
 		llmsContext = await getLlmsContext(env, validation.locale);
@@ -317,7 +326,7 @@ async function handleChat(request: Request, env: Env): Promise<Response> {
 		return errorResponse(request, env, 'API_ERROR', tl.errors.apiError, 503);
 	}
 
-	// 6. Claude stream → SSE. The D1 block is written and AWAITED before
+	// 7. Claude stream → SSE. The D1 block is written and AWAITED before
 	// the `done` event so the next message can anchor immediately.
 	const messages = validation.request.messages;
 	const startedAt = Date.now();
@@ -398,7 +407,7 @@ async function handleChat(request: Request, env: Env): Promise<Response> {
 				}),
 				prev_hash: prevHash,
 				block_index: blockIndex,
-				context_hash: await hashContextOf(fullContext),
+				context_hash: await hashContextOf(conversation.cid, fullContext),
 				user_message: messages[messages.length - 1].content,
 				assistant_response: assistantResponse,
 				locale: validation.locale,

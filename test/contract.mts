@@ -67,6 +67,7 @@ import {
   ANSWERED,
   CHAT,
   CONTEXT,
+  CONVERSATION_ID,
   DATABASE,
   DEV_ORIGIN,
   FAKE_MODEL,
@@ -125,11 +126,15 @@ function chatBodyOfSize(bytes: number): string {
 }
 
 // The chain's arithmetic, written out again from src/integrity/: text is
-// stored as it was sent and hashed in normal form (NFC, LF).
+// stored as it was sent and hashed in normal form (NFC, LF), and the context
+// hash starts from the conversation's key.
 const sha256 = (text: string) => createHash('sha256').update(text).digest('hex');
 const normalize = (text: string) => text.replace(/\r\n/g, '\n').replace(/\r/g, '\n').normalize('NFC');
-const contextHash = (messages: Message[]) =>
-  sha256(JSON.stringify(messages.map((m) => ({ role: m.role, content: normalize(m.content) }))));
+const contextHash = (messages: Message[], cid = CONVERSATION_ID) =>
+  messages.reduce(
+    (link, m) => sha256(JSON.stringify({ previous: link, role: m.role, content: normalize(m.content) })),
+    sha256(JSON.stringify({ conversation: cid })),
+  );
 const blockHash = (block: Block) =>
   sha256(
     JSON.stringify({
@@ -342,7 +347,7 @@ describe('3. Session gate — a signed token or 401, before anything is read', (
   });
 
   test('a signed payload of the wrong shape is 401', async () => {
-    refused(await call(CHAT, { token: mintToken({ iat: 'yesterday' }), body: hello }), 401, 'SESSION_INVALID');
+    refused(await call(CHAT, { token: mintToken({ iat: 'x' }), body: hello }), 401, 'SESSION_INVALID');
   });
 
   test('the refusal is Turkish by default and English with ?locale=en', async () => {

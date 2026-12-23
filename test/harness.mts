@@ -439,6 +439,27 @@ export function b64url(value: string | Buffer): string {
  * Written out again here rather than imported, so a change to the wire format
  * shows up as a failure instead of travelling along silently.
  */
+export function mintConversationKey(
+  payload: Record<string, unknown> = {},
+  key: string = CONVERSATION_SIGNING_KEY,
+  purpose = 'conversation.',
+): string {
+  const now = Math.floor(Date.now() / 1000);
+  const encoded = b64url(JSON.stringify({ cid: randomUUID(), iat: now, ...payload }));
+  return `${encoded}.${b64url(createHmac('sha256', key).update(purpose + encoded).digest())}`;
+}
+
+/** The conversation id a key carries, read back out of it. */
+export const cidOf = (key: string) =>
+  (JSON.parse(Buffer.from(key.split('.')[0], 'base64url').toString()) as { cid: string }).cid;
+
+/**
+ * The conversation key a chat body carries unless a test names another. One
+ * for the whole file: the histories a suite replays anchor under it.
+ */
+export const CONVERSATION_KEY = mintConversationKey();
+export const CONVERSATION_ID = cidOf(CONVERSATION_KEY);
+
 export function mintToken(payload: Record<string, unknown> = {}, key: string = SIGNING_KEY): string {
   const now = Math.floor(Date.now() / 1000);
   const encoded = b64url(JSON.stringify({ iat: now, exp: now + 600, ...payload }));
@@ -542,7 +563,7 @@ export const user = (content: string): Message => ({ role: 'user', content });
 export const assistant = (content: string): Message => ({ role: 'assistant', content });
 /** `messages` is whatever a test wants to send, the malformed included. */
 export const chatBody = (messages: unknown[], extra: Record<string, unknown> = {}) =>
-  JSON.stringify({ messages, ...extra });
+  JSON.stringify({ conversation: CONVERSATION_KEY, messages, ...extra });
 
 /** A first message, well formed. */
 export const hello = chatBody([user('Merhaba')]);

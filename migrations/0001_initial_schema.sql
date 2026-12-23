@@ -55,9 +55,10 @@ CREATE TABLE IF NOT EXISTS conversation_logs (
   prev_hash           TEXT,              -- previous block_hash; NULL on the first turn
   block_index         INTEGER NOT NULL,  -- 0-based depth along a branch, NOT unique in a chain
 
-  -- Continuation key: SHA-256 of the conversation INCLUDING this turn — the
-  -- value the next turn's prior context hashes to. Re-deriving it from a stored
-  -- row means normalizing the text fields (NFC, LF) first; D1 keeps them raw.
+  -- Continuation key: a SHA-256 chain over the conversation INCLUDING this
+  -- turn, started from the conversation's key (src/integrity/chain.ts) — the
+  -- value the next turn's prior context hashes to. The key is not stored, so
+  -- this column is not re-derived from the rows; block_hash is.
   context_hash        TEXT NOT NULL,
 
   -- The turn itself.

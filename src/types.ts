@@ -69,6 +69,8 @@ export interface ChatMessage {
  */
 export interface ChatRequest {
 	messages: ChatMessage[];
+	/** The conversation key the client keeps beside the conversation (POST /api/v1/conversation). */
+	conversation: string;
 }
 
 // ============================================================================

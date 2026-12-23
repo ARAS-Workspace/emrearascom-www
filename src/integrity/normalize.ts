@@ -36,13 +36,3 @@ export function normalizeText(text: string): string {
 export function normalizeMessages(messages: ChatMessage[]): ChatMessage[] {
 	return messages.map((message) => ({ role: message.role, content: normalizeText(message.content) }));
 }
-
-/**
- * Canonical serialization with EXPLICIT field order — never rely on
- * dynamic object key order. Arrays of messages serialize as a JSON array
- * of two-field objects, always role before content.
- * @example const payload = canonicalizeMessages(normalizeMessages(messages));
- */
-export function canonicalizeMessages(messages: ChatMessage[]): string {
-	return JSON.stringify(messages.map((message) => ({ role: message.role, content: message.content })));
-}

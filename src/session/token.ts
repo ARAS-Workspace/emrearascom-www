@@ -30,7 +30,7 @@ export function base64urlEncode(bytes: Uint8Array): string {
 	return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
-function base64urlDecode(value: string): Uint8Array | null {
+export function base64urlDecode(value: string): Uint8Array | null {
 	try {
 		const base64 = value.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (value.length % 4)) % 4);
 		const binary = atob(base64);
