@@ -31,9 +31,9 @@ This is why every decision in the system's design answers two questions:
 
 The system consists of five layers. Each layer has a single job, and none of them takes over another's:
 
-- **Chat Interface** ([ai-chat](https://github.com/ARAS-Workspace/emrearascom-www/tree/372b44e4940024942cca8d985f36b2efea5b315b/src/shared/components/ai-chat)). Built on the chat component of the **IBM Carbon** design system and runs entirely in your browser.
+- **Chat Interface** ([ai-chat](https://github.com/ARAS-Workspace/www-framework/tree/0a308af8f84a8fe2fe42e5b0f6c2368d877dd4e1/ai-chat)). Built on the chat component of the **IBM Carbon** design system and runs entirely in your browser.
 - **Cloudflare Turnstile**. Performs a single human verification per session. In return the **Worker** gives you a short-lived, signed session key; every later message arrives with it. Security and user experience are fairly balanced here; that balance is the real lesson to take from this adaptation.
-- **Worker** ([workers/ai-worker](https://github.com/ARAS-Workspace/emrearascom-www/tree/372b44e4940024942cca8d985f36b2efea5b315b/workers/ai-worker)). The backbone of the system. It validates the session, checks the message, verifies the conversation chain, streams the answer to you and writes the turn to the record.
+- **Worker** ([workers/ai-worker](https://github.com/ARAS-Workspace/emrearascom-www/tree/38fe1903f10bb0991cb5d85bf152c4bd742fd512)). The backbone of the system. It validates the session, issues and verifies the conversation's key, checks the message, verifies the conversation chain, streams the answer to you and writes the turn to the record.
 - **AI Gateway**. The **Cloudflare** layer standing between the **Worker** and the model. The model key is stored only here and attached to the request on its way out. Spending ceilings, the rate limit and the content protections also operate here.
 - **D1**. The database where the conversation records live. Every turn is written here as a block of the chain I will describe in the next section.
 
@@ -41,13 +41,14 @@ The system consists of five layers. Each layer has a single job, and none of the
 
 The road from the moment you press send to the last word of the answer is this:
 
-1. Your message reaches the **Worker** together with your session key.
-2. The **Worker** verifies the key's signature and expiry. If the key is missing or expired, the conversation returns to a fresh verification.
-3. The message is checked: its size and shape must be within limits.
-4. The digest of your conversation history is compared against the chain on the server. If the history has been tampered with, the request is rejected before the model is ever involved.
-5. The request passes through the **AI Gateway**. Content protections and spending ceilings are applied here, and the secret model key is attached here.
-6. **Claude** starts producing the answer, and it streams into your browser word by word.
-7. When the answer completes, the turn is appended to the conversation chain as a new block. The record closes only after that write has finished.
+1. Before the first message of a conversation, the chat asks the **Worker** for a signed key that belongs to that conversation alone, and keeps it in your browser beside the conversation.
+2. Your message reaches the **Worker** together with your session key and the conversation's key.
+3. The **Worker** verifies the session key's signature and expiry. If the key is missing or expired, the conversation returns to a fresh verification.
+4. The message is checked: its size and shape must be within limits.
+5. The **Worker** verifies from its signature that it issued the conversation's key. Then the digest of your conversation history, started from the key, is compared against the chain on the server. If the key or the history does not hold, the request is rejected before the model is ever involved.
+6. The request passes through the **AI Gateway**. Content protections and spending ceilings are applied here, and the secret model key is attached here.
+7. **Claude** starts producing the answer, and it streams into your browser word by word.
+8. When the answer completes, the turn is appended to the conversation chain as a new block. The record closes only after that write has finished.
 
 ```mermaid
 sequenceDiagram
@@ -56,7 +57,9 @@ sequenceDiagram
   participant G as AI Gateway
   participant C as Claude
   participant D as D1
-  V->>W: Message + Session Key
+  V->>W: Conversation Key Request
+  W-->>V: Signed Conversation Key
+  V->>W: Message + Session and Conversation Key
   W->>W: Validation and Chain Check
   W->>G: Request (No Key)
   G->>G: Protections and Ceilings
@@ -70,17 +73,17 @@ sequenceDiagram
 
 To me, this is the most interesting part of the system. Every conversation you have with the agent is recorded; I state this openly on the [Privacy Notice](/privacy) page.
 
-This structure records conversations whole and separated per session, without keeping any value on the front end that would create an additional, manipulable surface.
+This structure records conversations whole and separated per conversation. The only additional value kept on the front end is the conversation's key. Since only the **Worker** can sign it, altering it gains nothing.
 
 What makes this possible is the way the records are linked together. Every turn is a block, and every block carries three digests:
 
 - **block\_hash**. The SHA-256 digest of the block's entire content.
 - **prev\_hash**. The digest of the previous block. This is the link that forms the chain.
-- **context\_hash**. The digest of the conversation context up to that point. This is a conversation's identity and continuity.
+- **context\_hash**. A chained digest that starts from the conversation's key and takes in every message up to that point, in order. This is a conversation's identity and continuity.
 
 If a block's content is changed later, its digest no longer matches the stored value and the link of every block after it breaks. The change cannot be hidden, only made visible. That is exactly the record's value: it is proof that the conversation happened that day, in that form, and proof that conversations are systematically separated from one another.
 
-This design has two pleasant side effects. First, the continuity of a conversation is decided neither by a cookie nor by your IP address; it is decided by the digest of the context. When you change networks, for example while your phone wanders between cell towers, the conversation continues uninterrupted. Second, arriving with a fabricated history achieves nothing: a context with no counterpart in the chain is rejected before the model is ever involved, and not a single token is spent.
+This design has two pleasant side effects. First, the continuity of a conversation is decided neither by a cookie nor by your IP address; it is decided by the conversation's key and the digest of the context. When you change networks, for example while your phone wanders between cell towers, the conversation continues uninterrupted. Second, arriving with a fabricated history achieves nothing: a context with no counterpart in the chain is rejected before the model is ever involved, and not a single token is spent. Knowing the text of a conversation is not enough either: without its key the chain does not hold.
 
 If you continue the same conversation from two tabs, the chain branches. The record is therefore not a flat list but a tree, and it is read by following the `prev_hash` trail rather than a sequence number. The tool that performs this verification also lives in the open source repository: [tools/ai-dashboard](https://github.com/ARAS-Workspace/emrearascom-www/tree/372b44e4940024942cca8d985f36b2efea5b315b/tools/ai-dashboard) re-hashes every block, compares it against the stored value and then presents the messages in a readable interface.
 

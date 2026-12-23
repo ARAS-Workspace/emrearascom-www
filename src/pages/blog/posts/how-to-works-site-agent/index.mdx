@@ -19,9 +19,9 @@ Bu yüzden sistemin tasarımındaki her karar iki sorunun cevabıdır:
 
 Sistem beş katmandan oluşur. Her katmanın tek bir işi vardır ve hiçbiri diğerinin işini üstlenmez:
 
-- **Sohbet Arayüzü** ([ai-chat](https://github.com/ARAS-Workspace/emrearascom-www/tree/372b44e4940024942cca8d985f36b2efea5b315b/src/shared/components/ai-chat)). **IBM Carbon** tasarım sisteminin sohbet bileşeni üzerine kuruludur ve tamamen tarayıcınızda çalışır.
+- **Sohbet Arayüzü** ([ai-chat](https://github.com/ARAS-Workspace/www-framework/tree/0a308af8f84a8fe2fe42e5b0f6c2368d877dd4e1/ai-chat)). **IBM Carbon** tasarım sisteminin sohbet bileşeni üzerine kuruludur ve tamamen tarayıcınızda çalışır.
 - **Cloudflare Turnstile**. Oturum başına tek insan doğrulaması yapar. Karşılığında **Worker** size kısa ömürlü, imzalı bir oturum anahtarı verir; sonraki her mesaj bu anahtarla gelir. Burada güvenlik ile kullanıcı deneyimi adil bir şekilde dengelenmiştir; bu uyarlamadan çıkarılacak asıl ders de budur.
-- **Worker** ([workers/ai-worker](https://github.com/ARAS-Workspace/emrearascom-www/tree/372b44e4940024942cca8d985f36b2efea5b315b/workers/ai-worker)). Sistemin omurgasıdır. Oturumu doğrular, mesajı sınar, konuşma zincirini kontrol eder, cevabı size akıtır ve turu kayda geçirir.
+- **Worker** ([workers/ai-worker](https://github.com/ARAS-Workspace/emrearascom-www/tree/38fe1903f10bb0991cb5d85bf152c4bd742fd512)). Sistemin omurgasıdır. Oturumu doğrular, konuşmanın anahtarını verir ve doğrular, mesajı sınar, konuşma zincirini kontrol eder, cevabı size akıtır ve turu kayda geçirir.
 - **AI Gateway**. **Worker** ile model arasında duran **Cloudflare** katmanıdır. Model anahtarı yalnızca burada saklanır ve isteğe çıkış anında eklenir. Harcama tavanları, hız sınırı ve içerik korumaları da burada işler.
 - **D1**. Konuşma kayıtlarının durduğu veritabanıdır. Her tur, bir sonraki bölümde anlatacağım zincirin bir bloğu olarak buraya yazılır.
 
@@ -29,13 +29,14 @@ Sistem beş katmandan oluşur. Her katmanın tek bir işi vardır ve hiçbiri di
 
 Gönder düğmesine bastığınız andan cevabın son kelimesine kadar olan yol şudur:
 
-1. Mesajınız, oturum anahtarınızla birlikte **Worker**'a ulaşır.
-2. **Worker** anahtarın imzasını ve süresini doğrular. Anahtar yoksa veya süresi geçmişse konuşma yeni bir doğrulamaya döner.
-3. Mesaj sınanır: boyutu ve biçimi sınırlar içinde olmalıdır.
-4. Konuşma geçmişinizin özeti, sunucudaki zincirle karşılaştırılır. Geçmiş oynanmışsa istek daha model devreye girmeden reddedilir.
-5. İstek **AI Gateway** üzerinden geçer. İçerik korumaları ve harcama tavanları burada uygulanır, gizli model anahtarı isteğe burada eklenir.
-6. **Claude** cevabı üretmeye başlar ve cevap tarayıcınıza kelime kelime akar.
-7. Cevap tamamlanınca tur, konuşma zincirine yeni bir blok olarak eklenir. Kayıt ancak bu yazma işlemi bittikten sonra kapanır.
+1. Konuşmanın ilk mesajından önce sohbet, **Worker**'dan yalnız o konuşmaya ait, imzalı bir anahtar alır ve onu tarayıcınızda konuşmanın yanında saklar.
+2. Mesajınız, oturum anahtarınız ve konuşmanın anahtarıyla birlikte **Worker**'a ulaşır.
+3. **Worker** oturum anahtarının imzasını ve süresini doğrular. Anahtar yoksa veya süresi geçmişse konuşma yeni bir doğrulamaya döner.
+4. Mesaj sınanır: boyutu ve biçimi sınırlar içinde olmalıdır.
+5. **Worker** konuşmanın anahtarını kendisinin verdiğini imzasından doğrular. Ardından konuşma geçmişinizin anahtardan başlayan özeti, sunucudaki zincirle karşılaştırılır. Anahtar ya da geçmiş tutmazsa istek daha model devreye girmeden reddedilir.
+6. İstek **AI Gateway** üzerinden geçer. İçerik korumaları ve harcama tavanları burada uygulanır, gizli model anahtarı isteğe burada eklenir.
+7. **Claude** cevabı üretmeye başlar ve cevap tarayıcınıza kelime kelime akar.
+8. Cevap tamamlanınca tur, konuşma zincirine yeni bir blok olarak eklenir. Kayıt ancak bu yazma işlemi bittikten sonra kapanır.
 
 <Mermaid
   chart={`sequenceDiagram
@@ -44,7 +45,9 @@ Gönder düğmesine bastığınız andan cevabın son kelimesine kadar olan yol 
     participant G as AI Gateway
     participant C as Claude
     participant D as D1
-    V->>W: Mesaj + Oturum Anahtarı
+    V->>W: Konuşma Anahtarı İsteği
+    W-->>V: İmzalı Konuşma Anahtarı
+    V->>W: Mesaj + Oturum ve Konuşma Anahtarı
     W->>W: Doğrulama ve Zincir Kontrolü
     W->>G: İstek (Anahtarsız)
     G->>G: Korumalar ve Tavanlar
@@ -58,17 +61,17 @@ Gönder düğmesine bastığınız andan cevabın son kelimesine kadar olan yol 
 
 Sistemin bence en ilginç parçası burasıdır. Ajanla yaptığınız her konuşma kaydedilir; bunu [Gizlilik Bildirimi](/privacy) sayfasında açıkça yazdım.
 
-Bu yapı, sistemin ön yüzünde ek ve manipüle edilebilir bir yüzey oluşturacak bir değer tutmadan, konuşmaların bütün halinde ve oturum bazında ayrılmış olarak kaydedilmesini sağlar.
+Bu yapı, konuşmaların bütün halinde ve konuşma bazında birbirinden ayrılmış olarak kaydedilmesini sağlar. Ön yüzde tutulan tek ek değer konuşmanın anahtarıdır. Onu yalnız **Worker** imzalayabildiği için değiştirilmesi bir şey kazandırmaz.
 
 Bunu mümkün kılan, kayıtların birbirine bağlanma biçimidir. Her tur bir bloktur ve her blok üç özet taşır:
 
 - **block_hash**. Bloğun tüm içeriğinin SHA-256 özeti.
 - **prev_hash**. Önceki bloğun özeti. Zinciri kuran bağ budur.
-- **context_hash**. O ana kadarki konuşma bağlamının özeti. Bir konuşmanın kimliği ve sürekliliği budur.
+- **context_hash**. Konuşmanın anahtarından başlayan ve o ana kadarki her mesajı sırayla katan zincirleme özet. Bir konuşmanın kimliği ve sürekliliği budur.
 
 Bir bloğun içeriği sonradan değiştirilirse özeti artık saklanan değerle eşleşmez ve ondan sonraki her bloğun bağı kopar. Değişiklik gizlenemez, ancak görünür hale gelir. Kaydın değeri de tam olarak budur: konuşmanın o gün, o haliyle geçtiğinin kanıtı ve konuşmaların birbirinden sistematik olarak ayrıldığının ispatıdır.
 
-Bu tasarımın iki güzel yan etkisi vardır. Birincisi, konuşmanın sürekliliğini ne bir çerez ne de IP adresiniz belirler; bağlamın özeti belirler. Ağ değiştirdiğinizde, örneğin telefonunuz baz istasyonları arasında gezerken, konuşmanız kesintisiz sürer. İkincisi, uydurma bir geçmişle gelmek işe yaramaz: zincirde karşılığı olmayan bir bağlam, daha model devreye girmeden reddedilir ve tek bir token harcanmaz.
+Bu tasarımın iki güzel yan etkisi vardır. Birincisi, konuşmanın sürekliliğini ne bir çerez ne de IP adresiniz belirler; konuşmanın anahtarı ve bağlamın özeti belirler. Ağ değiştirdiğinizde, örneğin telefonunuz baz istasyonları arasında gezerken, konuşmanız kesintisiz sürer. İkincisi, uydurma bir geçmişle gelmek işe yaramaz: zincirde karşılığı olmayan bir bağlam, daha model devreye girmeden reddedilir ve tek bir token harcanmaz. Bir konuşmanın metnini bilmek de yetmez, anahtarı olmadan zincir tutmaz.
 
 Aynı konuşmayı iki sekmeden sürdürürseniz zincir dallanır. Kayıt bu yüzden düz bir liste değil, bir ağaçtır ve okunurken sıra numarasına göre değil, `prev_hash` izi sürülerek okunur. Bu doğrulamayı yapan araç da açık kaynak kod deposunda yer alır: [tools/ai-dashboard](https://github.com/ARAS-Workspace/emrearascom-www/tree/372b44e4940024942cca8d985f36b2efea5b315b/tools/ai-dashboard), her bloğu yeniden hash'leyip saklanan değerle karşılaştırır, ardından mesajları okunabilir bir arayüz üzerinde sunar.
 
