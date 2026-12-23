@@ -15,12 +15,17 @@
 /**
  * emrearas.com AI Worker — Claude-backed site agent (ai-worker.emrearas.com)
  *
+ * Endpoints: POST /api/v1/session (Turnstile → session token), POST
+ * /api/v1/conversation (session → conversation key) and POST /api/v1/chat.
+ *
  * Chat pipeline (order is load-bearing):
  *   CORS/preflight → path/method → session HMAC verify (401) → declared-length
  *   fast path + size-bounded body read (409 when the conversation is full) →
- *   validation (400) → integrity verify (409) → gateway configuration (503 when
- *   it is missing) → llms-full fetch (503 when the site context cannot be read)
- *   → Claude stream → SSE out → D1 insert AWAITED before `done`.
+ *   validation, the conversation key's presence included (400) → conversation
+ *   key signature (409) → integrity verify, the chain started from the key
+ *   (409) → gateway configuration (503 when it is missing) → llms-full fetch
+ *   (503 when the site context cannot be read) → Claude stream → SSE out → D1
+ *   insert AWAITED before `done`.
  *
  * The session check comes before the size checks on purpose: a caller with no
  * session is told that, rather than being told the conversation it never
