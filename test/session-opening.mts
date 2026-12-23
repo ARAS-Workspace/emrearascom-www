@@ -81,7 +81,6 @@ interface Opened {
 
 /** What a token carries (src/session/token.ts), read back out of it. */
 interface Payload {
-  sid: string;
   iat: number;
   exp: number;
 }
@@ -133,8 +132,7 @@ describe('1. A solved challenge — Turnstile is asked, and a token comes back',
     same(parts.length, 2, 'parts');
     const [encoded, signature] = parts;
     const payload = JSON.parse(Buffer.from(encoded, 'base64url').toString()) as Payload;
-    same(Object.keys(payload).sort().join(), 'exp,iat,sid', 'payload fields');
-    expect(/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(payload.sid), `sid ${payload.sid}`);
+    same(Object.keys(payload).sort().join(), 'exp,iat', 'payload fields');
     const whole = Number.isInteger(payload.iat) && Number.isInteger(payload.exp);
     expect(whole, `iat ${payload.iat}, exp ${payload.exp}`);
     const ours = b64url(createHmac('sha256', SIGNING_KEY).update(encoded).digest());

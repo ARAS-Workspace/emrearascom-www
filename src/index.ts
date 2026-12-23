@@ -194,7 +194,7 @@ async function handleSession(request: Request, env: Env): Promise<Response> {
 	}
 
 	const { token, payload } = await issueSessionToken(env.SESSION_SIGNING_KEY);
-	logInfo('session_issued', { sid: payload.sid, exp: payload.exp });
+	logInfo('session_issued', { exp: payload.exp });
 
 	const responseBody: SessionResponse = { token, expiresAt: payload.exp * 1000 };
 	return new Response(JSON.stringify(responseBody, null, 2), {
@@ -252,7 +252,7 @@ async function handleChat(request: Request, env: Env): Promise<Response> {
 	// 3. Integrity — the client-sent history must anchor in D1
 	const integrity = await verifyHistory(env, validation.request.messages);
 	if (integrity.kind === 'violation') {
-		logWarn('integrity_violation', { sid: session.sid });
+		logWarn('integrity_violation');
 		return errorResponse(request, env, 'INTEGRITY_VIOLATION', tl.errors.integrityViolation, 409);
 	}
 
@@ -329,7 +329,7 @@ async function handleChat(request: Request, env: Env): Promise<Response> {
 			if (clientGone) {
 				// The turn is dropped, because an unanswered turn must never enter
 				// the chain. Its cost is the gateway's to record, not ours.
-				logInfo('chat_aborted', { sid: session.sid, streamed: streamedText.length });
+				logInfo('chat_aborted', { streamed: streamedText.length });
 				return;
 			}
 
@@ -342,7 +342,7 @@ async function handleChat(request: Request, env: Env): Promise<Response> {
 			// collide on the UNIQUE index.
 			const assistantResponse = result.text;
 			if (assistantResponse.length === 0) {
-				logWarn('chat_empty_response', { sid: session.sid, model: result.model });
+				logWarn('chat_empty_response', { model: result.model });
 				await write(
 					sseEvent('error', { error: { type: 'API_ERROR', message: tl.errors.emptyResponse }, status: 502 }),
 				);
@@ -388,7 +388,6 @@ async function handleChat(request: Request, env: Env): Promise<Response> {
 				}),
 			);
 			logInfo('chat_completed', {
-				sid: session.sid,
 				chain: chainId.slice(0, 12),
 				block: blockIndex,
 				tokens: result.usage.input_tokens + result.usage.output_tokens,
@@ -396,7 +395,7 @@ async function handleChat(request: Request, env: Env): Promise<Response> {
 		} catch (error) {
 			// Aborted by the client: leave the chain untouched.
 			if (clientGone) {
-				logInfo('chat_aborted', { sid: session.sid, streamed: streamedText.length });
+				logInfo('chat_aborted', { streamed: streamedText.length });
 			} else if (isUpstreamRefusal(error)) {
 				// The gateway's ceiling, reported mid-stream because that is when
 				// it arrives: the response has already been opened as SSE by the
@@ -408,7 +407,6 @@ async function handleChat(request: Request, env: Env): Promise<Response> {
 				// trusted to surface, and if a future version wraps it differently
 				// the log is what shows the refusal arriving as something else.
 				logWarn('upstream_refused', {
-					sid: session.sid,
 					status: (error as { status?: unknown }).status,
 					message: error instanceof Error ? error.message : String(error),
 				});
@@ -419,7 +417,7 @@ async function handleChat(request: Request, env: Env): Promise<Response> {
 					}),
 				);
 			} else {
-				logError('chat_failed', error, { sid: session.sid });
+				logError('chat_failed', error);
 				await write(sseEvent('error', { error: { type: 'API_ERROR', message: tl.errors.apiError }, status: 500 }));
 			}
 		} finally {

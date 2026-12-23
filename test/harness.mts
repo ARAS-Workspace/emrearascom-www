@@ -440,7 +440,7 @@ export function b64url(value: string | Buffer): string {
  */
 export function mintToken(payload: Record<string, unknown> = {}, key: string = SIGNING_KEY): string {
   const now = Math.floor(Date.now() / 1000);
-  const encoded = b64url(JSON.stringify({ sid: randomUUID(), iat: now, exp: now + 600, ...payload }));
+  const encoded = b64url(JSON.stringify({ iat: now, exp: now + 600, ...payload }));
   return `${encoded}.${b64url(createHmac('sha256', key).update(encoded).digest())}`;
 }
 

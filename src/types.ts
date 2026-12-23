@@ -76,8 +76,6 @@ export interface ChatRequest {
 
 /** Signed payload: `base64url(json).base64url(hmac-sha256)`. */
 export interface SessionPayload {
-	/** Session id (UUID) — log correlation only. */
-	sid: string;
 	/** Issued at, Unix epoch seconds. */
 	iat: number;
 	/** Expires at, Unix epoch seconds. */

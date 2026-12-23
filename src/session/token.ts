@@ -60,7 +60,6 @@ async function signPayload(encodedPayload: string, signingKey: string): Promise<
 export async function issueSessionToken(signingKey: string): Promise<{ token: string; payload: SessionPayload }> {
 	const now = Math.floor(Date.now() / 1000);
 	const payload: SessionPayload = {
-		sid: crypto.randomUUID(),
 		iat: now,
 		exp: now + CONFIG.session.ttlSeconds,
 	};
@@ -112,13 +111,13 @@ export async function verifySessionToken(token: string, signingKey: string): Pro
 		return null;
 	}
 
-	const { sid, iat, exp } = parsed as Record<string, unknown>;
-	if (typeof sid !== 'string' || typeof iat !== 'number' || typeof exp !== 'number') {
+	const { iat, exp } = parsed as Record<string, unknown>;
+	if (typeof iat !== 'number' || typeof exp !== 'number') {
 		return null;
 	}
 	if (exp <= Math.floor(Date.now() / 1000)) {
 		return null;
 	}
 
-	return { sid, iat, exp };
+	return { iat, exp };
 }

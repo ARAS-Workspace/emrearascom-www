@@ -54,7 +54,7 @@
  *   npm test -- test/contract.mts -t "3. Session gate"  # one section of the first part
  */
 
-import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 
 import { applyD1Migrations } from 'cloudflare:test';
 import { env } from 'cloudflare:workers';
@@ -325,7 +325,7 @@ describe('3. Session gate — a signed token or 401, before anything is read', (
   test('a payload swapped under a valid signature is 401', async () => {
     const [, signature] = mintToken().split('.');
     const now = Math.floor(Date.now() / 1000);
-    const forged = b64url(JSON.stringify({ sid: randomUUID(), iat: now, exp: now + 86_400 }));
+    const forged = b64url(JSON.stringify({ iat: now, exp: now + 86_400 }));
     refused(await call(CHAT, { token: `${forged}.${signature}`, body: hello }), 401, 'SESSION_INVALID');
   });
 
@@ -342,7 +342,7 @@ describe('3. Session gate — a signed token or 401, before anything is read', (
   });
 
   test('a signed payload of the wrong shape is 401', async () => {
-    refused(await call(CHAT, { token: mintToken({ sid: 42 }), body: hello }), 401, 'SESSION_INVALID');
+    refused(await call(CHAT, { token: mintToken({ iat: 'yesterday' }), body: hello }), 401, 'SESSION_INVALID');
   });
 
   test('the refusal is Turkish by default and English with ?locale=en', async () => {
