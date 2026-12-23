@@ -45,6 +45,7 @@ import {
 	verifyHistory,
 } from './integrity/chain';
 import { getLlmsContext } from './llms/context';
+import { issueConversationKey } from './session/conversation';
 import { issueSessionToken, verifySessionToken } from './session/token';
 import { validateChatRequest } from './validation/request';
 import { verifyTurnstileToken } from './session/turnstile';
@@ -54,7 +55,7 @@ import { errorResponse } from './utils/errors';
 import { logError, logInfo, logWarn } from './utils/logging';
 import { sseEvent, sseHeaders } from './utils/sse';
 import { readOrigin } from './visitor/origin';
-import type { ConversationBlock, Env, SessionResponse } from './types';
+import type { ConversationBlock, ConversationResponse, Env, SessionResponse } from './types';
 
 export default {
 	async fetch(request, env): Promise<Response> {
@@ -67,8 +68,9 @@ export default {
 			const { pathname } = new URL(request.url);
 			const isSession = pathname === CONFIG.endpoints.session;
 			const isChat = pathname === CONFIG.endpoints.chat;
+			const isConversation = pathname === CONFIG.endpoints.conversation;
 
-			if (!isSession && !isChat) {
+			if (!isSession && !isChat && !isConversation) {
 				return errorResponse(request, env, 'NOT_FOUND', t.errors.endpointNotFound, 404);
 			}
 			if (request.method !== 'POST') {
@@ -81,6 +83,9 @@ export default {
 			// the CORS headers that envelope carries, and the error log.
 			if (isSession) {
 				return await handleSession(request, env);
+			}
+			if (isConversation) {
+				return await handleConversation(request, env);
 			}
 			return await handleChat(request, env);
 		} catch (error) {
@@ -200,6 +205,34 @@ async function handleSession(request: Request, env: Env): Promise<Response> {
 	return new Response(JSON.stringify(responseBody, null, 2), {
 		status: 200,
 		headers: { 'Content-Type': 'application/json; charset=utf-8', ...corsHeaders(request, env) },
+	});
+}
+
+/**
+ * POST /api/v1/conversation — session-gated → signed conversation key.
+ * A conversation's integrity chain starts from its key: the client asks for
+ * one before the first message of a conversation and keeps it beside that
+ * conversation. Nothing is read from the body and nothing is stored here — the
+ * signature is what later shows that this worker issued the key. The locale
+ * comes from the query string and only localizes the refusal.
+ */
+async function handleConversation(request: Request, env: Env): Promise<Response> {
+	const locale = parseLocale(new URL(request.url).searchParams.get('locale'));
+	const t = getTranslations(locale);
+
+	const given = request.headers.get('Authorization') ?? '';
+	const holder = given.startsWith('Bearer ') ? await verifySessionToken(given.slice(7), env.SESSION_SIGNING_KEY) : null;
+	if (holder === null) {
+		return errorResponse(request, env, 'SESSION_INVALID', t.errors.sessionInvalid, 401);
+	}
+
+	const { key } = await issueConversationKey(env.CONVERSATION_SIGNING_KEY);
+	logInfo('conversation_issued');
+
+	const responseBody: ConversationResponse = { key };
+	return new Response(JSON.stringify(responseBody, null, 2), {
+		status: 200,
+		headers: { ...corsHeaders(request, env), 'Content-Type': 'application/json; charset=utf-8' },
 	});
 }
 

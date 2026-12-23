@@ -91,6 +91,12 @@
 	 * one go (rotating it just invalidates live sessions; clients re-solve
 	 * the Turnstile challenge and carry on):
 	 *   openssl rand -base64 48 | npx wrangler secret put SESSION_SIGNING_KEY
+	 *
+	 * CONVERSATION_SIGNING_KEY signs the conversation keys a conversation's
+	 * chain starts from. It is a secret of its own so that rotating the session
+	 * key ends sessions and not conversations (rotating this one ends every
+	 * conversation; visitors start a new one):
+	 *   openssl rand -base64 48 | npx wrangler secret put CONVERSATION_SIGNING_KEY
 	 */
 	/**
 	 * Development: use a .dev.vars file (see .dev.vars.example).

@@ -51,6 +51,9 @@ export default defineConfig({
 					TEST_MIGRATIONS: await readD1Migrations(path.join(here, 'migrations')),
 					// Generated for the run: the suite signs its session tokens with it.
 					SESSION_SIGNING_KEY: randomBytes(32).toString('hex'),
+					// Generated for the run as well, and another one: a conversation key
+					// is signed with it.
+					CONVERSATION_SIGNING_KEY: randomBytes(32).toString('hex'),
 					// A placeholder. The only siteverify it is sent to is the one
 					// the suites answer themselves.
 					TURNSTILE_SECRET_KEY: 'suite-turnstile-placeholder',
@@ -76,6 +79,7 @@ export default defineConfig({
 			'test/environment-variants.mts',
 			'test/visitor-origin.mts',
 			'test/site-addresses.mts',
+			'test/conversation-key.mts',
 		],
 		reporters: process.env.GITHUB_ACTIONS ? ['tree', 'github-actions'] : ['tree'],
 	},

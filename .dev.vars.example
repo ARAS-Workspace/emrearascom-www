@@ -27,4 +27,5 @@ CF_AIG_KEY_ALIAS=default
 
 TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
 SESSION_SIGNING_KEY=dev-only-signing-key-change-me
+CONVERSATION_SIGNING_KEY=dev-only-conversation-key-change-me
 ENVIRONMENT=development

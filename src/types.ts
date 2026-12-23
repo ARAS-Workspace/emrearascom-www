@@ -23,6 +23,7 @@ export interface Env {
 	// Secrets
 	TURNSTILE_SECRET_KEY: string;
 	SESSION_SIGNING_KEY: string;
+	CONVERSATION_SIGNING_KEY: string;
 
 	/**
 	 * AI Gateway access token — the only credential this worker holds for
@@ -86,6 +87,18 @@ export interface SessionResponse {
 	token: string;
 	/** Unix epoch milliseconds. */
 	expiresAt: number;
+}
+
+/** Signed payload of a conversation key: `base64url(json).base64url(hmac-sha256)`. */
+export interface ConversationPayload {
+	/** The conversation's id (UUID), drawn by the worker. */
+	cid: string;
+	/** Issued at, Unix epoch seconds. */
+	iat: number;
+}
+
+export interface ConversationResponse {
+	key: string;
 }
 
 // ============================================================================

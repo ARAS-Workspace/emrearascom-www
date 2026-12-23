@@ -22,7 +22,7 @@ import type { SessionPayload } from '../types';
 
 const encoder = new TextEncoder();
 
-function base64urlEncode(bytes: Uint8Array): string {
+export function base64urlEncode(bytes: Uint8Array): string {
 	let binary = '';
 	for (const byte of bytes) {
 		binary += String.fromCharCode(byte);
@@ -47,7 +47,7 @@ async function hmacKey(signingKey: string): Promise<CryptoKey> {
 	]);
 }
 
-async function signPayload(encodedPayload: string, signingKey: string): Promise<Uint8Array> {
+export async function signPayload(encodedPayload: string, signingKey: string): Promise<Uint8Array> {
 	const key = await hmacKey(signingKey);
 	const signature = await crypto.subtle.sign('HMAC', key, encoder.encode(encodedPayload));
 	return new Uint8Array(signature);

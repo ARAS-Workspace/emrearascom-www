@@ -59,6 +59,12 @@ export const CONFIG = {
 		 * @example if (url.pathname === CONFIG.endpoints.chat)
 		 */
 		chat: '/api/v1/chat',
+
+		/**
+		 * Session-gated → signed conversation key, the start of a conversation's chain
+		 * @example if (url.pathname === CONFIG.endpoints.conversation)
+		 */
+		conversation: '/api/v1/conversation',
 	},
 
 	/**

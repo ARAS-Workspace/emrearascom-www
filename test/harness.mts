@@ -43,7 +43,7 @@ const IncomingRequest = Request<unknown, IncomingRequestCfProperties>;
 // endpoints, the limits on what a client may send, what the model is asked
 // for, and the origins that may call. What the contract promises about them
 // is said once, in the first section of contract.mts.
-export const { chat: CHAT, session: SESSION } = CONFIG.endpoints;
+export const { chat: CHAT, session: SESSION, conversation: CONVERSATION } = CONFIG.endpoints;
 export const MAX_BODY_BYTES = CONFIG.validation.maxRequestBodySize;
 export const MAX_MESSAGE_BYTES = CONFIG.validation.maxMessageLength;
 export const MODEL = CONFIG.claude.model;
@@ -157,6 +157,7 @@ export interface Block {
 // WITH_GATEWAY adds a gateway and a site of the suite's own.
 
 export const SIGNING_KEY = env.SESSION_SIGNING_KEY;
+export const CONVERSATION_SIGNING_KEY = env.CONVERSATION_SIGNING_KEY;
 export const DATABASE = env.AI_LOGS_DB;
 
 export const WITHOUT_GATEWAY: Env = env;
