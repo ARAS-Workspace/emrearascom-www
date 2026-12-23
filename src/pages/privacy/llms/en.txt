@@ -107,9 +107,12 @@ that pile up on their own. They exist all the same, and I can read them.
 
 ## What Stays In Your Browser
 
-Your conversation history is held in `localStorage`, on your device only. The
-**new conversation** button in the chat header clears it. The record on the
-server is not affected by that.
+Your conversation history is held in `localStorage`, on your device only. Beside
+it sits the key the worker issued for that conversation. The key carries a
+random conversation id and the moment it was issued, and comes signed by the
+worker. The worker does not record it anywhere. The **new conversation** button
+in the chat header clears the history and the key. The record on the server is
+not affected by that.
 
 The session key is held in memory and is lost when you close the tab; it is never
 written anywhere.
@@ -118,9 +121,10 @@ The language and theme cookies are described above, under the site as a whole.
 
 ## How Conversations Continue
 
-Continuity is decided by a hash of the conversation itself, not by your IP
-address and not by a cookie. That is why changing network does not interrupt a
-conversation.
+Continuity is decided by the conversation's key and a hash of the conversation
+itself, not by your IP address and not by a cookie. The hash chain starts from
+the key, so someone who brings the text of a conversation without its key cannot
+continue it. Changing network does not interrupt a conversation.
 
 ## Third Parties
 
@@ -144,7 +148,9 @@ To ask for your records to be deleted, or with any question:
 
 ## Changes
 
-23 December 2026: The worker no longer writes the session id to its log.
+23 December 2026: The worker no longer writes the session id to its log. Every
+conversation starts from a key the worker issues, kept in your browser beside
+the conversation.
 
 13 December 2026: The IP address is now stored as it is, with the network and
 location Cloudflare reports for it. Until then only a SHA-256 digest of the

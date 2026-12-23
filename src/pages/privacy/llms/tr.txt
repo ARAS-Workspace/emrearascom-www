@@ -105,8 +105,10 @@ kendiliğinden biriken günlüklerdir. Yine de vardır ve bana açıktır.
 ## Tarayıcınızda Kalanlar
 
 Konuşma geçmişiniz `localStorage`'da, yalnızca sizin cihazınızda tutulur.
-Sohbetin üst çubuğundaki **yeni konuşma** düğmesi bunu siler. Sunucudaki kayıt bu
-işlemden etkilenmez.
+Yanında, worker'ın o konuşma için verdiği anahtar durur. Anahtar rastgele bir
+konuşma kimliği ile verildiği anı taşır ve worker'ın imzasıyla gelir. Worker onu
+hiçbir yere kaydetmez. Sohbetin üst çubuğundaki **yeni konuşma** düğmesi geçmişi
+de anahtarı da siler. Sunucudaki kayıt bu işlemden etkilenmez.
 
 Oturum anahtarı bellekte tutulur ve sekmeyi kapattığınızda kaybolur; hiçbir yere
 yazılmaz.
@@ -115,8 +117,10 @@ Dil ve tema çerezleri yukarıda, sitenin geneli anlatılırken yer alır.
 
 ## Konuşmalar Nasıl Sürdürülür
 
-Sürekliliği IP adresiniz veya bir çerez değil, konuşmanın kendisinin hash'i
-belirler. Bu yüzden ağ değiştirdiğinizde konuşma kesilmez.
+Sürekliliği IP adresiniz veya bir çerez değil, konuşmanın anahtarı ve kendisinin
+hash'i belirler. Hash zinciri anahtardan başlar. Bu yüzden konuşmanın metnini
+anahtarı olmadan getiren biri onu sürdüremez. Ağ değiştirdiğinizde ise konuşma
+kesilmez.
 
 ## Üçüncü Taraflar
 
@@ -140,7 +144,9 @@ Kayıtlarınızın silinmesini isterseniz veya sorularınız varsa:
 
 ## Değişiklikler
 
-23 Aralık 2026: Worker günlüğe artık oturum kimliğini yazmıyor.
+23 Aralık 2026: Worker günlüğe artık oturum kimliğini yazmıyor. Her konuşma
+worker'ın verdiği bir anahtarla başlıyor, anahtar tarayıcıda konuşmanın yanında
+tutuluyor.
 
 13 Aralık 2026: IP adresi artık özetlenmeden saklanıyor ve yanına Cloudflare'in
 bildirdiği ağ ve konum bilgisi yazılıyor. O güne kadar adresin yalnızca SHA-256
