@@ -70,6 +70,14 @@ export interface StreamResult {
 	model: string;
 	/** Final figures, for the conversation record. Nothing is metered here. */
 	usage: { input_tokens: number; output_tokens: number };
+	/**
+	 * Why the model stopped. Anything but `end_turn` means the answer is not
+	 * whole: cut at `claude.maxTokens`, declined, or stopped for a reason this
+	 * worker does not expect.
+	 */
+	stopReason: string | null;
+	/** The refusal's category when the model declined (`stop_details`), for the log. */
+	refusalCategory: string | null;
 }
 
 /**
@@ -154,5 +162,7 @@ export async function streamChatCompletion(
 				(message.usage.cache_read_input_tokens ?? 0),
 			output_tokens: message.usage.output_tokens,
 		},
+		stopReason: message.stop_reason,
+		refusalCategory: message.stop_details?.category ?? null,
 	};
 }

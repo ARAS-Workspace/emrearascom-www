@@ -25,7 +25,8 @@
  *   key signature (409) → integrity verify, the chain started from the key
  *   (409) → gateway configuration (503 when it is missing) → llms-full fetch
  *   (503 when the site context cannot be read) → Claude stream → SSE out → D1
- *   insert AWAITED before `done`.
+ *   insert AWAITED before `done`. An answer the model did not finish ends in
+ *   `incomplete` instead and is not inserted.
  *
  * The session check comes before the size checks on purpose: a caller with no
  * session is told that, rather than being told the conversation it never
@@ -377,6 +378,30 @@ async function handleChat(request: Request, env: Env): Promise<Response> {
 				// The turn is dropped, because an unanswered turn must never enter
 				// the chain. Its cost is the gateway's to record, not ours.
 				logInfo('chat_aborted', { streamed: streamedText.length });
+				return;
+			}
+
+			// An answer the model did not finish is not an answer: cut at
+			// `claude.maxTokens`, declined, or stopped for a reason this worker does
+			// not expect. It stays out of the chain, like an abandoned or an empty
+			// turn, and the client is told why in place of `done`, so that it can
+			// leave what streamed on screen without keeping it. This comes before
+			// the empty check: a turn that reached its length before any text is
+			// told as cut short, not as an answer that came out empty.
+			if (result.stopReason !== 'end_turn') {
+				const reason =
+					result.stopReason === 'max_tokens' ? 'length' : result.stopReason === 'refusal' ? 'refusal' : 'other';
+				logWarn('chat_incomplete', {
+					stop_reason: result.stopReason,
+					category: result.refusalCategory,
+					streamed: streamedText.length,
+				});
+				await write(
+					sseEvent('incomplete', {
+						reason,
+						message: reason === 'length' ? tl.errors.answerCutShort : tl.errors.answerIncomplete,
+					}),
+				);
 				return;
 			}
 

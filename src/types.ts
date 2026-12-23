@@ -158,6 +158,21 @@ export interface SseDoneEvent {
 	duration_ms: number;
 }
 
+/**
+ * Sent in place of `done` when the model stopped before its answer was whole:
+ * it ran into `claude.maxTokens` (`length`), it declined to go on (`refusal`),
+ * or it stopped for a reason this worker does not expect (`other`). The turn
+ * is not in the chain. A client may leave what streamed on screen, marked as
+ * stopped, but must not keep it in the conversation it sends back: the next
+ * message would carry a turn the chain does not hold and be refused as a
+ * forged history. `message` is the sentence for the visitor, in the
+ * conversation's language.
+ */
+export interface SseIncompleteEvent {
+	reason: 'length' | 'refusal' | 'other';
+	message: string;
+}
+
 export interface SseErrorEvent {
 	error: {
 		type: ErrorType;

@@ -102,6 +102,8 @@ export interface Turn extends Called {
     duration_ms: number;
   };
   failure: { error: { type: string; message: string }; status: number };
+  /** The `incomplete` event, when the model stopped short of a whole answer. */
+  stopped: { reason: string; message: string };
 }
 
 /** What the worker sent the model, as the fake received it. */
@@ -196,7 +198,10 @@ export const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(r
 // @anthropic-ai/sdk reads); as the site it serves the two context files. It
 // keeps every request it receives, and the first word of the visitor's last
 // message can ask it to misbehave: `[429]`, `[401]`, `[403]`, `[500]`,
-// `[empty]`, `[cut]`, `[stall]`.
+// `[empty]`, `[cut]`, `[stall]`. It stops short of a whole answer on
+// `[length]` and `[spent]` (its length, after some text or before any),
+// `[refusal]` (declined, in the category `cyber`) and `[paused]` (a stop
+// the worker does not expect).
 //
 // The same function answers Turnstile's siteverify, at its own address, but
 // only while a suite has said what it answers (`upstream.turnstile`). The rest
@@ -219,6 +224,13 @@ const UPSTREAM_ERRORS: Record<string, string> = {
   401: 'authentication_error',
   403: 'permission_error',
   500: 'api_error',
+};
+/** How the fake stops when it is asked to stop short of a whole answer. */
+const STOP_REASONS: Record<string, string> = {
+  length: 'max_tokens',
+  spent: 'max_tokens',
+  refusal: 'refusal',
+  paused: 'pause_turn',
 };
 
 /**
@@ -313,7 +325,7 @@ function answerAsModel(record: ModelRequest, signal?: AbortSignal | null): Respo
       const send = (data: Parameters<typeof eventOf>[0]) => controller.enqueue(eventOf(data));
       send({ type: 'message_start', message });
 
-      if (directive !== 'empty') {
+      if (directive !== 'empty' && directive !== 'spent') {
         send({ type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } });
         for (const [index, text] of answerParts(question).entries()) {
           if (directive === 'stall' && index === 1) {
@@ -342,7 +354,10 @@ function answerAsModel(record: ModelRequest, signal?: AbortSignal | null): Respo
         send({ type: 'content_block_stop', index: 0 });
       }
 
-      const delta = { stop_reason: 'end_turn', stop_sequence: null };
+      const stopReason = STOP_REASONS[directive] ?? 'end_turn';
+      const stopDetails =
+        stopReason === 'refusal' ? { type: 'refusal', category: 'cyber', explanation: null } : null;
+      const delta = { stop_reason: stopReason, stop_sequence: null, stop_details: stopDetails };
       send({ type: 'message_delta', delta, usage: { output_tokens: FAKE_OUTPUT_TOKENS } });
       send({ type: 'message_stop' });
       controller.close();
@@ -646,6 +661,7 @@ export async function turn(
     answer: deltas.join(''),
     done: events.find((e) => e.event === 'done')?.data as Turn['done'],
     failure: events.find((e) => e.event === 'error')?.data as Turn['failure'],
+    stopped: events.find((e) => e.event === 'incomplete')?.data as Turn['stopped'],
   };
 }
 

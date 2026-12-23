@@ -43,6 +43,8 @@ export interface Translations {
 		conversationKeyInvalid: string;
 		apiError: string;
 		emptyResponse: string;
+		answerCutShort: string;
+		answerIncomplete: string;
 	};
 }
 
@@ -70,6 +72,8 @@ const tr: Translations = {
 		conversationKeyInvalid: 'Sohbetin anahtarı doğrulanamadı. Lütfen yeni bir sohbet başlatın.',
 		apiError: 'Yanıt üretilirken bir hata oluştu. Lütfen tekrar deneyin.',
 		emptyResponse: 'Üzgünüm, bir yanıt üretemedim. Lütfen sorunuzu farklı bir şekilde sormayı deneyin.',
+		answerCutShort: 'Cevap uzunluk sınırında kesildi ve konuşmaya eklenmedi. Sorunuzu daraltarak yeniden sorabilirsiniz.',
+		answerIncomplete: 'Bu cevap tamamlanamadı ve konuşmaya eklenmedi. Sorunuzu farklı biçimde sorabilirsiniz.',
 	},
 };
 
@@ -97,6 +101,10 @@ const en: Translations = {
 		conversationKeyInvalid: 'The key of the conversation could not be verified. Please start a new chat.',
 		apiError: 'An error occurred while generating the response. Please try again.',
 		emptyResponse: "I'm sorry, I couldn't generate a response. Please try rephrasing your question.",
+		answerCutShort:
+			'The answer was cut off at its length limit and was not added to the conversation. You can ask again more narrowly.',
+		answerIncomplete:
+			'This answer could not be completed and was not added to the conversation. You can ask your question another way.',
 	},
 };
 
