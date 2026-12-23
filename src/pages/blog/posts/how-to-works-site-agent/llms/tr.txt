@@ -31,9 +31,9 @@ Bu yüzden sistemin tasarımındaki her karar iki sorunun cevabıdır:
 
 Sistem beş katmandan oluşur. Her katmanın tek bir işi vardır ve hiçbiri diğerinin işini üstlenmez:
 
-- **Sohbet Arayüzü** ([ai-chat](https://github.com/ARAS-Workspace/www-framework/tree/0a308af8f84a8fe2fe42e5b0f6c2368d877dd4e1/ai-chat)). **IBM Carbon** tasarım sisteminin sohbet bileşeni üzerine kuruludur ve tamamen tarayıcınızda çalışır.
+- **Sohbet Arayüzü** ([ai-chat](https://github.com/ARAS-Workspace/www-framework/tree/5519cc3c7156e5d547f601acb2287cf9698d77dd/ai-chat)). **IBM Carbon** tasarım sisteminin sohbet bileşeni üzerine kuruludur ve tamamen tarayıcınızda çalışır.
 - **Cloudflare Turnstile**. Oturum başına tek insan doğrulaması yapar. Karşılığında **Worker** size kısa ömürlü, imzalı bir oturum anahtarı verir; sonraki her mesaj bu anahtarla gelir. Burada güvenlik ile kullanıcı deneyimi adil bir şekilde dengelenmiştir; bu uyarlamadan çıkarılacak asıl ders de budur.
-- **Worker** ([workers/ai-worker](https://github.com/ARAS-Workspace/emrearascom-www/tree/38fe1903f10bb0991cb5d85bf152c4bd742fd512)). Sistemin omurgasıdır. Oturumu doğrular, konuşmanın anahtarını verir ve doğrular, mesajı sınar, konuşma zincirini kontrol eder, cevabı size akıtır ve turu kayda geçirir.
+- **Worker** ([workers/ai-worker](https://github.com/ARAS-Workspace/emrearascom-www/tree/344b0e2a600730fcb7e651912ce48e064bb1e5dc)). Sistemin omurgasıdır. Oturumu doğrular, konuşmanın anahtarını verir ve doğrular, mesajı sınar, konuşma zincirini kontrol eder, cevabı size akıtır ve turu kayda geçirir.
 - **AI Gateway**. **Worker** ile model arasında duran **Cloudflare** katmanıdır. Model anahtarı yalnızca burada saklanır ve isteğe çıkış anında eklenir. Harcama tavanları, hız sınırı ve içerik korumaları da burada işler.
 - **D1**. Konuşma kayıtlarının durduğu veritabanıdır. Her tur, bir sonraki bölümde anlatacağım zincirin bir bloğu olarak buraya yazılır.
 
@@ -48,7 +48,7 @@ Gönder düğmesine bastığınız andan cevabın son kelimesine kadar olan yol 
 5. **Worker** konuşmanın anahtarını kendisinin verdiğini imzasından doğrular. Ardından konuşma geçmişinizin anahtardan başlayan özeti, sunucudaki zincirle karşılaştırılır. Anahtar ya da geçmiş tutmazsa istek daha model devreye girmeden reddedilir.
 6. İstek **AI Gateway** üzerinden geçer. İçerik korumaları ve harcama tavanları burada uygulanır, gizli model anahtarı isteğe burada eklenir.
 7. **Claude** cevabı üretmeye başlar ve cevap tarayıcınıza kelime kelime akar.
-8. Cevap tamamlanınca tur, konuşma zincirine yeni bir blok olarak eklenir. Kayıt ancak bu yazma işlemi bittikten sonra kapanır.
+8. Cevap tamamlanınca tur, konuşma zincirine yeni bir blok olarak eklenir. Kayıt ancak bu yazma işlemi bittikten sonra kapanır. Model cevabı bitirmezse, yani cevap uzunluk sınırında kesilir ya da reddedilirse, tur zincire girmez. Akan metin ekranda bir notla kalır ve konuşma son tam turdan sürer.
 
 ```mermaid
 sequenceDiagram

@@ -76,15 +76,18 @@ that pile up on their own. They exist all the same, and I can read them.
   came back is kept here. The copy holds the whole conversation up to that point,
   the site content given to the model, and the answer. Beside it sit the model,
   the token counts, the cost and the duration. Your IP address and its location
-  are in this record as well. A turn you abandon is not written to the database,
-  but the gateway has seen the request and keeps it in its log. The logs stay
-  until I delete them or the storage limit is reached.
+  are in this record as well. A turn you abandon and an answer the model did not
+  finish (cut off at its length limit, or declined) are not written to the
+  database. The gateway has seen the request all the same and keeps it in its
+  log. The logs stay until I delete them or the storage limit is reached.
 - **Worker logs.** Cloudflare keeps a log of every request that reaches the
   worker. The log holds the path and the headers of the request, and a part of
   what Cloudflare adds to it. Your IP address is among them. The content of your
   messages is not written to it. The worker also writes a part of the chain id
-  and the token total to the same log. These logs are kept for at most seven
-  days.
+  and the token total to the same log. When the model does not finish an
+  answer, the worker also writes why it stopped, the kind of refusal if it was
+  declined, and the length of the text that had streamed. These logs are kept
+  for at most seven days.
 
 ## What Is Not Recorded
 
@@ -138,7 +141,8 @@ To ask for your records to be deleted, or with any question:
 
 23 December 2026: The worker no longer writes the session id to its log. Every
 conversation starts from a key the worker issues, kept in your browser beside
-the conversation.
+the conversation. An answer the model did not finish is no longer recorded. It
+stays on screen with a note.
 
 13 December 2026: The IP address is now stored as it is, with the network and
 location Cloudflare reports for it. Until then only a SHA-256 digest of the

@@ -87,13 +87,17 @@ kendiliğinden biriken günlüklerdir. Yine de vardır ve bana açıktır.
   burada tutulur. Kopya konuşmanın o ana kadarki tamamını, modele verilen site
   içeriğini ve yanıtı içerir. Yanında model, token sayıları, maliyet ve süre
   durur. IP adresiniz ve adresin konumu bu kayıtta da yer alır. Yarıda
-  bıraktığınız bir tur veritabanına yazılmaz ama gateway isteği görmüş olur ve
-  günlüğünde tutar. Günlükler ben silene ya da saklama sınırı dolana kadar kalır.
+  bıraktığınız bir tur ve modelin bitirmediği bir cevap (uzunluk sınırında
+  kesilen ya da reddedilen) veritabanına yazılmaz. Gateway isteği yine de görmüş
+  olur ve günlüğünde tutar. Günlükler ben silene ya da saklama sınırı dolana
+  kadar kalır.
 - **Worker günlükleri.** Cloudflare, worker'a gelen her isteğin günlüğünü tutar.
   Günlük isteğin yolunu, başlıklarını ve Cloudflare'in isteğe eklediği bilgilerin
   bir bölümünü içerir. IP adresiniz bunların arasındadır. Mesajlarınızın içeriği
   günlüğe yazılmaz. Worker aynı günlüğe zincir kimliğinin bir parçasını ve token
-  toplamını da yazar. Bu günlükler en çok yedi gün saklanır.
+  toplamını da yazar. Model bir cevabı bitirmezse worker durma nedenini, cevap
+  reddedildiyse reddin türünü ve o ana kadar akan metnin uzunluğunu da yazar. Bu
+  günlükler en çok yedi gün saklanır.
 
 ## Kaydedilmeyenler
 
@@ -105,6 +109,8 @@ kendiliğinden biriken günlüklerdir. Yine de vardır ve bana açıktır.
 ## Tarayıcınızda Kalanlar
 
 Konuşma geçmişiniz `localStorage`'da, yalnızca sizin cihazınızda tutulur.
+Modelin bitirmediği bir cevap ekranda bir notla kalır ama geçmişe yazılmaz,
+sayfa yenilenince kalkar.
 Yanında, worker'ın o konuşma için verdiği anahtar durur. Anahtar rastgele bir
 konuşma kimliği ile verildiği anı taşır ve worker'ın imzasıyla gelir. Worker onu
 hiçbir yere kaydetmez. Sohbetin üst çubuğundaki **yeni konuşma** düğmesi geçmişi
@@ -146,7 +152,8 @@ Kayıtlarınızın silinmesini isterseniz veya sorularınız varsa:
 
 23 Aralık 2026: Worker günlüğe artık oturum kimliğini yazmıyor. Her konuşma
 worker'ın verdiği bir anahtarla başlıyor, anahtar tarayıcıda konuşmanın yanında
-tutuluyor.
+tutuluyor. Modelin bitirmediği bir cevap artık kaydedilmiyor, ekranda bir notla
+kalıyor.
 
 13 Aralık 2026: IP adresi artık özetlenmeden saklanıyor ve yanına Cloudflare'in
 bildirdiği ağ ve konum bilgisi yazılıyor. O güne kadar adresin yalnızca SHA-256

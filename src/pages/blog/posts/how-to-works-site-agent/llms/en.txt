@@ -31,9 +31,9 @@ This is why every decision in the system's design answers two questions:
 
 The system consists of five layers. Each layer has a single job, and none of them takes over another's:
 
-- **Chat Interface** ([ai-chat](https://github.com/ARAS-Workspace/www-framework/tree/0a308af8f84a8fe2fe42e5b0f6c2368d877dd4e1/ai-chat)). Built on the chat component of the **IBM Carbon** design system and runs entirely in your browser.
+- **Chat Interface** ([ai-chat](https://github.com/ARAS-Workspace/www-framework/tree/5519cc3c7156e5d547f601acb2287cf9698d77dd/ai-chat)). Built on the chat component of the **IBM Carbon** design system and runs entirely in your browser.
 - **Cloudflare Turnstile**. Performs a single human verification per session. In return the **Worker** gives you a short-lived, signed session key; every later message arrives with it. Security and user experience are fairly balanced here; that balance is the real lesson to take from this adaptation.
-- **Worker** ([workers/ai-worker](https://github.com/ARAS-Workspace/emrearascom-www/tree/38fe1903f10bb0991cb5d85bf152c4bd742fd512)). The backbone of the system. It validates the session, issues and verifies the conversation's key, checks the message, verifies the conversation chain, streams the answer to you and writes the turn to the record.
+- **Worker** ([workers/ai-worker](https://github.com/ARAS-Workspace/emrearascom-www/tree/344b0e2a600730fcb7e651912ce48e064bb1e5dc)). The backbone of the system. It validates the session, issues and verifies the conversation's key, checks the message, verifies the conversation chain, streams the answer to you and writes the turn to the record.
 - **AI Gateway**. The **Cloudflare** layer standing between the **Worker** and the model. The model key is stored only here and attached to the request on its way out. Spending ceilings, the rate limit and the content protections also operate here.
 - **D1**. The database where the conversation records live. Every turn is written here as a block of the chain I will describe in the next section.
 
@@ -48,7 +48,7 @@ The road from the moment you press send to the last word of the answer is this:
 5. The **Worker** verifies from its signature that it issued the conversation's key. Then the digest of your conversation history, started from the key, is compared against the chain on the server. If the key or the history does not hold, the request is rejected before the model is ever involved.
 6. The request passes through the **AI Gateway**. Content protections and spending ceilings are applied here, and the secret model key is attached here.
 7. **Claude** starts producing the answer, and it streams into your browser word by word.
-8. When the answer completes, the turn is appended to the conversation chain as a new block. The record closes only after that write has finished.
+8. When the answer completes, the turn is appended to the conversation chain as a new block. The record closes only after that write has finished. If the model does not finish the answer, because it is cut off at its length limit or declined, the turn does not enter the chain. What streamed stays on screen with a note, and the conversation goes on from the last whole turn.
 
 ```mermaid
 sequenceDiagram
