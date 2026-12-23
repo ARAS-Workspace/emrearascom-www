@@ -20,7 +20,7 @@
  * follows the requests that are refused before Turnstile is asked. This file
  * is what comes after: what Turnstile is asked, what the worker makes of each
  * answer, and the token it issues — its format, the gate it opens and the
- * hour it lasts.
+ * fifteen minutes it lasts.
  *
  * It runs the way every suite here does (see harness.mts): the worker's
  * handler is called in place, inside the Workers runtime, with the bindings
@@ -156,16 +156,16 @@ describe('1. A solved challenge — Turnstile is asked, and a token comes back',
   });
 });
 
-describe('2. The hour — a session lasts that long and no longer', () => {
+describe('2. Fifteen minutes — a session lasts that long and no longer', () => {
   // A whole second, away from today. The worker's clock is pinned to it for
   // the length of the test: the token it issues and the gate it keeps both
   // read Date.now().
   const ISSUED = Date.UTC(2031, 4, 17, 9, 30, 0);
-  // Said here and not read from the configuration: an hour is what a visitor
-  // is given, wherever the worker keeps the number.
-  const HOUR = 3_600_000;
+  // Said here and not read from the configuration: fifteen minutes is what a
+  // visitor is given, wherever the worker keeps the number.
+  const LIFETIME = 900_000;
 
-  test('a session lasts its hour and not a second more', async () => {
+  test('a session lasts its fifteen minutes and not a second more', async () => {
     const clock = vi.spyOn(Date, 'now');
     try {
       clock.mockReturnValue(ISSUED);
@@ -173,13 +173,13 @@ describe('2. The hour — a session lasts that long and no longer', () => {
       same(issued.status, 200, 'status');
       const { token } = openedBy(issued);
 
-      clock.mockReturnValue(ISSUED + HOUR - 1);
+      clock.mockReturnValue(ISSUED + LIFETIME - 1);
       const inItsLastSecond = await call(CHAT, { token, body: hello });
-      clock.mockReturnValue(ISSUED + HOUR);
-      const atTheHour = await call(CHAT, { token, body: hello });
+      clock.mockReturnValue(ISSUED + LIFETIME);
+      const atTheEnd = await call(CHAT, { token, body: hello });
 
       refused(inItsLastSecond, 503, 'AGENT_UNAVAILABLE');
-      refused(atTheHour, 401, 'SESSION_INVALID');
+      refused(atTheEnd, 401, 'SESSION_INVALID');
     } finally {
       clock.mockRestore();
     }

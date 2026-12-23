@@ -148,7 +148,7 @@ export const CONFIG = {
 		 * Session token lifetime in seconds
 		 * @example exp: now + CONFIG.session.ttlSeconds
 		 */
-		ttlSeconds: 3600,
+		ttlSeconds: 900,
 
 		/**
 		 * Hostnames accepted from the Turnstile siteverify response: those of
