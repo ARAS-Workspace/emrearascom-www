@@ -94,9 +94,9 @@ that pile up on their own. They exist all the same, and I can read them.
 - **Worker logs.** Cloudflare keeps a log of every request that reaches the
   worker. The log holds the path and the headers of the request, and a part of
   what Cloudflare adds to it. Your IP address is among them. The content of your
-  messages is not written to it. The worker also writes the session id, a part
-  of the chain id and the token total to the same log. These logs are kept for
-  at most seven days.
+  messages is not written to it. The worker also writes a part of the chain id
+  and the token total to the same log. These logs are kept for at most seven
+  days.
 
 ## What Is Not Recorded
 
@@ -143,6 +143,8 @@ To ask for your records to be deleted, or with any question:
 [r.emrearas@proton.me](mailto:r.emrearas@proton.me)
 
 ## Changes
+
+23 December 2026: The worker no longer writes the session id to its log.
 
 13 December 2026: The IP address is now stored as it is, with the network and
 location Cloudflare reports for it. Until then only a SHA-256 digest of the

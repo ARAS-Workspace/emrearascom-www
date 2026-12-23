@@ -80,8 +80,8 @@ kendiliğinden biriken günlüklerdir. Yine de vardır ve bana açıktır.
 - **Worker günlükleri.** Cloudflare, worker'a gelen her isteğin günlüğünü tutar.
   Günlük isteğin yolunu, başlıklarını ve Cloudflare'in isteğe eklediği bilgilerin
   bir bölümünü içerir. IP adresiniz bunların arasındadır. Mesajlarınızın içeriği
-  günlüğe yazılmaz. Worker aynı günlüğe oturum kimliğini, zincir kimliğinin bir
-  parçasını ve token toplamını da yazar. Bu günlükler en çok yedi gün saklanır.
+  günlüğe yazılmaz. Worker aynı günlüğe zincir kimliğinin bir parçasını ve token
+  toplamını da yazar. Bu günlükler en çok yedi gün saklanır.
 
 ## Kaydedilmeyenler
 
@@ -127,6 +127,8 @@ Kayıtlarınızın silinmesini isterseniz veya sorularınız varsa:
 [r.emrearas@proton.me](mailto:r.emrearas@proton.me)
 
 ## Değişiklikler
+
+23 Aralık 2026: Worker günlüğe artık oturum kimliğini yazmıyor.
 
 13 Aralık 2026: IP adresi artık özetlenmeden saklanıyor ve yanına Cloudflare'in
 bildirdiği ağ ve konum bilgisi yazılıyor. O güne kadar adresin yalnızca SHA-256
