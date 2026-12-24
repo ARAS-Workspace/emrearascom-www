@@ -50,7 +50,8 @@ Her tur için veritabanına şunlar yazılır:
 - Konuşmanın dili, kullanılan model, token sayıları, yanıt süresi, zaman damgası
 - Zincir doğrulaması için üç hash değeri
 
-Bu kayıtlar için tanımlı bir saklama süresi yoktur. Ben silmedikçe dururlar.
+Bu kayıtlar 90 gün saklanır. Her gün 03:00'te (UTC) çalışan bir görev 90 günden
+eski kayıtları siler.
 
 ### IP Adresi Hakkında Açık Olayım
 
@@ -71,19 +72,20 @@ Yukarıdaki kayıt bu sistemin tasarlanmış, düzenli kaydıdır. Kullandığı
 hizmetleri bunun yanında kendi günlüklerini tutar. Bunlar düzenli bir kayıt değil,
 kendiliğinden biriken günlüklerdir. Yine de vardır ve bana açıktır.
 
-- **AI Gateway günlükleri.** Modele giden her isteğin ve dönen yanıtın bir kopyası
-  burada tutulur. Kopya konuşmanın o ana kadarki tamamını, modele verilen site
-  içeriğini ve yanıtı içerir. Yanında model, token sayıları, maliyet ve süre
-  durur. IP adresiniz ve adresin konumu bu kayıtta da yer alır. Yarıda
-  bıraktığınız bir tur ve modelin bitirmediği bir cevap (uzunluk sınırında
-  kesilen ya da reddedilen) veritabanına yazılmaz. Gateway isteği yine de görmüş
-  olur ve günlüğünde tutar. Günlükler ben silene ya da saklama sınırı dolana
+- **AI Gateway günlükleri.** Modele giden her isteğin üst verisi burada tutulur:
+  model, token sayıları, maliyet ve süre. İsteğin ve yanıtın kendisi, yani
+  konuşma, modele verilen site içeriği ve yanıt, bu günlüğe yazılmaz. IP
+  adresiniz ve adresin konumu bu kayıtta da yer alır. Yarıda bıraktığınız bir
+  tur ve modelin bitirmediği bir cevap (uzunluk sınırında kesilen ya da
+  reddedilen) veritabanına yazılmaz. Gateway isteği yine de görmüş olur ve üst
+  verisini günlüğünde tutar. Günlükler ben silene ya da saklama sınırı dolana
   kadar kalır.
 - **Worker günlükleri.** Cloudflare, worker'a gelen her isteğin günlüğünü tutar.
   Günlük isteğin yolunu, başlıklarını ve Cloudflare'in isteğe eklediği bilgilerin
   bir bölümünü içerir. IP adresiniz bunların arasındadır. Mesajlarınızın içeriği
-  günlüğe yazılmaz. Worker aynı günlüğe zincir kimliğinin bir parçasını ve token
-  toplamını da yazar. Model bir cevabı bitirmezse worker durma nedenini, cevap
+  günlüğe yazılmaz. Worker aynı günlüğe zincir kimliğinin bir parçasını, token
+  toplamını ve cevabın ilk parçasının ne kadar sürede geldiğini de yazar. Model
+  bir cevabı bitirmezse worker durma nedenini, cevap
   reddedildiyse reddin türünü ve o ana kadar akan metnin uzunluğunu da yazar. Bu
   günlükler en çok yedi gün saklanır.
 
@@ -92,7 +94,9 @@ kendiliğinden biriken günlüklerdir. Yine de vardır ve bana açıktır.
 - Sizi tanımlayan bir çerez ya da tanımlayıcı tarayıcınıza yazılmaz
 - İzleme pikseli veya üçüncü taraf reklam betiği yoktur
 - Hesap, e-posta veya isim istenmez
-- Ziyaretçi başına kullanım sayacı tutulmaz
+- Kalıcı bir kullanım sayacı tutulmaz. Bir oturumun 60 saniyede gönderebileceği
+  mesaj sayısı (8) oturum anahtarının SHA-256 özetiyle sayılır. Sayım IP
+  adresinize bağlı değildir, pencere bitince düşer ve kaydedilmez
 
 ## Tarayıcınızda Kalanlar
 
@@ -137,6 +141,11 @@ Kayıtlarınızın silinmesini isterseniz veya sorularınız varsa:
 [r.emrearas@proton.me](mailto:r.emrearas@proton.me)
 
 ## Değişiklikler
+
+25 Aralık 2026: Veritabanındaki konuşma kayıtları artık 90 gün saklanıyor ve her
+gün siliniyor. AI Gateway günlüğü artık konuşmanın ve yanıtın kendisini değil,
+yalnızca üst verisini tutuyor. Bir oturum 60 saniyede en çok 8 mesaj
+gönderebiliyor, bu sayım kaydedilmiyor.
 
 23 Aralık 2026: Worker günlüğe artık oturum kimliğini yazmıyor. Her konuşma
 worker'ın verdiği bir anahtarla başlıyor, anahtar tarayıcıda konuşmanın yanında

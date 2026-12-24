@@ -6,7 +6,7 @@ Ajan, bu site hakkında sorularınızı cevaplayan bir sohbet asistanıdır. Pro
 
 ## Site Ajanı Nedir?
 
-Ajan [AI sayfasında](/ai) yaşar. Cevapları **Anthropic**'in `claude-haiku-4-5` modeli üretir. Hesap açmanız, giriş yapmanız veya bir şey ödemeniz gerekmez. Tek istenen, konuşmaya başlamadan önce bir kez insan olduğunuzu doğrulamanızdır (**Cloudflare Turnstile**).
+Ajan [AI sayfasında](/ai) yaşar. Cevapları **Anthropic**'in `claude-sonnet-5-6` modeli üretir. Hesap açmanız, giriş yapmanız veya bir şey ödemeniz gerekmez. Tek istenen, konuşmaya başlamadan önce bir kez insan olduğunuzu doğrulamanızdır (**Cloudflare Turnstile**).
 
 Herkese açık ve ücretsiz bir yapay zeka ajanı sunmak, mühendislik açısından iddialı bir iştir. Her mesaj gerçek bir maliyet üretir. Bu maliyetin geliştirici veya ajanın sahibi tarafından üstlenilmesi gerekir.
 
@@ -80,12 +80,12 @@ Aynı konuşmayı iki sekmeden sürdürürseniz zincir dallanır. Kayıt bu yüz
 Ücretsiz bir ucun sürdürülebilir olması, sınırlarının açık olmasına bağlıdır:
 
 - **Harcama Tavanları**. Günlük ve aylık tavanlar vardır. Tavana ulaşıldığında ajan yeni istekleri kibarca geri çevirir ve ertesi gün kaldığı yerden devam eder.
-- **Hız Sınırı**. İstekler dakikalık bir pencereyle sınırlıdır.
+- **Hız Sınırı**. Sitenin bütünü için istekler dakikalık bir pencereyle sınırlıdır. Ayrıca her oturum 60 saniyede en çok 8 mesaj gönderebilir. Sınıra takılan mesaj biraz sonra yeniden gönderilebilir, konuşma sürer.
 - **İçerik Korumaları**. Her istek modele ulaşmadan önce moderasyondan geçer. Uygunsuz kategorilere giren istekler hiç işlenmez, cevaplar ise işaretlenerek izlenir.
 - **Veri Koruması**. Finansal numara gibi hassas veriler taşıyan mesajlar işlenmez. Böyle bir mesaj ne modele gider ne de kayda geçer; kendi verinizi korumanın en kestirme yolu, onu hiç almamaktır.
 - **Boyut Sınırları**. Tek bir mesajın ve konuşmanın toplam uzunluğunun sınırı vardır. Sınıra ulaşan konuşma yeni bir konuşmaya devredilir.
 
-Bu sınırların hiçbiri **Worker** tarafına ek kural yükü getirmez. Hepsi **AI Gateway** katmanında işlenir. **Worker** yalnızca kendi işini yapar. Sınırların amacı ajanı kısıtlamak değil, herkese açık bir ucu güvenle açık tutabilmektir.
+Harcama tavanları, sitenin bütünü için hız sınırı ve korumalar **AI Gateway** katmanında işlenir. Oturum başına sayaç ve boyut sınırları **Worker**'dadır. Sınırların amacı ajanı kısıtlamak değil, herkese açık bir ucu güvenle açık tutabilmektir.
 
 ## Gizlilik
 

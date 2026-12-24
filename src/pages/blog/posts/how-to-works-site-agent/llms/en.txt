@@ -18,7 +18,7 @@ The agent is a chat assistant that answers your questions about this site. It kn
 
 ## What Is the Site Agent?
 
-The agent lives on the [AI page](/ai). Its answers are produced by **Anthropic**'s `claude-haiku-4-5` model. You do not need to open an account, sign in or pay for anything. The only thing asked of you is to verify once, before the conversation starts, that you are human (**Cloudflare Turnstile**).
+The agent lives on the [AI page](/ai). Its answers are produced by **Anthropic**'s `claude-sonnet-5-6` model. You do not need to open an account, sign in or pay for anything. The only thing asked of you is to verify once, before the conversation starts, that you are human (**Cloudflare Turnstile**).
 
 Offering a public and free AI agent is an ambitious piece of engineering. Every message produces a real cost. That cost has to be carried by the developer or the agent's owner.
 
@@ -92,12 +92,12 @@ If you continue the same conversation from two tabs, the chain branches. The rec
 A free endpoint stays sustainable by being open about its limits:
 
 - **Spending Ceilings**. There are daily and monthly ceilings. When a ceiling is reached, the agent politely turns new requests away and picks up where it left off the next day.
-- **Rate Limit**. Requests are limited within a per-minute window.
+- **Rate Limit**. Requests to the whole site are limited within a per-minute window. Each session may also send at most 8 messages in 60 seconds. A message that meets the limit can be sent again a little later, and the conversation goes on.
 - **Content Protections**. Every request passes through moderation before it reaches the model. Requests falling into inappropriate categories are never processed, and responses are flagged and observed.
 - **Data Protection**. Messages carrying sensitive data, such as financial numbers, are not processed. Such a message neither reaches the model nor enters the record; the shortest way to protect your data is not to take it at all.
 - **Size Limits**. A single message and the total length of a conversation are bounded. A conversation that reaches the limit hands over to a new one.
 
-None of these limits adds rule weight to the **Worker**. All of them operate in the **AI Gateway** layer. The **Worker** only does its own job. The purpose of the limits is not to restrict the agent but to keep a public endpoint safely open.
+The spending ceilings, the rate limit for the whole site and the protections operate in the **AI Gateway** layer. The per-session counter and the size limits are in the **Worker**. The purpose of the limits is not to restrict the agent but to keep a public endpoint safely open.
 
 ## Privacy
 

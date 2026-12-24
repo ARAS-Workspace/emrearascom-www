@@ -51,7 +51,8 @@ For every turn, the database receives:
 - The conversation's language, the model used, token counts, latency, timestamp
 - Three hash values, for verifying the chain
 
-No retention period is defined for these records. They stay until I delete them.
+These records are kept for 90 days. A task that runs every day at 03:00 (UTC)
+deletes the records older than 90 days.
 
 ### Let Me Be Plain About Your IP Address
 
@@ -72,19 +73,21 @@ The record above is the one this system keeps by design. The Cloudflare services
 use keep logs of their own beside it. Those are not a designed record but logs
 that pile up on their own. They exist all the same, and I can read them.
 
-- **AI Gateway logs.** A copy of every request to the model and of the answer that
-  came back is kept here. The copy holds the whole conversation up to that point,
-  the site content given to the model, and the answer. Beside it sit the model,
-  the token counts, the cost and the duration. Your IP address and its location
-  are in this record as well. A turn you abandon and an answer the model did not
-  finish (cut off at its length limit, or declined) are not written to the
-  database. The gateway has seen the request all the same and keeps it in its
-  log. The logs stay until I delete them or the storage limit is reached.
+- **AI Gateway logs.** The metadata of every request to the model is kept here:
+  the model, the token counts, the cost and the duration. The request and the
+  answer themselves, that is the conversation, the site content given to the
+  model and the answer, are not written to this log. Your IP address and its
+  location are in this record as well. A turn you abandon and an answer the
+  model did not finish (cut off at its length limit, or declined) are not
+  written to the database. The gateway has seen the request all the same and
+  keeps its metadata in its log. The logs stay until I delete them or the
+  storage limit is reached.
 - **Worker logs.** Cloudflare keeps a log of every request that reaches the
   worker. The log holds the path and the headers of the request, and a part of
   what Cloudflare adds to it. Your IP address is among them. The content of your
-  messages is not written to it. The worker also writes a part of the chain id
-  and the token total to the same log. When the model does not finish an
+  messages is not written to it. The worker also writes a part of the chain id,
+  the token total and how long the answer's first piece took to arrive to the
+  same log. When the model does not finish an
   answer, the worker also writes why it stopped, the kind of refusal if it was
   declined, and the length of the text that had streamed. These logs are kept
   for at most seven days.
@@ -94,7 +97,10 @@ that pile up on their own. They exist all the same, and I can read them.
 - No cookie or other identifier that identifies you is written to your browser
 - No tracking pixels or third-party advertising scripts
 - No account, email address or name is asked for
-- No per-visitor usage counter is kept
+- No lasting usage counter is kept. How many messages a session may send in
+  60 seconds (8) is counted by the SHA-256 digest of the session key. The count
+  is not tied to your IP address, lapses when the window ends and is not
+  recorded
 
 ## What Stays In Your Browser
 
@@ -138,6 +144,11 @@ To ask for your records to be deleted, or with any question:
 [r.emrearas@proton.me](mailto:r.emrearas@proton.me)
 
 ## Changes
+
+25 December 2026: The conversation records in the database are now kept for 90
+days and deleted every day. The AI Gateway log now keeps only the metadata,
+not the conversation and the answer themselves. A session may send at most 8
+messages in 60 seconds, and the count is not recorded.
 
 23 December 2026: The worker no longer writes the session id to its log. Every
 conversation starts from a key the worker issues, kept in your browser beside
