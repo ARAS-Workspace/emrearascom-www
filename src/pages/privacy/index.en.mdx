@@ -36,7 +36,7 @@ that before you asked anything.
 | Chat interface       | Your browser | What you type, the conversation history                                       |
 | Cloudflare Turnstile | Cloudflare   | Browser signals for human verification, your IP address                       |
 | Worker               | Cloudflare   | Messages, your IP address, its network and location                           |
-| AI Gateway           | Cloudflare   | Requests to the model and its answers, cost, your IP address and its location |
+| AI Gateway           | Cloudflare   | Metadata and cost of requests to the model                                    |
 | Claude (Anthropic)   | Anthropic    | The conversation and the site content                                         |
 | D1 database          | Cloudflare   | Conversation records, your IP address, its network and location               |
 
@@ -76,12 +76,13 @@ that pile up on their own. They exist all the same, and I can read them.
 - **AI Gateway logs.** The metadata of every request to the model is kept here:
   the model, the token counts, the cost and the duration. The request and the
   answer themselves, that is the conversation, the site content given to the
-  model and the answer, are not written to this log. Your IP address and its
-  location are in this record as well. A turn you abandon and an answer the
-  model did not finish (cut off at its length limit, or declined) are not
-  written to the database. The gateway has seen the request all the same and
-  keeps its metadata in its log. The logs stay until I delete them or the
-  storage limit is reached.
+  model and the answer, are not written to this log. Your IP address does not
+  reach this log: the request comes to the gateway from the worker. The
+  location the log shows is not yours but Cloudflare's side. A turn you
+  abandon and an answer the model did not finish (cut off at its length limit,
+  or declined) are not written to the database. The gateway has seen the
+  request all the same and keeps its metadata in its log. The logs stay until
+  I delete them or the storage limit is reached.
 - **Worker logs.** Cloudflare keeps a log of every request that reaches the
   worker. The log holds the path and the headers of the request, and a part of
   what Cloudflare adds to it. Your IP address is among them. The content of your
@@ -148,7 +149,8 @@ To ask for your records to be deleted, or with any question:
 25 December 2026: The conversation records in the database are now kept for 90
 days and deleted every day. The AI Gateway log now keeps only the metadata,
 not the conversation and the answer themselves. A session may send at most 8
-messages in 60 seconds, and the count is not recorded.
+messages in 60 seconds, and the count is not recorded. The notice said
+the AI Gateway log holds your IP address and its location. It does not.
 
 23 December 2026: The worker no longer writes the session id to its log. Every
 conversation starts from a key the worker issues, kept in your browser beside

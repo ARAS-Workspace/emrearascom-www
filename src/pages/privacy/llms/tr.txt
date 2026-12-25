@@ -42,14 +42,14 @@ soru sormadan önce bunu bilmenizi isterim.
 
 ## Mimari
 
-| Bileşen              | Nerede çalışır | Ne görür                                                           |
-| -------------------- | -------------- | ------------------------------------------------------------------ |
-| Sohbet arayüzü       | Tarayıcınız    | Yazdıklarınız, konuşma geçmişi                                     |
-| Cloudflare Turnstile | Cloudflare     | İnsan doğrulaması için tarayıcı sinyalleri, IP adresiniz           |
-| Worker               | Cloudflare     | Mesajlar, IP adresiniz, adresin ağ ve konum bilgisi                |
-| AI Gateway           | Cloudflare     | Modele giden istekler ve yanıtlar, maliyet, IP adresiniz ve konumu |
-| Claude (Anthropic)   | Anthropic      | Konuşma ve site içeriği                                            |
-| D1 veritabanı        | Cloudflare     | Konuşma kayıtları, IP adresiniz, ağ ve konum bilgisi               |
+| Bileşen              | Nerede çalışır | Ne görür                                                 |
+| -------------------- | -------------- | -------------------------------------------------------- |
+| Sohbet arayüzü       | Tarayıcınız    | Yazdıklarınız, konuşma geçmişi                           |
+| Cloudflare Turnstile | Cloudflare     | İnsan doğrulaması için tarayıcı sinyalleri, IP adresiniz |
+| Worker               | Cloudflare     | Mesajlar, IP adresiniz, adresin ağ ve konum bilgisi      |
+| AI Gateway           | Cloudflare     | Modele giden isteklerin üst verisi ve maliyeti           |
+| Claude (Anthropic)   | Anthropic      | Konuşma ve site içeriği                                  |
+| D1 veritabanı        | Cloudflare     | Konuşma kayıtları, IP adresiniz, ağ ve konum bilgisi     |
 
 ## Kaydedilen Veriler
 
@@ -87,7 +87,8 @@ kendiliğinden biriken günlüklerdir. Yine de vardır ve bana açıktır.
 - **AI Gateway günlükleri.** Modele giden her isteğin üst verisi burada tutulur:
   model, token sayıları, maliyet ve süre. İsteğin ve yanıtın kendisi, yani
   konuşma, modele verilen site içeriği ve yanıt, bu günlüğe yazılmaz. IP
-  adresiniz ve adresin konumu bu kayıtta da yer alır. Yarıda bıraktığınız bir
+  adresiniz bu kayda gitmez, isteği gateway'e worker gönderir. Kayıtta görünen
+  konum sizin değil, Cloudflare tarafının konumudur. Yarıda bıraktığınız bir
   tur ve modelin bitirmediği bir cevap (uzunluk sınırında kesilen ya da
   reddedilen) veritabanına yazılmaz. Gateway isteği yine de görmüş olur ve üst
   verisini günlüğünde tutar. Günlükler ben silene ya da saklama sınırı dolana
@@ -157,7 +158,8 @@ Kayıtlarınızın silinmesini isterseniz veya sorularınız varsa:
 25 Aralık 2026: Veritabanındaki konuşma kayıtları artık 90 gün saklanıyor ve her
 gün siliniyor. AI Gateway günlüğü artık konuşmanın ve yanıtın kendisini değil,
 yalnızca üst verisini tutuyor. Bir oturum 60 saniyede en çok 8 mesaj
-gönderebiliyor, bu sayım kaydedilmiyor.
+gönderebiliyor, bu sayım kaydedilmiyor. Bildirim AI Gateway günlüğünün IP
+adresinizi ve konumunu tuttuğunu söylüyordu, tutmuyor.
 
 23 Aralık 2026: Worker günlüğe artık oturum kimliğini yazmıyor. Her konuşma
 worker'ın verdiği bir anahtarla başlıyor, anahtar tarayıcıda konuşmanın yanında
