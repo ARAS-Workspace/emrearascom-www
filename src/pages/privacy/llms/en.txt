@@ -117,8 +117,10 @@ that pile up on their own. They exist all the same, and I can read them.
 
 ## What Stays In Your Browser
 
-Your conversation history is held in `localStorage`, on your device only. Beside
-it sits the key the worker issued for that conversation. The key carries a
+Your conversation history is held in `localStorage`, on your device only. An
+answer the model did not finish stays on screen with a note but is not written
+to the history, and it goes when the page is reloaded. Beside the history sits
+the key the worker issued for that conversation. The key carries a
 random conversation id and the moment it was issued, and comes signed by the
 worker. The worker does not record it anywhere. The **new conversation** button
 in the chat header clears the history and the key. The record on the server is
@@ -127,9 +129,17 @@ not affected by that.
 The session key is held in memory and is lost when you close the tab; it is never
 written anywhere.
 
-While you move between pages, the page's scroll positions are held in
-`sessionStorage` (`react-router-scroll-positions`), so going back finds the
-place you left. They are deleted when you close the tab.
+`sessionStorage` holds the following, all deleted when you close the tab:
+
+- **Scroll positions** (`react-router-scroll-positions`): so that going back
+  while you move between pages finds the place you left.
+- **The chat interface's view state** (`CARBON_CHAT_SESSION`): once you use the
+  chat, whether it is open, whether a message has been sent and the like. The
+  text of the conversation is not in it.
+- **A reload record** (a key that starts with `chunk-reload:`): when a new
+  version of the site is deployed and a part of a page your open tab asks for
+  is no longer served, the page reloads once. So that it does not reload
+  again, the page's path and the time of the attempt are written.
 
 The language and theme cookies are described above, under the site as a whole.
 
@@ -167,7 +177,10 @@ days and deleted every day. The AI Gateway log now keeps only the metadata,
 not the conversation and the answer themselves. A session may send at most 8
 messages in 60 seconds, and the count is not recorded. The notice said
 the AI Gateway log holds your IP address and its location. It does not. The
-pages' scroll positions are now held in `sessionStorage`.
+pages' scroll positions are now held in `sessionStorage`. The notice also
+names the chat interface's view state and the reload record, and the English
+text says what happens to an answer the model did not finish, as the Turkish
+one did.
 
 23 December 2026: The worker no longer writes the session id to its log. Every
 conversation starts from a key the worker issues, kept in your browser beside

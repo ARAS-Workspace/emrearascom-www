@@ -112,9 +112,17 @@ de anahtarı da siler. Sunucudaki kayıt bu işlemden etkilenmez.
 Oturum anahtarı bellekte tutulur ve sekmeyi kapattığınızda kaybolur; hiçbir yere
 yazılmaz.
 
-Sayfalar arasında gezinirken sayfanın kaydırma konumları `sessionStorage`'da
-(`react-router-scroll-positions`) tutulur, geri döndüğünüzde kaldığınız yer
-bulunsun diye. Sekmeyi kapattığınızda silinir.
+`sessionStorage`'da şunlar tutulur, hepsi sekmeyi kapattığınızda silinir:
+
+- **Kaydırma konumları** (`react-router-scroll-positions`): sayfalar arasında
+  gezinirken geri döndüğünüzde kaldığınız yer bulunsun diye.
+- **Sohbet arayüzünün görünüm durumu** (`CARBON_CHAT_SESSION`): sohbeti
+  kullandığınızda arayüzün açık olup olmadığı, bir mesaj gönderilip
+  gönderilmediği gibi. Konuşmanın metni burada yer almaz.
+- **Bir kez yenileme kaydı** (`chunk-reload:` ile başlayan anahtar): siteye yeni
+  bir sürüm geldiğinde açık sekmenizin istediği bir sayfa parçası artık
+  bulunmuyorsa sayfa bir kez yenilenir. Tekrarlanmasın diye o sayfanın yolu ve
+  denemenin zamanı yazılır.
 
 Dil ve tema çerezleri yukarıda, sitenin geneli anlatılırken yer alır.
 
@@ -152,7 +160,8 @@ gün siliniyor. AI Gateway günlüğü artık konuşmanın ve yanıtın kendisin
 yalnızca üst verisini tutuyor. Bir oturum 60 saniyede en çok 8 mesaj
 gönderebiliyor, bu sayım kaydedilmiyor. Bildirim AI Gateway günlüğünün IP
 adresinizi ve konumunu tuttuğunu söylüyordu, tutmuyor. Sayfaların kaydırma
-konumları artık `sessionStorage`'da tutuluyor.
+konumları artık `sessionStorage`'da tutuluyor. Bildirim sohbet arayüzünün
+görünüm durumunu ve bir kez yenileme kaydını da anıyor.
 
 23 Aralık 2026: Worker günlüğe artık oturum kimliğini yazmıyor. Her konuşma
 worker'ın verdiği bir anahtarla başlıyor, anahtar tarayıcıda konuşmanın yanında
