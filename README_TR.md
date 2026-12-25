@@ -362,7 +362,7 @@ Betik `Deploy ai-worker` iş akışını (`.github/workflows/deploy-ai-worker.ym
 
 - **Depo sırları:** `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` (yalnız Wrangler'ın kimliği, iş sonunda silinir)
 - **Çalışma anı secret'ları:** Cloudflare'de durur, `wrangler secret put` ile konur, CI'a girmez
-- **Alan adı:** `ai-worker.emrearas.com` Cloudflare panelinde worker'a bağlıdır, `wrangler.jsonc` rota taşımaz ve deploy bu bağa dokunmaz
+- **Alan adı:** `ai.emrearas.com` Cloudflare panelinde worker'a bağlıdır, `wrangler.jsonc` rota taşımaz ve deploy bu bağa dokunmaz
 - **Yeni bir kurulumda ilk deploy'dan önce:** gateway (`emrearascom-site`) kurulur, D1 oluşturulup göç uzakta uygulanır, Turnstile widget'ı açılır ve dört secret konur
 
 ---

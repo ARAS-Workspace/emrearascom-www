@@ -15,7 +15,7 @@
 		"enabled": true
 	},
 	/**
-	 * The custom domain (ai-worker.emrearas.com) is attached in the Cloudflare
+	 * The custom domain (ai.emrearas.com) is attached in the Cloudflare
 	 * dashboard, not here — same as the other workers in this account. A
 	 * `routes` entry would try to own the domain on every deploy and fight the
 	 * dashboard binding. The site reaches the worker through

@@ -362,7 +362,7 @@ The script triggers the `Deploy ai-worker` workflow (`.github/workflows/deploy-a
 
 - **Repository secrets:** `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` (Wrangler's credentials only, deleted at the end of the job)
 - **Runtime secrets:** they live in Cloudflare, are set with `wrangler secret put` and never enter CI
-- **Domain:** `ai-worker.emrearas.com` is bound to the worker in the Cloudflare dashboard; `wrangler.jsonc` carries no route and the deploy does not touch the binding
+- **Domain:** `ai.emrearas.com` is bound to the worker in the Cloudflare dashboard; `wrangler.jsonc` carries no route and the deploy does not touch the binding
 - **Before the first deploy of a new setup:** the gateway (`emrearascom-site`) is set up, D1 is created and the migration applied remotely, the Turnstile widget is opened and the four secrets are set
 
 ---
