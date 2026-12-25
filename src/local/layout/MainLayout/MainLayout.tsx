@@ -11,7 +11,7 @@
  */
 
 import React, { useEffect, useState } from 'react';
-import { Outlet, ScrollRestoration, useLocation } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import {
   Content,
   Header,
@@ -90,9 +90,6 @@ const MainLayout: React.FC = () => {
     <HeaderContainer
       render={({ isSideNavExpanded, onClickSideNavExpand }: RenderProps) => (
         <>
-          {/* A move starts at the top of the new page; going back or forward
-              finds the place the visitor left. */}
-          <ScrollRestoration />
           <Header aria-label={t.header.appName}>
             <SkipToContent href="#main-content" />
 
@@ -102,7 +99,11 @@ const MainLayout: React.FC = () => {
               isActive={isSideNavExpanded}
             />
 
-            <HeaderName href="/" prefix="" onClick={(e: React.MouseEvent<HTMLElement>) => go(e, '/')}>
+            <HeaderName
+              href="/"
+              prefix=""
+              onClick={(e: React.MouseEvent<HTMLElement>) => go(e, '/', isSideNavExpanded ? onClickSideNavExpand : undefined)}
+            >
               {t.header.appName}
             </HeaderName>
 
