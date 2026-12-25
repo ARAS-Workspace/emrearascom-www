@@ -11,7 +11,7 @@
  */
 
 import React, { useEffect, useState } from 'react';
-import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Outlet, ScrollRestoration, useLocation } from 'react-router-dom';
 import {
   Content,
   Header,
@@ -29,6 +29,7 @@ import {
 } from '@carbon/react';
 
 import { useLocale, useLang, FlagIcon } from '@shared/i18n';
+import { useLinkNavigation } from '@shared/lib/useLinkNavigation';
 import { ThemeSwitcher } from '@shared/theme';
 import { NAV_ITEMS } from '@local/nav';
 import { Footer } from '../Footer';
@@ -49,7 +50,7 @@ const normalize = (pathname: string): string => pathname.replace(/\/$/, '') || '
 const MainLayout: React.FC = () => {
   const { locale, changeLocale } = useLocale();
   const location = useLocation();
-  const navigate = useNavigate();
+  const follow = useLinkNavigation();
   const t = useLang(lang);
 
   const navItems = NAV_ITEMS.map((item) => ({ href: item.href, label: t.nav[item.label] }));
@@ -75,9 +76,11 @@ const MainLayout: React.FC = () => {
       ? normalizedPath === '/'
       : normalizedPath === href || normalizedPath.startsWith(`${href}/`);
 
-  const go = (e: React.MouseEvent, href: string, close?: () => void) => {
-    e.preventDefault();
-    navigate(href);
+  // A link of the menus moves in place; a modifier key or the middle button
+  // opens it the browser's way. A menu open over the page folds once a link of
+  // it is followed.
+  const go = (e: React.MouseEvent<HTMLElement>, href: string, close?: () => void) => {
+    follow(e, href);
     close?.();
   };
 
@@ -87,6 +90,9 @@ const MainLayout: React.FC = () => {
     <HeaderContainer
       render={({ isSideNavExpanded, onClickSideNavExpand }: RenderProps) => (
         <>
+          {/* A move starts at the top of the new page; going back or forward
+              finds the place the visitor left. */}
+          <ScrollRestoration />
           <Header aria-label={t.header.appName}>
             <SkipToContent href="#main-content" />
 
@@ -96,7 +102,7 @@ const MainLayout: React.FC = () => {
               isActive={isSideNavExpanded}
             />
 
-            <HeaderName href="/" prefix="" onClick={(e: React.MouseEvent) => go(e, '/')}>
+            <HeaderName href="/" prefix="" onClick={(e: React.MouseEvent<HTMLElement>) => go(e, '/')}>
               {t.header.appName}
             </HeaderName>
 
@@ -107,7 +113,7 @@ const MainLayout: React.FC = () => {
                   key={item.href}
                   href={item.href}
                   isActive={isActive(item.href)}
-                  onClick={(e: React.MouseEvent) => go(e, item.href)}
+                  onClick={(e: React.MouseEvent<HTMLElement>) => go(e, item.href)}
                 >
                   {item.label}
                 </HeaderMenuItem>
@@ -143,7 +149,7 @@ const MainLayout: React.FC = () => {
                       key={`mobile-${item.href}`}
                       href={item.href}
                       isActive={isActive(item.href)}
-                      onClick={(e: React.MouseEvent) => go(e, item.href, onClickSideNavExpand)}
+                      onClick={(e: React.MouseEvent<HTMLElement>) => go(e, item.href, onClickSideNavExpand)}
                     >
                       {item.label}
                     </HeaderMenuItem>

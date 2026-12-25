@@ -127,6 +127,10 @@ not affected by that.
 The session key is held in memory and is lost when you close the tab; it is never
 written anywhere.
 
+While you move between pages, the page's scroll positions are held in
+`sessionStorage` (`react-router-scroll-positions`), so going back finds the
+place you left. They are deleted when you close the tab.
+
 The language and theme cookies are described above, under the site as a whole.
 
 ## How Conversations Continue
@@ -162,7 +166,8 @@ To ask for your records to be deleted, or with any question:
 days and deleted every day. The AI Gateway log now keeps only the metadata,
 not the conversation and the answer themselves. A session may send at most 8
 messages in 60 seconds, and the count is not recorded. The notice said
-the AI Gateway log holds your IP address and its location. It does not.
+the AI Gateway log holds your IP address and its location. It does not. The
+pages' scroll positions are now held in `sessionStorage`.
 
 23 December 2026: The worker no longer writes the session id to its log. Every
 conversation starts from a key the worker issues, kept in your browser beside

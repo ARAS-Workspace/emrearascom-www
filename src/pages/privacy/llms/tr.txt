@@ -124,6 +124,10 @@ de anahtarı da siler. Sunucudaki kayıt bu işlemden etkilenmez.
 Oturum anahtarı bellekte tutulur ve sekmeyi kapattığınızda kaybolur; hiçbir yere
 yazılmaz.
 
+Sayfalar arasında gezinirken sayfanın kaydırma konumları `sessionStorage`'da
+(`react-router-scroll-positions`) tutulur, geri döndüğünüzde kaldığınız yer
+bulunsun diye. Sekmeyi kapattığınızda silinir.
+
 Dil ve tema çerezleri yukarıda, sitenin geneli anlatılırken yer alır.
 
 ## Konuşmalar Nasıl Sürdürülür
@@ -159,7 +163,8 @@ Kayıtlarınızın silinmesini isterseniz veya sorularınız varsa:
 gün siliniyor. AI Gateway günlüğü artık konuşmanın ve yanıtın kendisini değil,
 yalnızca üst verisini tutuyor. Bir oturum 60 saniyede en çok 8 mesaj
 gönderebiliyor, bu sayım kaydedilmiyor. Bildirim AI Gateway günlüğünün IP
-adresinizi ve konumunu tuttuğunu söylüyordu, tutmuyor.
+adresinizi ve konumunu tuttuğunu söylüyordu, tutmuyor. Sayfaların kaydırma
+konumları artık `sessionStorage`'da tutuluyor.
 
 23 Aralık 2026: Worker günlüğe artık oturum kimliğini yazmıyor. Her konuşma
 worker'ın verdiği bir anahtarla başlıyor, anahtar tarayıcıda konuşmanın yanında
