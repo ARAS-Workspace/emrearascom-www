@@ -2,8 +2,8 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Grid, Column } from '@carbon/react';
 import { useLang } from '@shared/i18n';
-import en from './lang/en.json';
-import tr from './lang/tr.json';
+import en from './lang.en.json';
+import tr from './lang.tr.json';
 import './Footer.scss';
 
 // The text of the footer: one file for each language, read through useLang.

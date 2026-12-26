@@ -105,9 +105,8 @@ src/shared/ui/LoadingSpinner/
 ├── index.tsx             Kapı
 ├── LoadingSpinner.tsx    Bileşenin kodu
 ├── LoadingSpinner.scss   Stili
-└── lang/
-    ├── en.json           İngilizce metinler
-    └── tr.json           Türkçe metinler
+├── lang.en.json          İngilizce metinler
+└── lang.tr.json          Türkçe metinler
 ```
 
 Birimler şu kurallara uyar.
@@ -139,10 +138,10 @@ dosya kendi adıyla alınır.
 
 ## Metinler
 
-Bir bileşenin ekrana yazdığı metin, bileşenin kendi `lang` klasöründe durur.
-Klasörde her dil için bir JSON dosyası bulunur ve dosyalar aynı anahtarları
-taşır. Yedek dil yoktur. Bir dilde eksik kalan ya da boş bırakılan metin
-denetimi düşürür.
+Bir bileşenin ekrana yazdığı metin, bileşenin kendi klasöründe durur. Klasörde
+her dil için bir JSON dosyası bulunur (`lang.en.json`, `lang.tr.json`).
+Dosyalar aynı anahtarları taşır. Yedek dil yoktur. Bir dilde eksik kalan ya da
+boş bırakılan metin denetimi düşürür.
 
 Bileşen metnini `useLang` ile okur. `useLang`, sayfanın gösterildiği dildeki
 metni döndürür.
@@ -150,8 +149,8 @@ metni döndürür.
 ```tsx
 import { Loading } from '@carbon/react';
 import { useLang } from '@shared/i18n';
-import en from './lang/en.json';
-import tr from './lang/tr.json';
+import en from './lang.en.json';
+import tr from './lang.tr.json';
 
 const lang = { en, tr };
 
@@ -172,7 +171,7 @@ fill('Sayfa {page} / {total}', { page: 2, total: 5 }); // 'Sayfa 2 / 5'
 
 Metinler şu kurallara uyar.
 
-1. `lang` klasörü yalnızca bir birimin ya da bir sayfanın içinde bulunur. Klasörü yalnızca içinde durduğu birimin ya da sayfanın dosyaları okur.
+1. `lang.<dil>.json` dosyası yalnızca bir birimin ya da bir sayfanın klasöründe bulunur. Dosyayı yalnızca o klasörün dosyaları okur.
 2. Bütün metinlerin toplandığı merkezî bir çeviri dosyası yoktur.
 3. Paylaşılan bir bileşenin metni siteyi anmaz. Siteye özgü cümleyi site, bileşene prop olarak verir.
 
@@ -191,12 +190,11 @@ yazılıdır. Dosyadaki her anahtar bir dildir. Anahtarın altında dilin kendi 
 }
 ```
 
-Dilin bayrağı `src/shared/i18n/flags/` klasöründe, adı dilin anahtarı olan SVG
-dosyasıdır.
+Dilin bayrağı `src/shared/i18n/` klasöründe, adında dilin anahtarını taşıyan
+SVG dosyasıdır (`flag.<dil>.svg`).
 
 `Locale` tipi bu dosyadaki anahtarlardan türer. Site bu dillerin hepsinde
-yayınlanır. Sitenin değerleri bunlardan ikisini söyler: varsayılan dili ve
-kaynak dili.
+yayınlanır. Sitenin değerleri bunlardan birini söyler: varsayılan dili.
 
 Sohbet bileşeni (`src/shared/ai-chat`), Carbon'ın kendi arayüz metinlerini de
 `lang` dosyalarında `carbon` grubu altında taşır. İngilizce dosyadaki değerler
@@ -237,7 +235,6 @@ ve derleme araçları aynı dosyayı okur.
 |-------------------------|----------------------------------------------------------------------------------------------------------------------|
 | `url`                   | Sitenin yayınlandığı adres.                                                                                          |
 | `defaultLocale`         | Dil adı taşımayan adresin yönlendirildiği dil. Bir sayfa dilinin altında sunulur (`/tr/…`, `/en/…`).                 |
-| `sourceLocale`          | Adında dil taşımayan dosyanın dili (`index.mdx`, `seo.json`).                                                        |
 | `timeZone`              | İçerikteki tarihlerin yazıldığı saat dilimi. IANA adıyla yazılır (örnek: `Europe/Istanbul`).                         |
 | `unlistedRoutes`        | Site haritasında yer almayan rotalar. Liste boş olabilir.                                                            |
 | `themes`                | Açık (`light`) ve koyu (`dark`) tema. Değerler Carbon tema adlarıdır. İlk ziyarette açık tema sunulur.               |
@@ -286,16 +283,21 @@ bağlantısını, kökteki iki `llms` metninin dilini ve dil taşımayan bir adr
 "bulunamadı" sayfasının dilini belirler. Değeri değiştirmek bunları
 değiştirir, hiçbir dosyanın adını değiştirmez.
 
-Kaynak dil (`sourceLocale`) dosyaların adını belirler. Adında dil taşımayan
-dosyalar (`index.mdx`, `seo.json`, derlemede `index.html`) kaynak dilin
-dosyalarıdır. Öteki dillerin dosyaları dili adlarında taşır (`index.en.mdx`,
-`seo.en.json`). Uygulama içerik dosyalarını dillere bu adlarla bağlar.
+İçerik dosyası her dil için bir kez bulunur ve dili adında taşır:
+`<ad>.<dil>.<uzantı>` (`index.tr.mdx`, `lang.en.json`, `llms.tr.txt`). Dosya,
+ait olduğu sayfanın, yazının ya da birimin klasöründe durur. Bir sayfanın
+verisi sayfanın `data` klasöründe durur. Kimlik kaydı tek dosyadır ve her dili
+içinde bir blok olarak taşır. Kimlik kayıtları şunlardır: bir sayfanın ya da
+yazının `meta.json` dosyası, sitenin `seo.json` dosyası ve `languages.json`.
+Derlenen belge temasını ve dilini adında taşır (`index.white.tr.html`). Hiçbir
+içerik dosyası ve hiçbir derlenen belge dilini ya da temasını adında
+yazmayarak söylemez. Uygulama içerik dosyalarını dillere bu adlarla bağlar.
 
 `src/local` altındaki öteki dosyalar şunlardır.
 
 | Dosya                             | İçeriği                                                                                                                                                                                   |
 |-----------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `seo/seo.json`, `seo/seo.en.json` | Sitenin SEO kimliği: ad, başlık, açıklama, bölge, yazar, profiller ve görseller. Dil başına bir dosya bulunur. Sitenin adresi bu dosyalara yazılmaz, `site.json` dosyasından alınır.      |
+| `seo/seo.json`                    | Sitenin SEO kimliği: ad, başlık, açıklama, bölge, yazar, profiller ve görseller. Dosya her dil için bir blok taşır. Sitenin adresi bu dosyaya yazılmaz, `site.json` dosyasından alınır.   |
 | `seo/config.ts`                   | Kimliği ve adresi birleştirir, SEO modülüne verir.                                                                                                                                        |
 | `seo/schemas.ts`                  | Sayfaların yapısal veri (JSON-LD) şemaları.                                                                                                                                               |
 | `brand/logo.svg`                  | Sitenin logosunun çizimi. `npm run icons` komutu `public/assets/images/logo.png` dosyasını bundan çizer.                                                                                  |
@@ -318,7 +320,7 @@ Listenin sırası Carbon'ın kendi sırasıdır. Sırayı dosyadaki açıklama a
 npm run test:structure
 ```
 
-Komut, `src/` ve `base/entry/` altındaki dosyaları metin olarak okur ve dokuz
+Komut, `src/` ve `base/entry/` altındaki dosyaları metin olarak okur ve on iki
 kuralı denetler.
 Yalnızca Node ile çalışır, paketlerin kurulu olması gerekmez. Her push bu
 denetimi çalıştırır.
@@ -330,15 +332,18 @@ denetimi çalıştırır.
 | 3  | Bir birimin içinde birim bulunmaz.                                              |
 | 4  | Kapı yalnızca dışa aktarır.                                                     |
 | 5  | Başka bir klasörden alınan bileşen bir birimin içinde durur.                    |
-| 6  | `lang` klasörü her dil için bir dosya taşır ve dosyalar aynı anahtarları taşır. |
+| 6  | Her dilin `lang.<dil>.json` dosyası vardır ve dosyalar aynı anahtarları taşır.  |
 | 7  | Büyük harfle başlayan klasörün kapısı vardır.                                   |
 | 8  | Metin merkezî bir paketten okunmaz.                                             |
 | 9  | Paylaşılan bir modül yalnızca kendinden alttaki basamaklardan alır.             |
+| 10 | Adında dil taşıyan dosya her dil için bir kez bulunur.                          |
+| 11 | Hiçbir ad yalnızca bir dil değildir ve hiçbir ad dili eksik bırakmaz.           |
+| 12 | Kimlik kaydı her dili taşır.                                                    |
 
 Bütün kurallar tutuyorsa çıktı şu satırla biter.
 
 ```text
-[test-structure] 9 of 9 hold, 0 differ, 0 known in not-yet.json
+[test-structure] 12 of 12 hold, 0 differ, 0 known in not-yet.json
 ```
 
 Bir kural tutmuyorsa komut ilgili dosyayı nedeniyle birlikte yazar ve sıfırdan
@@ -352,6 +357,7 @@ farklı bir kodla çıkar.
 Denetim `import` satırlarını desenle okur. Çözemediği bir proje yoluyla ya da
 çalışma anında kurulan bir yolla karşılaşırsa denetimi düşürür. Bu klasörlerde
 okumadığı türden bir kod dosyası (`.js` ya da `.css` gibi) bulursa da düşürür.
+Hiçbir dosyaya ulaşmayan bir glob (`import.meta.glob`) da denetimi düşürür.
 
 Denetim dilleri `src/shared/i18n/languages.json` dosyasındaki anahtarlardan
 okur. Altıncı kural bu dosya için de geçerlidir: her dil aynı alanları taşır
@@ -371,7 +377,7 @@ Paylaşılan bir bileşen eklemek için:
 1. Bileşeni ait olduğu ailenin altında kendi klasörüne koyun (`src/shared/<aile>/<Bileşen>/`). Klasörün adı bileşenin adıdır.
 2. Kodu `<Bileşen>.tsx`, stili `<Bileşen>.scss` dosyasına yazın.
 3. `index.tsx` kapısını ekleyin. Kapı yalnızca bileşeni adıyla dışa aktarır.
-4. Bileşenin metni varsa `lang/en.json` ve `lang/tr.json` dosyalarını ekleyin ve metni `useLang` ile okuyun.
+4. Bileşenin metni varsa `lang.en.json` ve `lang.tr.json` dosyalarını ekleyin ve metni `useLang` ile okuyun.
 5. `npm run test:structure` komutunu çalıştırın.
 
 Yalnızca bir sayfanın kullandığı bileşeni o sayfanın `components` klasörüne,
@@ -386,9 +392,9 @@ Paylaşılan bir modül eklemek için:
 
 Yeni bir dil eklemek için:
 
-1. Dili `src/shared/i18n/languages.json` dosyasına kendi adıyla ekleyin. Bayrak görselini `src/shared/i18n/flags/<dil>.svg` olarak koyun ve `FlagIcon.tsx` içindeki tabloya yazın.
-2. Her `lang` klasörüne `<dil>.json` dosyasını ekleyin ve dosyayı bileşendeki `lang` tablosuna yazın. Eksik kalan klasörleri `npm run test:structure` gösterir.
-3. Sitenin o dildeki içeriğini ekleyin: `src/local/seo/seo.<dil>.json` kimlik dosyası (`src/local/seo/config.ts` içinde kimliğe bağlanır), sayfaların içerik dosyaları ve yazılar.
+1. Dili `src/shared/i18n/languages.json` dosyasına kendi adıyla ekleyin. Bayrak görselini `src/shared/i18n/flag.<dil>.svg` olarak koyun ve `FlagIcon.tsx` içindeki tabloya yazın.
+2. `lang` dosyası taşıyan her klasöre `lang.<dil>.json` dosyasını ekleyin ve dosyayı bileşendeki `lang` tablosuna yazın. Eksik kalan klasörleri `npm run test:structure` gösterir.
+3. Sitenin o dildeki içeriğini ekleyin: `src/local/seo/seo.json` kimlik dosyasında dilin bloğu (`src/local/seo/config.ts` içinde kimliğe bağlanır), her `meta.json` dosyasında dilin bloğu, sayfaların içerik dosyaları ve yazılar.
 4. `npm run build` komutunu çalıştırın. Komut tip denetimiyle başlar. Tip denetimi, o dilde metni ya da içeriği eksik kalan bileşenleri, sayfaları ve tabloları gösterir.
 
 Eklenen dil, sitenin yayınlandığı diller arasına kendiliğinden girer.
@@ -399,4 +405,4 @@ Aşağıdaki üç yer dilleri adıyla yazar ve iki denetim bunları göstermez.
 
 1. Sitenin düzenindeki dil bağlantısı (`src/local/layout/MainLayout`) aynı sayfanın iki dilden ötekindeki adresine gider.
 2. Sohbet bileşeni (`src/shared/ai-chat`), Carbon'ın tarih ve sayı biçimi için dil adını elle eşler.
-3. Sayfaların `llms` metinlerini üreten araç (`tools/agentic-data-builder`), her dil için bir şablon dosyası (`template.<dil>.md`), sohbet bloğu ve oyun için de her dilde bir cümle taşır. Bütün sayfaları tek dosyada toplayan araç da (`tools/scripts/build-llms.js`) başlığını iki dilde yazar.
+3. Sayfaların `llms` metinlerini üreten araç (`tools/agentic-data-builder`), her dil için bir şablon dosyası (`templates/template.<dil>.md`), sohbet bloğu ve oyun için de her dilde bir cümle taşır. Bütün sayfaları tek dosyada toplayan araç da (`tools/scripts/build-llms.js`) başlığını iki dilde yazar.

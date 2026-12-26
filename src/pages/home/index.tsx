@@ -23,8 +23,8 @@ import { PgpKey } from './components/PgpKey';
 import { useLocale, type Locale } from '@shared/i18n';
 import { person, profilePage } from '@local/seo/schemas';
 
-import homeTr from './data/sections/tr/home.json';
-import homeEn from './data/sections/en/home.json';
+import homeTr from './data/sections/home.tr.json';
+import homeEn from './data/sections/home.en.json';
 import './styles/main.scss';
 
 interface CtaLink {

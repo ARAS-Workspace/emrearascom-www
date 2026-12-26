@@ -106,9 +106,8 @@ src/shared/ui/LoadingSpinner/
 ├── index.tsx             The door
 ├── LoadingSpinner.tsx    The code of the component
 ├── LoadingSpinner.scss   Its style
-└── lang/
-    ├── en.json           The English texts
-    └── tr.json           The Turkish texts
+├── lang.en.json          The English texts
+└── lang.tr.json          The Turkish texts
 ```
 
 Units follow these rules.
@@ -140,10 +139,10 @@ in them is taken by its own name.
 
 ## Texts
 
-The text a component writes to the screen stands in the component's own `lang`
-folder. The folder holds one JSON file for each language, and the files carry
-the same keys. There is no fallback language. A text that is missing in one
-language, or left empty, fails the check.
+The text a component writes to the screen stands in the component's own folder,
+in one JSON file for each language (`lang.en.json`, `lang.tr.json`). The files
+carry the same keys. There is no fallback language. A text that is missing in
+one language, or left empty, fails the check.
 
 A component reads its text with `useLang`. `useLang` returns the text in the
 language the page is shown in.
@@ -151,8 +150,8 @@ language the page is shown in.
 ```tsx
 import { Loading } from '@carbon/react';
 import { useLang } from '@shared/i18n';
-import en from './lang/en.json';
-import tr from './lang/tr.json';
+import en from './lang.en.json';
+import tr from './lang.tr.json';
 
 const lang = { en, tr };
 
@@ -173,7 +172,7 @@ fill('Page {page} of {total}', { page: 2, total: 5 }); // 'Page 2 of 5'
 
 Texts follow these rules.
 
-1. A `lang` folder is found only inside a unit or a page. Only the files of the unit or the page it stands in read the folder.
+1. A `lang.<language>.json` file is found only in the folder of a unit or of a page. Only the files of that folder read it.
 2. There is no central translation file that gathers all the texts.
 3. The text of a shared component does not name the site. A sentence that is specific to the site is given to the component by the site, as a prop.
 
@@ -192,12 +191,12 @@ key stands the language's own name (`nativeName`).
 }
 ```
 
-The flag of a language is the SVG file in `src/shared/i18n/flags/` that carries
-the key of the language as its name.
+The flag of a language is the SVG file in `src/shared/i18n/` that carries the
+key of the language in its name (`flag.<language>.svg`).
 
 The `Locale` type is derived from the keys of this file. The site is published
-in all of these languages. The site's values name two of them: the default
-language and the source language.
+in all of these languages. The site's values name one of them: the default
+language.
 
 The chat component (`src/shared/ai-chat`) also carries Carbon's own interface
 texts in its `lang` files, under the `carbon` group. The values in the English
@@ -240,7 +239,6 @@ application and the build tools read the same file.
 |-------------------------|---------------------------------------------------------------------------------------------------------------------------------|
 | `url`                   | The address the site is published at.                                                                                           |
 | `defaultLocale`         | The language an address that names no language is sent to. A page is served under its language (`/tr/…`, `/en/…`).              |
-| `sourceLocale`          | The language of a file with no language in its name (`index.mdx`, `seo.json`).                                                  |
 | `timeZone`              | The time zone the dates in the content are written in. It is written by its IANA name (for example `Europe/Istanbul`).          |
 | `unlistedRoutes`        | The routes that do not stand in the site map. The list may be empty.                                                            |
 | `themes`                | The light (`light`) and the dark (`dark`) theme. The values are Carbon theme names. The light theme is served on a first visit. |
@@ -288,18 +286,22 @@ default language (`defaultLocale`) decides where such an address is sent, the
 language of the "not found" page of an address without a language. Changing
 the value changes these, and renames no file.
 
-The source language (`sourceLocale`) decides the names of the files. The files
-that carry no language in their name (`index.mdx`, `seo.json`, and
-`index.html` in the build) are the files of the source language. The files of
-the other languages carry the language in their name (`index.en.mdx`,
-`seo.en.json`). The application binds the content files to the languages by
-these names.
+A content file stands once for each language and carries the language in its
+name: `<name>.<language>.<ext>` (`index.tr.mdx`, `lang.en.json`,
+`llms.tr.txt`). The file stands in the folder of the page, the post or the
+unit it belongs to. A page's data stands in the page's `data` folder. A record
+of identity is one file and holds every language as a block inside. The
+records of identity are these: the `meta.json` of a page or of a post, the
+site's `seo.json`, and `languages.json`. A built document carries its theme
+and its language in its name (`index.white.tr.html`). No content file and no
+built document says its language or its theme by leaving it out of its name.
+The application binds the content files to the languages by these names.
 
 The other files under `src/local` are these.
 
 | File                              | What it holds                                                                                                                                                                                                        |
 |-----------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `seo/seo.json`, `seo/seo.en.json` | The site's SEO identity: name, title, description, region, author, profiles and images. There is one file for each language. The site's address is not written into these files, it is taken from `site.json`.       |
+| `seo/seo.json`                    | The site's SEO identity: name, title, description, region, author, profiles and images. The file holds one block for each language. The site's address is not written into the file, it is taken from `site.json`.   |
 | `seo/config.ts`                   | Joins the identity and the address and gives them to the SEO module.                                                                                                                                                 |
 | `seo/schemas.ts`                  | The structured data (JSON-LD) schemas of the pages.                                                                                                                                                                  |
 | `brand/logo.svg`                  | The drawing of the site's logo. The `npm run icons` command draws `public/assets/images/logo.png` from it.                                                                                                           |
@@ -323,7 +325,7 @@ npm run test:structure
 ```
 
 The command reads the files under `src/` and `base/entry/` as text and checks
-nine rules. It runs on Node alone, the packages do not have to be installed.
+twelve rules. It runs on Node alone, the packages do not have to be installed.
 Every push runs this check.
 
 | No | Rule                                                                                           |
@@ -333,15 +335,18 @@ Every push runs this check.
 | 3  | No unit stands inside a unit.                                                                  |
 | 4  | A door only exports.                                                                           |
 | 5  | A component taken from another folder stands inside a unit.                                    |
-| 6  | A `lang` folder holds one file for each language, and the files carry the same keys.           |
+| 6  | Every language has its `lang.<language>.json` file, and the files carry the same keys.         |
 | 7  | A folder whose name starts with a capital letter has a door.                                   |
 | 8  | No text is read from a central bundle.                                                         |
 | 9  | A shared module takes only from the steps below its own.                                       |
+| 10 | A file named with a language stands once for each language.                                    |
+| 11 | No name is a language alone, and none leaves the language out.                                 |
+| 12 | A record of identity holds every language.                                                     |
 
 If all the rules hold, the output ends with this line.
 
 ```text
-[test-structure] 9 of 9 hold, 0 differ, 0 known in not-yet.json
+[test-structure] 12 of 12 hold, 0 differ, 0 known in not-yet.json
 ```
 
 If a rule does not hold, the command writes the file concerned together with the
@@ -355,7 +360,8 @@ reason and exits with a non-zero code.
 The check reads the `import` lines by pattern. If it meets a project path it
 cannot resolve, or a path that is built at run time, it fails the check. It
 also fails if it finds in these folders a code file of a kind it does not read
-(such as `.js` or `.css`).
+(such as `.js` or `.css`). A glob (`import.meta.glob`) that reaches no file
+fails the check as well.
 
 The check reads the languages from the keys of
 `src/shared/i18n/languages.json`. The sixth rule holds for this file as well:
@@ -375,7 +381,7 @@ To add a shared component:
 1. Put the component into a folder of its own under the family it belongs to (`src/shared/<family>/<Component>/`). The name of the folder is the name of the component.
 2. Write the code into `<Component>.tsx` and the style into `<Component>.scss`.
 3. Add the `index.tsx` door. The door only exports the component by name.
-4. If the component has text, add the `lang/en.json` and `lang/tr.json` files and read the text with `useLang`.
+4. If the component has text, add the `lang.en.json` and `lang.tr.json` files and read the text with `useLang`.
 5. Run `npm run test:structure`.
 
 Put a component that only one page uses into that page's `components` folder,
@@ -390,9 +396,9 @@ To add a shared module:
 
 To add a language:
 
-1. Add the language to `src/shared/i18n/languages.json` with its own name. Put the flag image at `src/shared/i18n/flags/<language>.svg` and write it into the table in `FlagIcon.tsx`.
-2. Add the `<language>.json` file to every `lang` folder and write the file into the `lang` table of the component. `npm run test:structure` shows the folders that are left without it.
-3. Add the site's content in that language: the `src/local/seo/seo.<language>.json` identity file (it is bound to the identity in `src/local/seo/config.ts`), the content files of the pages, and the posts.
+1. Add the language to `src/shared/i18n/languages.json` with its own name. Put the flag image at `src/shared/i18n/flag.<language>.svg` and write it into the table in `FlagIcon.tsx`.
+2. Add the `lang.<language>.json` file to every folder that holds `lang` files and write the file into the `lang` table of the component. `npm run test:structure` shows the folders that are left without it.
+3. Add the site's content in that language: the block of the language in the `src/local/seo/seo.json` identity file (it is bound to the identity in `src/local/seo/config.ts`) and in every `meta.json`, the content files of the pages, and the posts.
 4. Run `npm run build`. The command starts with the type check. The type check shows the components, the pages and the tables whose text or content is missing in that language.
 
 The language that is added is among the languages the site is published in by
@@ -403,4 +409,4 @@ show them. When a third language is added, they have to change as well.
 
 1. The language link in the site's layout (`src/local/layout/MainLayout`) leads to the same page in the other one of two languages.
 2. The chat component (`src/shared/ai-chat`) maps the language name by hand for Carbon's date and number format.
-3. The tool that generates the `llms` texts of the pages (`tools/agentic-data-builder`) carries one template file for each language (`template.<language>.md`), and one sentence in each language for the chat block and for the game. The tool that gathers all pages into one file (`tools/scripts/build-llms.js`) also writes its header in the two languages.
+3. The tool that generates the `llms` texts of the pages (`tools/agentic-data-builder`) carries one template file for each language (`templates/template.<language>.md`), and one sentence in each language for the chat block and for the game. The tool that gathers all pages into one file (`tools/scripts/build-llms.js`) also writes its header in the two languages.

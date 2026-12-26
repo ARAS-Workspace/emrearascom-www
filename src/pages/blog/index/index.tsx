@@ -21,8 +21,8 @@ import { PostCard } from '@shared/blog/PostCard';
 import { blog } from '@local/seo/schemas';
 import { site } from '@local/site';
 import { posts } from '../registry';
-import en from './lang/en.json';
-import tr from './lang/tr.json';
+import en from './lang.en.json';
+import tr from './lang.tr.json';
 import './styles/BlogIndex.scss';
 
 // The text of the page: one file for each language, read through useLang.

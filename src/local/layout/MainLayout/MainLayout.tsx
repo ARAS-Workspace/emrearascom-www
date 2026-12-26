@@ -34,8 +34,8 @@ import { ThemeSwitcher } from '@shared/theme';
 import { LanguageLink } from '@shared/ui/LanguageLink';
 import { NAV_ITEMS } from '@local/nav';
 import { Footer } from '../Footer';
-import en from './lang/en.json';
-import tr from './lang/tr.json';
+import en from './lang.en.json';
+import tr from './lang.tr.json';
 
 // The text of the layout: one file for each language, read through useLang.
 const lang = { en, tr };

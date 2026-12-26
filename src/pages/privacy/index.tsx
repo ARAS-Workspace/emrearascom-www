@@ -17,8 +17,7 @@ import { SEO } from '@shared/seo';
 import { LoadingSpinner } from '@shared/ui/LoadingSpinner';
 import { MDXPageRenderer } from '@shared/mdx/MDXPageRenderer';
 
-import metaEn from './meta/en.json';
-import metaTr from './meta/tr.json';
+import meta from './meta.json';
 
 /**
  * The privacy notice.
@@ -29,21 +28,22 @@ import metaTr from './meta/tr.json';
  */
 // One entry for each language (Locale): a language without its entry does not
 // pass the type check.
-const META_MAP = { tr: metaTr, en: metaEn } satisfies Record<Locale, unknown>;
-
 const BODY_MAP = {
-  tr: lazy(() => import('./index.mdx')),
+  tr: lazy(() => import('./index.tr.mdx')),
   en: lazy(() => import('./index.en.mdx')),
 } as const satisfies Record<Locale, unknown>;
 
 const PrivacyPage: React.FC = () => {
   const { locale } = useLocale();
-  const meta = META_MAP[locale];
+  // meta.json holds a block for each language. It is read by the language of
+  // the page (Locale), so a language without its block does not pass the type
+  // check.
+  const seo = meta.seo[locale];
   const Body = BODY_MAP[locale];
 
   return (
     <>
-      <SEO {...meta.seo} path="/privacy" />
+      <SEO {...seo} path="/privacy" />
 
       <Suspense fallback={<LoadingSpinner fullpage />}>
         <MDXPageRenderer content={Body} />

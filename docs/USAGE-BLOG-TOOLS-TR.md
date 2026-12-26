@@ -13,7 +13,7 @@ dizininde kendi başına bulunur. Router yapısına müdahale edilmez: bir dizin
 |-----------------------------|---------------------------------------------------------------------------------------|
 | `npm run new-post <slug>`   | Şablondan yeni bir yazı dizini oluşturur ve tarih bilgilerini işler.                  |
 | `npm run touch-post <slug>` | Yazının güncellenme tarihini o ana ayarlar. Oluşturma tarihi değişmez.                |
-| `npm run generate-llms`     | Yazıların `llms/*.txt` dosyalarını MDX kaynağından üretir. Bu dosyalar commit edilir. |
+| `npm run generate-llms`     | Yazıların `llms.*.txt` dosyalarını MDX kaynağından üretir. Bu dosyalar commit edilir. |
 | `npm run gen-covers`        | OG kapak görsellerini üretir. Bu dosyalar build ürünüdür ve commit edilmez.           |
 
 ## Yeni Yazı Ekleme
@@ -22,12 +22,12 @@ dizininde kendi başına bulunur. Router yapısına müdahale edilmez: bir dizin
 npm run new-post wireguard-notlari
 ```
 
-Komut, `src/pages/blog/posts/wireguard-notlari/` dizinini oluşturur. Dizin;
-`meta.json`, `index.mdx` (Türkçe) ve `index.en.mdx` (İngilizce) dosyalarını
+Komut, `src/pages/blog/posts/wireguard-notlari/` dizinini oluşturur. Dizin
+`meta.json`, `index.tr.mdx` (Türkçe) ve `index.en.mdx` (İngilizce) dosyalarını
 içerir. Sonrasında izlenecek adımlar:
 
 1. `meta.json` dosyasını doldurun: `seo.tr` ve `seo.en` altında başlık ile açıklama, `tags` listesi, isteğe bağlı olarak `author` alanı. `author` boş bırakılırsa yazı site sahibine atfedilir.
-2. `index.mdx` ve `index.en.mdx` gövdelerini yazın. Bir yazı iki dilde de yazılır: tek gövdesi olan ya da bir dilde başlığı olmayan yazıda derleme durur.
+2. `index.tr.mdx` ve `index.en.mdx` gövdelerini yazın. Bir yazı iki dilde de yazılır: bir dilde gövdesi, başlığı ya da açıklaması olmayan yazıda derleme durur.
 3. `npm run dev` komutuyla `https://localhost:5173/tr/blog/wireguard-notlari` adresinden önizleyin. İngilizce gövde `/en/blog/wireguard-notlari` adresindedir.
 4. `npm run generate-llms` komutunu çalıştırın.
 5. Değişiklikleri commit edip push edin. Push testleri çalıştırır. Dağıtım, `Deploy` iş akışı elle başlatılarak yapılır.
@@ -62,7 +62,7 @@ rm -rf src/pages/blog/posts/wireguard-notlari
 ```
 
 Her iki durumda da router yapısına dokunulmaz. Rota bilgisi diskten çözümlenir.
-`llms/*.txt` dosyaları ilgili dizinle birlikte kaldırıldığından ayrı bir üretim
+`llms.*.txt` dosyaları ilgili dizinle birlikte kaldırıldığından ayrı bir üretim
 adımı gerekmez. Değişikliği commit edip push edin. Yazı siteden bir sonraki
 dağıtımla kalkar.
 

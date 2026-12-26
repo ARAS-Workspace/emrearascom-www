@@ -19,9 +19,8 @@ import { defaultLocale, themes, timeZone, url } from './site.json';
  * written in. The values stand in site.json beside this file, which the
  * build tools read too (tools/scripts/lib/site.js), and the shared modules
  * hold them to the names they know (src/shared/site). What only the tools
- * read of the file is not taken here: the routes the site map leaves out,
- * the addresses the site sends on, and the language a file is named without
- * (sourceLocale). The address goes into
+ * read of the file is not taken here: the routes the site map leaves out
+ * and the addresses the site sends on. The address goes into
  * the site's SEO identity (seo/config.ts), so the tags of a page name the
  * address the site map is written with. The build tools hold it to the form
  * of an address before they draw a page with it, and it is given here as it

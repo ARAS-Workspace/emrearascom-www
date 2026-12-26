@@ -12,18 +12,18 @@
 
 import type { SeoConfig } from '@shared/seo';
 import { site } from '../site';
-import tr from './seo.json';
-import en from './seo.en.json';
+import seo from './seo.json';
 
 /**
  * The identity of this site, once per language: its name, address, author,
- * profiles and default image. The two files beside this one say all of it
- * but the address. That is one value of the site (site.json), which the build
+ * profiles and default image. seo.json beside this file holds a block for
+ * each language, and a block says all of it but the address. That is one
+ * value of the site (site.json), which the build
  * tools write the site map with, and it is written into each identity here.
  * `App` gives the identity to the SEO module, which writes the head tags from
  * it and hands it to every schema as `context.site`.
  */
 export const seoConfig: SeoConfig = {
-  tr: { ...tr, url: site.url },
-  en: { ...en, url: site.url },
+  tr: { ...seo.tr, url: site.url },
+  en: { ...seo.en, url: site.url },
 };

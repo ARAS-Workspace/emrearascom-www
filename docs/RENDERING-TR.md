@@ -142,7 +142,7 @@ dizinlerinden okunur (`buildRouteList`, `tools/scripts/lib/route-sources.js`).
 3. Her rota ve dil için sayfanın yüklediği betik ve stil dosyalarını belirler.
 4. Her rotayı ve "bulunamadı" sayfasını her dil ve temada, sunulduğu adresten (`/en/blog`) çizer. Her dilde yazılmamış bir sayfa derlemeyi durdurur.
 5. Çizimde tamamlanmamış ya da hata vermiş bir bölüm varsa o belge yazılmaz ve derleme durur.
-6. Çizimi kabuk belgeye yerleştirir ve belgeleri `index[.theme][.locale].html` adıyla yazar. Kaynak dilin (`sourceLocale`) dosyası adında dil taşımaz.
+6. Çizimi kabuk belgeye yerleştirir ve belgeleri `index.<tema>.<dil>.html` adıyla yazar (`index.white.tr.html`, `index.g100.en.html`). Her belge temasını ve dilini adında taşır. Son belge yazıldıktan sonra kabuk belgeyi siler.
 7. Worker'ı, `sitemap.xml` ve `robots.txt` dosyalarını yazar. Biri yazılamazsa derleme durur.
 
 Sayfanın stil bağlantıları belgede bulunduğu için sayfa, hiçbir betik çalışmadan

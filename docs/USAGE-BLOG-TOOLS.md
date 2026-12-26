@@ -13,7 +13,7 @@ must be kebab-case (for example, `wireguard-notes`).
 |-----------------------------|-------------------------------------------------------------------------------------------|
 | `npm run new-post <slug>`   | Creates a new post directory from the template and stamps the dates.                      |
 | `npm run touch-post <slug>` | Sets the post's updated date to the current time. The created date is left unchanged.     |
-| `npm run generate-llms`     | Generates the posts' `llms/*.txt` files from their MDX source. These files are committed. |
+| `npm run generate-llms`     | Generates the posts' `llms.*.txt` files from their MDX source. These files are committed. |
 | `npm run gen-covers`        | Generates the OG cover images. These are a build output and are not committed.            |
 
 ## Adding a Post
@@ -23,10 +23,10 @@ npm run new-post wireguard-notes
 ```
 
 This creates `src/pages/blog/posts/wireguard-notes/`, containing `meta.json`,
-`index.mdx` (Turkish) and `index.en.mdx` (English). Then:
+`index.tr.mdx` (Turkish) and `index.en.mdx` (English). Then:
 
 1. Fill in `meta.json`: the title and description under `seo.tr` and `seo.en`, the `tags` list, and optionally `author`. If `author` is left empty, the post is attributed to the site owner.
-2. Write the `index.mdx` and `index.en.mdx` bodies. A post is written in both languages: the build stops on a post that has one body or no title in a language.
+2. Write the `index.tr.mdx` and `index.en.mdx` bodies. A post is written in both languages: the build stops on a post that lacks a body, a title or a description in a language.
 3. Preview at `https://localhost:5173/tr/blog/wireguard-notes` with `npm run dev`. The English body is at `/en/blog/wireguard-notes`.
 4. Run `npm run generate-llms`.
 5. Commit the changes and push. The push runs the tests. Deployment is started by hand with the `Deploy` workflow.
@@ -61,7 +61,7 @@ rm -rf src/pages/blog/posts/wireguard-notes
 ```
 
 In both cases the router is left untouched; routes are resolved from disk. The
-`llms/*.txt` files are removed together with the directory, so no separate
+`llms.*.txt` files are removed together with the directory, so no separate
 generation step is needed. Commit the change and push. The post leaves the site
 with the next deployment.
 

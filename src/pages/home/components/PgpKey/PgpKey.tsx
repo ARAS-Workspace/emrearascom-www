@@ -17,8 +17,8 @@ import { Password } from '@carbon/icons-react';
 import { useLang } from '@shared/i18n';
 import publicKey from './public-key.asc?raw';
 import fingerprint from './fingerprint.txt?raw';
-import en from './lang/en.json';
-import tr from './lang/tr.json';
+import en from './lang.en.json';
+import tr from './lang.tr.json';
 import './PgpKey.scss';
 
 // The text of the link and the dialog: one file for each language, read

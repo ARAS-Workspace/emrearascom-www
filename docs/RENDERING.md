@@ -146,7 +146,7 @@ The `prerender` step does the following, in order:
 3. It determines, for every route and language, the script and style files the page loads.
 4. It renders every route and the "not found" page in every language and theme, each from the address it is served at (`/en/blog`). A page that is not written in every language stops the build.
 5. If a part of a render is unfinished or has failed, that document is not written and the build stops.
-6. It places the render into the shell document and writes the documents as `index[.theme][.locale].html`. The file of the source language (`sourceLocale`) carries no language in its name.
+6. It places the render into the shell document and writes the documents as `index.<theme>.<language>.html` (`index.white.tr.html`, `index.g100.en.html`). Every document carries its theme and its language in its name. It removes the shell document after the last document is written.
 7. It writes the worker, `sitemap.xml` and `robots.txt`. If one of them cannot be written, the build stops.
 
 Because the page's style links are in the document, the page appears styled

@@ -15,7 +15,7 @@
  *
  * An entry is a route and the key of its label. The labels stand with the
  * layout that draws them, one file for each language
- * (layout/MainLayout/lang, under "nav").
+ * (layout/MainLayout/lang.<language>.json, under "nav").
  */
 
 /** The keys the layout's text carries under "nav". */
