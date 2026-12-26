@@ -8,7 +8,7 @@
 > kaynak verisiyle veya kısa bir direktifle değiştirildi — eksik içerik değil,
 > veri işaretçisi olarak okuyun.
 
-**path:** /blog/hello-world · **locale:** en · **tr:** https://www.emrearas.com/blog/hello-world/llms.txt?locale=tr
+**path:** /en/blog/hello-world · **locale:** en · **tr:** https://www.emrearas.com/tr/blog/hello-world/llms.txt
 
 # Hello World
 

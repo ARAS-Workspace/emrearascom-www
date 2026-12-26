@@ -26,8 +26,8 @@ This creates `src/pages/blog/posts/wireguard-notes/`, containing `meta.json`,
 `index.mdx` (Turkish) and `index.en.mdx` (English). Then:
 
 1. Fill in `meta.json`: the title and description under `seo.tr` and `seo.en`, the `tags` list, and optionally `author`. If `author` is left empty, the post is attributed to the site owner.
-2. Write the `index.mdx` and `index.en.mdx` bodies.
-3. Preview at `https://localhost:5173/blog/wireguard-notes` with `npm run dev`.
+2. Write the `index.mdx` and `index.en.mdx` bodies. A post is written in both languages: the build stops on a post that has one body or no title in a language.
+3. Preview at `https://localhost:5173/tr/blog/wireguard-notes` with `npm run dev`. The English body is at `/en/blog/wireguard-notes`.
 4. Run `npm run generate-llms`.
 5. Commit the changes and push. The push runs the tests. Deployment is started by hand with the `Deploy` workflow.
 

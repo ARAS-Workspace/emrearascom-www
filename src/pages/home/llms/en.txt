@@ -6,7 +6,7 @@
 > **EN:** Home page of Rıza Emre ARAS's personal site: short bio, featured
 > projects, academic work, education, skills and contact.
 
-**path:** / · **locale:** en · **tr:** https://www.emrearas.com/llms.txt?locale=tr
+**path:** /en · **locale:** en · **tr:** https://www.emrearas.com/tr/llms.txt
 
 # Rıza Emre ARAS
 

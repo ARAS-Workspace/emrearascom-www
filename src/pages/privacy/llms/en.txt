@@ -8,7 +8,7 @@
 > kaynak verisiyle veya kısa bir direktifle değiştirildi — eksik içerik değil,
 > veri işaretçisi olarak okuyun.
 
-**path:** /privacy · **locale:** en · **tr:** https://www.emrearas.com/privacy/llms.txt?locale=tr
+**path:** /en/privacy · **locale:** en · **tr:** https://www.emrearas.com/tr/privacy/llms.txt
 
 # Privacy Notice
 
@@ -27,10 +27,15 @@ country, the path of the page, the address that referred you, the device type,
 the browser and the operating system are recorded. Cloudflare states that this
 measurement uses no cookies or browser storage and does not fingerprint visitors.
 
-If you change the language or the theme, your choice is kept in two cookies
-named `preferred_locale` and `preferred_theme`. Each holds only the value you
-chose. Your browser deletes them after a year. The site reads them to serve the
-page in the language and theme you chose.
+If you change the theme, your choice is kept in a cookie named
+`preferred_theme`. It holds only the value you chose. Your browser deletes it
+after a year. The site reads it to serve the page in the theme you chose.
+
+The language of a page is read from its address (`/tr/…` or `/en/…`). Nothing
+is written to your browser for the language. If you changed the language on an
+earlier visit, a cookie named `preferred_locale` may still be in your browser.
+The site no longer reads it, and your browser deletes it within a year at the
+latest.
 
 ## The Site Agent
 
@@ -141,7 +146,7 @@ written anywhere.
   is no longer served, the page reloads once. So that it does not reload
   again, the page's path and the time of the attempt are written.
 
-The language and theme cookies are described above, under the site as a whole.
+The theme cookie is described above, under the site as a whole.
 
 ## How Conversations Continue
 
@@ -171,6 +176,9 @@ To ask for your records to be deleted, or with any question:
 [r.emrearas@proton.me](mailto:r.emrearas@proton.me)
 
 ## Changes
+
+26 December 2026: The language of a page is now read from its address (`/tr/…`,
+`/en/…`). The language cookie (`preferred_locale`) is no longer written or read.
 
 25 December 2026: The conversation records in the database are now kept for 90
 days and deleted every day. The AI Gateway log now keeps only the metadata,

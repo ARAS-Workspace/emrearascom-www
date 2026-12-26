@@ -35,6 +35,7 @@ together.
 | `base/entry/App.tsx`          | Sets up the language, theme and SEO providers. Takes the values from the `@local/site` and `@local/seo/config` files. |
 | `base/entry/entry-server.tsx` | The server render entry.                                                                                              |
 | `base/entry/browser.tsx`      | The browser router.                                                                                                   |
+| `base/entry/language.ts`      | The language of the document. The router is started under it.                                                         |
 | `src/router/index.tsx`        | The route table. Lists the pages of the site.                                                                         |
 
 ## Shared Branches
@@ -195,7 +196,8 @@ The flag of a language is the SVG file in `src/shared/i18n/flags/` that carries
 the key of the language as its name.
 
 The `Locale` type is derived from the keys of this file. The site is published
-in all of these languages. The site's values name only the default language.
+in all of these languages. The site's values name two of them: the default
+language and the source language.
 
 The chat component (`src/shared/ai-chat`) also carries Carbon's own interface
 texts in its `lang` files, under the `carbon` group. The values in the English
@@ -237,7 +239,8 @@ application and the build tools read the same file.
 | Value                   | Meaning                                                                                                                         |
 |-------------------------|---------------------------------------------------------------------------------------------------------------------------------|
 | `url`                   | The address the site is published at.                                                                                           |
-| `defaultLocale`         | The language the bare address serves.                                                                                           |
+| `defaultLocale`         | The language an address that names no language is sent to. A page is served under its language (`/tr/…`, `/en/…`).              |
+| `sourceLocale`          | The language of a file with no language in its name (`index.mdx`, `seo.json`).                                                  |
 | `timeZone`              | The time zone the dates in the content are written in. It is written by its IANA name (for example `Europe/Istanbul`).          |
 | `unlistedRoutes`        | The routes that do not stand in the site map. The list may be empty.                                                            |
 | `themes`                | The light (`light`) and the dark (`dark`) theme. The values are Carbon theme names. The light theme is served on a first visit. |
@@ -272,18 +275,25 @@ colour come from the `short_name` and `theme_color` values in
 
 The languages the site is published in are not written in this file. The site
 is published in every language the shared modules know
-(`src/shared/i18n/languages.json`). The list of languages starts with the
-default language, and the other languages follow in the order of the file. The
-alternate links and the site map write the languages in this order. In the
-application `LocaleProvider` builds the list, and `readSite` gives it to the
-build tools. If a `locales` value is found in `site.json`, the build stops.
+(`src/shared/i18n/languages.json`). The languages are listed in the order of
+that file. The alternate links and the site map write the languages in this
+order, and `x-default` after them. In the application the list is `LOCALES`
+(`src/shared/i18n/locale.ts`), and `readSite` gives the same list to the build
+tools. If a `locales` value is found in `site.json`, the build stops.
 
-The default language also decides the names of the content files. The files
-that carry no language in their name (`index.mdx`, `seo.json`) are the files of
-the default language. The files of the other languages carry the language in
-their name (`index.en.mdx`, `seo.en.json`). To change the default language,
-changing the value alone is not enough: the build tools take the file that
-carries no language in its name as the file of the new default language.
+A page is published under each language, at its route under the language's
+name (`/tr/blog`, `/en/blog`). An address without a language is no page. The
+default language (`defaultLocale`) decides where such an address is sent, the
+`x-default` link, the language of the two `llms` texts at the root, and the
+language of the "not found" page of an address without a language. Changing
+the value changes these, and renames no file.
+
+The source language (`sourceLocale`) decides the names of the files. The files
+that carry no language in their name (`index.mdx`, `seo.json`, and
+`index.html` in the build) are the files of the source language. The files of
+the other languages carry the language in their name (`index.en.mdx`,
+`seo.en.json`). The application binds the content files to the languages by
+these names.
 
 The other files under `src/local` are these.
 
@@ -391,6 +401,6 @@ itself. No change is needed in `site.json`.
 The three places below write the languages by name, and the two checks do not
 show them. When a third language is added, they have to change as well.
 
-1. The language button in the site's layout (`src/local/layout/MainLayout`) switches between two languages.
+1. The language link in the site's layout (`src/local/layout/MainLayout`) leads to the same page in the other one of two languages.
 2. The chat component (`src/shared/ai-chat`) maps the language name by hand for Carbon's date and number format.
 3. The tool that generates the `llms` texts of the pages (`tools/agentic-data-builder`) carries one template file for each language (`template.<language>.md`), and one sentence in each language for the chat block and for the game. The tool that gathers all pages into one file (`tools/scripts/build-llms.js`) also writes its header in the two languages.

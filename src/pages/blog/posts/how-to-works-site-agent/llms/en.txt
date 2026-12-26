@@ -8,17 +8,17 @@
 > kaynak verisiyle veya kısa bir direktifle değiştirildi — eksik içerik değil,
 > veri işaretçisi olarak okuyun.
 
-**path:** /blog/how-to-works-site-agent · **locale:** en · **tr:** https://www.emrearas.com/blog/how-to-works-site-agent/llms.txt?locale=tr
+**path:** /en/blog/how-to-works-site-agent · **locale:** en · **tr:** https://www.emrearas.com/tr/blog/how-to-works-site-agent/llms.txt
 
 # How Does the Site Agent Work?
 
-In the [Hello World](/blog/hello-world) post I described how this blog works. This post covers another part of the site: the agent that greets you on the [AI page](/ai).
+In the [Hello World](/en/blog/hello-world) post I described how this blog works. This post covers another part of the site: the agent that greets you on the [AI page](/en/ai).
 
 The agent is a chat assistant that answers your questions about this site. It knows my projects, my writing and the technical architecture, speaks two languages and is open to everyone. The subject of this post is not the agent itself but the system standing behind it, the one that keeps it running at a low cost.
 
 ## What Is the Site Agent?
 
-The agent lives on the [AI page](/ai). Its answers are produced by **Anthropic**'s `claude-sonnet-5-6` model. You do not need to open an account, sign in or pay for anything. The only thing asked of you is to verify once, before the conversation starts, that you are human (**Cloudflare Turnstile**).
+The agent lives on the [AI page](/en/ai). Its answers are produced by **Anthropic**'s `claude-sonnet-5-6` model. You do not need to open an account, sign in or pay for anything. The only thing asked of you is to verify once, before the conversation starts, that you are human (**Cloudflare Turnstile**).
 
 Offering a public and free AI agent is an ambitious piece of engineering. Every message produces a real cost. That cost has to be carried by the developer or the agent's owner.
 
@@ -71,7 +71,7 @@ sequenceDiagram
 
 ## The Integrity of a Conversation: the Hash Chain
 
-To me, this is the most interesting part of the system. Every conversation you have with the agent is recorded; I state this openly on the [Privacy Notice](/privacy) page.
+To me, this is the most interesting part of the system. Every conversation you have with the agent is recorded; I state this openly on the [Privacy Notice](/en/privacy) page.
 
 This structure records conversations whole and separated per conversation. The only additional value kept on the front end is the conversation's key. Since only the **Worker** can sign it, altering it gains nothing.
 
@@ -101,11 +101,11 @@ The spending ceilings, the rate limit for the whole site and the protections ope
 
 ## Privacy
 
-Conversations with the agent are recorded so that its performance can be measured and its output observed. What is recorded, what is not, and how you can ask for your records to be deleted are all explained on the [Privacy Notice](/privacy) page. The short summary is this: the history in your browser is yours and is deleted with a single button; the record on the server is the chain I described above.
+Conversations with the agent are recorded so that its performance can be measured and its output observed. What is recorded, what is not, and how you can ask for your records to be deleted are all explained on the [Privacy Notice](/en/privacy) page. The short summary is this: the history in your browser is yours and is deleted with a single button; the record on the server is the chain I described above.
 
 ## The Agent's Source of Knowledge: llms.txt
 
-Everything the agent knows about the site comes from the site's machine-readable text. The pipeline I described in the [Hello World](/blog/hello-world) post derives an `llms.txt` version of every page and joins them into a single document. The text placed in front of the agent in every conversation is identical to the one publicly available at [llms-full.txt](/llms-full.txt). An efficient and plain method was preferred here, because the site's content is sufficiently visible through `llms-full.txt`. A small body of data that is easy and fast to reach brings natural advantages with it. When a new post is published, this file is regenerated and the agent is updated at the same moment as the site.
+Everything the agent knows about the site comes from the site's machine-readable text. The pipeline I described in the [Hello World](/en/blog/hello-world) post derives an `llms.txt` version of every page and joins them into a single document. The text placed in front of the agent in every conversation is identical to the one publicly available at [llms-full.txt](/en/llms-full.txt). An efficient and plain method was preferred here, because the site's content is sufficiently visible through `llms-full.txt`. A small body of data that is easy and fast to reach brings natural advantages with it. When a new post is published, this file is regenerated and the agent is updated at the same moment as the site.
 
 ## License
 

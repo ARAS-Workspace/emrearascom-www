@@ -8,11 +8,11 @@
 > kaynak verisiyle veya kısa bir direktifle değiştirildi — eksik içerik değil,
 > veri işaretçisi olarak okuyun.
 
-**path:** /ai · **locale:** en · **tr:** https://www.emrearas.com/ai/llms.txt?locale=tr
+**path:** /en/ai · **locale:** en · **tr:** https://www.emrearas.com/tr/ai/llms.txt
 
 # AI
 
-> [AIChatAssistant] Interactive chat with the site agent — a Claude-backed assistant grounded in this site's content. Available on the live page at /ai.
+> [AIChatAssistant] Interactive chat with the site agent — a Claude-backed assistant grounded in this site's content. Available on the live page at /en/ai.
 
 ## References
 
@@ -27,4 +27,4 @@
 
 Your exchanges with the agent are recorded so that its performance can be
 measured and its output observed. This is explained in detail on the
-[Privacy Notice](/privacy) page.
+[Privacy Notice](/en/privacy) page.

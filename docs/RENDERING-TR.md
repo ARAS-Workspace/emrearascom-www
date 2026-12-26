@@ -102,12 +102,12 @@ Server render, belgenin `<html>` etiketine üç nitelik yazar.
 
 | Nitelik             | Anlamı                   | Okuyan                                                 |
 |---------------------|--------------------------|--------------------------------------------------------|
-| `lang`              | Belgenin çizildiği dil   | `main.tsx`. Değer `LocaleProvider` bileşenine verilir. |
+| `lang`              | Belgenin çizildiği dil   | `base/entry/language.ts`. Yönlendirici bu dilin altında başlar ve değer `LocaleProvider` bileşenine verilir. |
 | `data-carbon-theme` | Belgenin çizildiği tema  | `main.tsx`. Değer `ThemeProvider` bileşenine verilir.  |
-| `data-route`        | Belgenin çizildiği adres | `MainLayout`. Yalnızca ilk çizimde okunur.             |
+| `data-route`        | Belgenin çizildiği rota (`/blog`), dil olmadan | `useDocumentRoute` (`src/shared/lib`). Yalnızca ilk çizimde okunur. |
 
-- Tarayıcı ilk çizimde çerezi ya da adres çubuğunu yeniden yorumlamaz. Dil ve tema için belgedeki değer kullanılır. Hangi belgenin verileceğine worker karar verir.
-- "Bulunamadı" belgesi tek bir dosyadır ve var olmayan her adres için verilir. Bu belgede menü, ilk çizimde belgenin çizildiği adrese göre kurulur. Hydration tamamlandığında menü gerçek adrese döner ve `data-route` niteliği silinir.
+- Bir belgenin dili adresinin ilk bölümüdür (`/tr/…`, `/en/…`). Worker o dilin belgesini verir, tarayıcı dili belgeden okur. Dil için çerez okunmaz. Tema, worker'ın okuduğu çerezden gelir. Dil taşımayan adres sayfa vermez: worker onu varsayılan dilin adresine yönlendirir.
+- "Bulunamadı" belgesi tek bir dosyadır ve var olmayan her adres için verilir. Bu belgede menü, ilk çizimde belgenin çizildiği adrese göre kurulur. Hydration tamamlandığında menü gerçek adrese döner. Sayfanın öteki dildeki adresine giden bağlantı da aynı yolla kurulur.
 
 ## Head Etiketleri
 
@@ -115,7 +115,7 @@ Her sayfa `<SEO>` bileşenini çizer. `SEO`, başlığı ve diğer etiketleri ke
 özelliklerinden (props) hesaplar ve `useHead` üzerinden yazar.
 
 - Sunucuda effect çalışmadığı için `useHead`, etiketleri çizim sırasında `ServerHeadContext` üzerine bırakır. `prerender.js` bu etiketleri belgenin `<head>` bölümüne yazar.
-- Tarayıcıda aynı etiketleri `useHead` içindeki effect yazar. Sayfa ya da dil değiştiğinde etiketler güncellenir.
+- Tarayıcıda aynı etiketleri `useHead` içindeki effect yazar. Sayfa değiştiğinde etiketler güncellenir. Açık bir belgenin dili değişmez: başka dil başka bir adrestir.
 - `SEO`, sayfanın adresini router üzerinden (`useLocation`) okur. `window` sunucuda yoktur.
 
 Bir sayfaya şema eklemek için `<SEO schemas={[...]}>` özelliğini kullanın.
@@ -140,9 +140,9 @@ dizinlerinden okunur (`buildRouteList`, `tools/scripts/lib/route-sources.js`).
 1. Rota listesini okur. Liste boşsa derleme durur.
 2. Kabuk belgeyi okur.
 3. Her rota ve dil için sayfanın yüklediği betik ve stil dosyalarını belirler.
-4. Her rotayı ve "bulunamadı" sayfasını her dil ve temada çizer.
+4. Her rotayı ve "bulunamadı" sayfasını her dil ve temada, sunulduğu adresten (`/en/blog`) çizer. Her dilde yazılmamış bir sayfa derlemeyi durdurur.
 5. Çizimde tamamlanmamış ya da hata vermiş bir bölüm varsa o belge yazılmaz ve derleme durur.
-6. Çizimi kabuk belgeye yerleştirir ve belgeleri `index[.theme][.locale].html` adıyla yazar.
+6. Çizimi kabuk belgeye yerleştirir ve belgeleri `index[.theme][.locale].html` adıyla yazar. Kaynak dilin (`sourceLocale`) dosyası adında dil taşımaz.
 7. Worker'ı, `sitemap.xml` ve `robots.txt` dosyalarını yazar. Biri yazılamazsa derleme durur.
 
 Sayfanın stil bağlantıları belgede bulunduğu için sayfa, hiçbir betik çalışmadan
@@ -159,7 +159,9 @@ görünür. Dosyaların listesi `preload_fonts` ayarındadır
 | Dosya                                                | Görevi                                                                                     |
 |------------------------------------------------------|--------------------------------------------------------------------------------------------|
 | `src/router/index.tsx`                               | Rota tablosu (`routes`). Tarayıcı ve sunucu aynı tabloyu kullanır.                         |
-| `base/entry/browser.tsx`                             | Tarayıcının router'ı                                                                       |
+| `base/entry/browser.tsx`                             | Tarayıcının router'ı, belgenin dilinin altında başlar                                      |
+| `base/entry/language.ts`                             | Belgenin dili, tek yerden okunur. Adres dilin altında değilse altına yazılır.              |
+| `base/entry/root.tsx`                                | Rota tablosunun kökü: kaydırma konumları, geçişten sonra odak ve başlık.                   |
 | `base/entry/entry-server.tsx`                        | Server render. `render(url, locale, theme)` kökün içeriğini ve head etiketlerini döndürür. |
 | `base/entry/main.tsx`                                | Tarayıcı girişi. Dolu kökü sahiplenir, boş kökü baştan çizer.                              |
 | `base/entry/App.tsx`                                 | Dil ve tema sağlayıcıları ile yükleme göstergesi. İki giriş de bu bileşeni çizer.          |
@@ -168,7 +170,7 @@ görünür. Dosyaların listesi `preload_fonts` ayarındadır
 | `base/vite.server.config.ts`                         | Sunucu derlemesinin ayarı ve stub yönlendirmeleri                                          |
 | `tools/scripts/utils/prerender-utility/prerender.js` | Belgeleri yazan betik                                                                      |
 | `tools/scripts/utils/prerender-utility/stubs/`       | Stub modüller                                                                              |
-| `tools/scripts/utils/prerender-utility/_worker.js`   | Worker. Belgeleri dil ve temaya göre seçer.                                                |
+| `tools/scripts/utils/prerender-utility/_worker.js`   | Worker. Dili adresten okur, belgeleri dil ve temaya göre seçer, bir adresin öteki yazılışlarını sayfaya yönlendirir. |
 | `tools/scripts/lib/route-sources.js`                 | Router'ı okur ve rota listesini verir.                                                     |
 | `tools/scripts/test-browser/`                        | Tarayıcı testleri                                                                          |
 

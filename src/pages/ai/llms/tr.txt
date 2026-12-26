@@ -8,11 +8,11 @@
 > are replaced by their source data or a short directive — read those as data
 > pointers, not missing content.
 
-**path:** /ai · **locale:** tr · **en:** https://www.emrearas.com/ai/llms.txt?locale=en
+**path:** /tr/ai · **locale:** tr · **en:** https://www.emrearas.com/en/ai/llms.txt
 
 # AI
 
-> [AIChatAssistant] Site ajanıyla etkileşimli sohbet — sitenin içeriğiyle beslenen Claude tabanlı bir asistan. Canlı sayfada /ai adresinde kullanılabilir.
+> [AIChatAssistant] Site ajanıyla etkileşimli sohbet — sitenin içeriğiyle beslenen Claude tabanlı bir asistan. Canlı sayfada /tr/ai adresinde kullanılabilir.
 
 ## Referanslar
 
@@ -27,4 +27,4 @@
 
 Ajan ile olan iletişiminiz sonrasında ajan performansını ölçebilmek ve çıktıları
 gözlemleyebilmek adına kayıt altına alınmaktadır. Bu durum
-[Gizlilik Bildirimi](/privacy) sayfasında detaylı bir şekilde açıklanmıştır.
+[Gizlilik Bildirimi](/tr/privacy) sayfasında detaylı bir şekilde açıklanmıştır.

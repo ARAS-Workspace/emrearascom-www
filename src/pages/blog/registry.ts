@@ -29,7 +29,6 @@
 
 import { createPostRegistry } from '@shared/blog/posts';
 import type { BlogPostFile } from '@shared/blog/blog-types';
-import { site } from '@local/site';
 
 // Metadata is eager: it is small, and the listing page needs every post's
 // front matter up front to sort and paginate. Bodies stay lazy (below).
@@ -45,6 +44,6 @@ const bodyModules = {
   en: import.meta.glob('/src/pages/blog/posts/*/index.en.mdx'),
 };
 
-// A post with no body in the language of the page shows the one in the
-// site's default language.
-export const { posts, getPost, getPostBody } = createPostRegistry(metaModules, bodyModules, site.defaultLocale);
+// A post has a body in every language of the site: the build stops on one
+// that has not.
+export const { posts, getPost, getPostBody } = createPostRegistry(metaModules, bodyModules);

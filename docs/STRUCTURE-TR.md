@@ -34,6 +34,7 @@ Giriş dosyaları bu üç alanın dışındadır ve uygulamayı bir araya getiri
 | `base/entry/App.tsx`          | Dil, tema ve SEO sağlayıcılarını kurar. Değerleri `@local/site` ve `@local/seo/config` dosyalarından alır. |
 | `base/entry/entry-server.tsx` | Server render girişi.                                                                                      |
 | `base/entry/browser.tsx`      | Tarayıcı router'ı.                                                                                         |
+| `base/entry/language.ts`      | Belgenin dili. Router bu dilin altında başlar.                                                             |
 | `src/router/index.tsx`        | Rota tablosu. Sitenin sayfalarını sayar.                                                                   |
 
 ## Ortak Dallar
@@ -194,7 +195,8 @@ Dilin bayrağı `src/shared/i18n/flags/` klasöründe, adı dilin anahtarı olan
 dosyasıdır.
 
 `Locale` tipi bu dosyadaki anahtarlardan türer. Site bu dillerin hepsinde
-yayınlanır. Sitenin değerleri yalnızca varsayılan dili söyler.
+yayınlanır. Sitenin değerleri bunlardan ikisini söyler: varsayılan dili ve
+kaynak dili.
 
 Sohbet bileşeni (`src/shared/ai-chat`), Carbon'ın kendi arayüz metinlerini de
 `lang` dosyalarında `carbon` grubu altında taşır. İngilizce dosyadaki değerler
@@ -234,7 +236,8 @@ ve derleme araçları aynı dosyayı okur.
 | Değer                   | Anlamı                                                                                                               |
 |-------------------------|----------------------------------------------------------------------------------------------------------------------|
 | `url`                   | Sitenin yayınlandığı adres.                                                                                          |
-| `defaultLocale`         | Yalın adresin sunduğu dil.                                                                                           |
+| `defaultLocale`         | Dil adı taşımayan adresin yönlendirildiği dil. Bir sayfa dilinin altında sunulur (`/tr/…`, `/en/…`).                 |
+| `sourceLocale`          | Adında dil taşımayan dosyanın dili (`index.mdx`, `seo.json`).                                                        |
 | `timeZone`              | İçerikteki tarihlerin yazıldığı saat dilimi. IANA adıyla yazılır (örnek: `Europe/Istanbul`).                         |
 | `unlistedRoutes`        | Site haritasında yer almayan rotalar. Liste boş olabilir.                                                            |
 | `themes`                | Açık (`light`) ve koyu (`dark`) tema. Değerler Carbon tema adlarıdır. İlk ziyarette açık tema sunulur.               |
@@ -269,17 +272,24 @@ geliştirme sunucusu bu adların yerine değerleri yazar
 gelir. Dil, sitenin varsayılan dilidir.
 
 Sitenin yayınlandığı diller bu dosyada yazılmaz. Site, paylaşılan modüllerin
-bildiği bütün dillerde yayınlanır (`src/shared/i18n/languages.json`). Dil
-listesi varsayılan dille başlar, öteki diller dosyadaki sırayla gelir.
-Alternatif bağlantılar ve site haritası dilleri bu sırayla yazar. Uygulamada
-listeyi `LocaleProvider` kurar, derleme araçlarına `readSite` verir.
-`site.json` dosyasında bir `locales` değeri bulunursa derleme durur.
+bildiği bütün dillerde yayınlanır (`src/shared/i18n/languages.json`). Diller
+o dosyadaki sırayla listelenir. Alternatif bağlantılar ve site haritası
+dilleri bu sırayla, `x-default` satırını da en sona yazar. Uygulamada liste
+`LOCALES` değeridir (`src/shared/i18n/locale.ts`), derleme araçlarına aynı
+listeyi `readSite` verir. `site.json` dosyasında bir `locales` değeri
+bulunursa derleme durur.
 
-Varsayılan dil, içerik dosyalarının adını da belirler. Adında dil taşımayan
-dosyalar (`index.mdx`, `seo.json`) varsayılan dilin dosyalarıdır. Öteki
-dillerin dosyaları dili adlarında taşır (`index.en.mdx`, `seo.en.json`).
-Varsayılan dili değiştirmek için yalnızca değeri değiştirmek yetmez: derleme
-araçları adında dil taşımayan dosyayı yeni varsayılan dilin dosyası sayar.
+Bir sayfa her dilin altında, dilin adından sonra gelen rotasında yayınlanır
+(`/tr/blog`, `/en/blog`). Dil taşımayan adres sayfa değildir. Varsayılan dil
+(`defaultLocale`) böyle bir adresin nereye yönlendirileceğini, `x-default`
+bağlantısını, kökteki iki `llms` metninin dilini ve dil taşımayan bir adresin
+"bulunamadı" sayfasının dilini belirler. Değeri değiştirmek bunları
+değiştirir, hiçbir dosyanın adını değiştirmez.
+
+Kaynak dil (`sourceLocale`) dosyaların adını belirler. Adında dil taşımayan
+dosyalar (`index.mdx`, `seo.json`, derlemede `index.html`) kaynak dilin
+dosyalarıdır. Öteki dillerin dosyaları dili adlarında taşır (`index.en.mdx`,
+`seo.en.json`). Uygulama içerik dosyalarını dillere bu adlarla bağlar.
 
 `src/local` altındaki öteki dosyalar şunlardır.
 
@@ -387,6 +397,6 @@ Eklenen dil, sitenin yayınlandığı diller arasına kendiliğinden girer.
 Aşağıdaki üç yer dilleri adıyla yazar ve iki denetim bunları göstermez.
 Üçüncü bir dil eklendiğinde bunların da değişmesi gerekir.
 
-1. Sitenin düzenindeki dil düğmesi (`src/local/layout/MainLayout`) iki dil arasında geçiş yapar.
+1. Sitenin düzenindeki dil bağlantısı (`src/local/layout/MainLayout`) aynı sayfanın iki dilden ötekindeki adresine gider.
 2. Sohbet bileşeni (`src/shared/ai-chat`), Carbon'ın tarih ve sayı biçimi için dil adını elle eşler.
 3. Sayfaların `llms` metinlerini üreten araç (`tools/agentic-data-builder`), her dil için bir şablon dosyası (`template.<dil>.md`), sohbet bloğu ve oyun için de her dilde bir cümle taşır. Bütün sayfaları tek dosyada toplayan araç da (`tools/scripts/build-llms.js`) başlığını iki dilde yazar.

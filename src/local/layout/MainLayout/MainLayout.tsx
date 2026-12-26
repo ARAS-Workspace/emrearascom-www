@@ -10,8 +10,8 @@
  * option) any later version. See <https://www.gnu.org/licenses/>.
  */
 
-import React, { useEffect, useState } from 'react';
-import { Outlet, useLocation } from 'react-router-dom';
+import React from 'react';
+import { Outlet } from 'react-router-dom';
 import {
   Content,
   Header,
@@ -21,7 +21,6 @@ import {
   HeaderNavigation,
   HeaderMenuItem,
   HeaderGlobalBar,
-  HeaderGlobalAction,
   HeaderSideNavItems,
   SkipToContent,
   SideNav,
@@ -29,8 +28,10 @@ import {
 } from '@carbon/react';
 
 import { useLocale, useLang, FlagIcon } from '@shared/i18n';
-import { useLinkNavigation } from '@shared/lib/useLinkNavigation';
+import { useDocumentRoute } from '@shared/lib/useDocumentRoute';
+import { useLinkNavigation, useSiteHref } from '@shared/lib/useLinkNavigation';
 import { ThemeSwitcher } from '@shared/theme';
+import { LanguageLink } from '@shared/ui/LanguageLink';
 import { NAV_ITEMS } from '@local/nav';
 import { Footer } from '../Footer';
 import en from './lang/en.json';
@@ -44,33 +45,21 @@ interface RenderProps {
   onClickSideNavExpand: () => void;
 }
 
-/** A path without its trailing slash, for consistent comparison. */
-const normalize = (pathname: string): string => pathname.replace(/\/$/, '') || '/';
-
 const MainLayout: React.FC = () => {
-  const { locale, changeLocale } = useLocale();
-  const location = useLocation();
+  const { locale } = useLocale();
   const follow = useLinkNavigation();
+  // A link is drawn under the language of the document. The click is still given the route.
+  const drawn = useSiteHref();
   const t = useLang(lang);
 
   const navItems = NAV_ITEMS.map((item) => ({ href: item.href, label: t.nav[item.label] }));
 
   // The not-found document is one file, served for every missing address,
   // and the menu in it marks the section of none. On the first render of that
-  // document the menu is drawn from the address it was rendered from (the
-  // prerender writes it on <html>), so what React adopts is what it would
-  // have written. Once mounted, the menu follows the address.
-  const [documentPath, setDocumentPath] = useState<string | null>(() => {
-    if (typeof document === 'undefined') return null;
-    const rendered = document.documentElement.getAttribute('data-route');
-    return rendered !== null && normalize(rendered) !== normalize(location.pathname) ? rendered : null;
-  });
-  useEffect(() => {
-    document.documentElement.removeAttribute('data-route');
-    setDocumentPath(null);
-  }, []);
-
-  const normalizedPath = normalize(documentPath ?? location.pathname);
+  // document the menu is drawn from the route it was rendered from, so what
+  // React adopts is what it would have written. Once the document is taken
+  // over, the menu follows the router (useDocumentRoute).
+  const normalizedPath = useDocumentRoute();
   const isActive = (href: string) =>
     href === '/'
       ? normalizedPath === '/'
@@ -84,7 +73,8 @@ const MainLayout: React.FC = () => {
     close?.();
   };
 
-  const handleLocaleToggle = () => changeLocale(locale === 'en' ? 'tr' : 'en');
+  // The page that is open, in the other language: a link to its address there.
+  const other = locale === 'en' ? 'tr' : 'en';
 
   return (
     <HeaderContainer
@@ -100,7 +90,7 @@ const MainLayout: React.FC = () => {
             />
 
             <HeaderName
-              href="/"
+              href={drawn('/')}
               prefix=""
               onClick={(e: React.MouseEvent<HTMLElement>) => go(e, '/', isSideNavExpanded ? onClickSideNavExpand : undefined)}
             >
@@ -112,7 +102,7 @@ const MainLayout: React.FC = () => {
               {navItems.map((item) => (
                 <HeaderMenuItem
                   key={item.href}
-                  href={item.href}
+                  href={drawn(item.href)}
                   isActive={isActive(item.href)}
                   onClick={(e: React.MouseEvent<HTMLElement>) => go(e, item.href)}
                 >
@@ -123,13 +113,9 @@ const MainLayout: React.FC = () => {
 
             <HeaderGlobalBar>
               <ThemeSwitcher />
-              <HeaderGlobalAction
-                aria-label={t.language.switchTo}
-                onClick={handleLocaleToggle}
-                tooltipAlignment="end"
-              >
-                <FlagIcon locale={locale === 'en' ? 'tr' : 'en'} size={20} />
-              </HeaderGlobalAction>
+              <LanguageLink to={other} label={t.language.switchTo} tooltipAlignment="end">
+                <FlagIcon locale={other} size={20} />
+              </LanguageLink>
             </HeaderGlobalBar>
 
             {/* Mobile — overlay side navigation mirroring the top nav.
@@ -148,7 +134,7 @@ const MainLayout: React.FC = () => {
                   {navItems.map((item) => (
                     <HeaderMenuItem
                       key={`mobile-${item.href}`}
-                      href={item.href}
+                      href={drawn(item.href)}
                       isActive={isActive(item.href)}
                       onClick={(e: React.MouseEvent<HTMLElement>) => go(e, item.href, onClickSideNavExpand)}
                     >

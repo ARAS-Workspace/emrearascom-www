@@ -15,10 +15,14 @@ sayfanın yolu, sizi siteye getiren adres, cihaz türü, tarayıcı ve işletim 
 kaydedilir. Cloudflare bu ölçümün çerez ya da tarayıcı deposu kullanmadığını ve
 ziyaretçilerin parmak izini çıkarmadığını belirtir.
 
-Dil ya da temayı değiştirirseniz seçiminiz `preferred_locale` ve
-`preferred_theme` adlı iki çerezde tutulur. İkisi de yalnızca seçtiğiniz değeri
-taşır. Tarayıcınız bu çerezleri bir yıl sonra siler. Site onları sayfayı
-seçtiğiniz dilde ve temada sunmak için okur.
+Temayı değiştirirseniz seçiminiz `preferred_theme` adlı bir çerezde tutulur.
+Çerez yalnızca seçtiğiniz değeri taşır. Tarayıcınız onu bir yıl sonra siler. Site
+onu sayfayı seçtiğiniz temada sunmak için okur.
+
+Sayfanın dili adresten okunur (`/tr/…` ya da `/en/…`). Dil için tarayıcınıza bir
+şey yazılmaz. Daha önce dili değiştirdiyseniz tarayıcınızda `preferred_locale`
+adlı bir çerez kalmış olabilir. Site bu çerezi artık okumaz, tarayıcınız onu en
+geç bir yıl içinde siler.
 
 ## Site Ajanı
 
@@ -124,7 +128,7 @@ yazılmaz.
   bulunmuyorsa sayfa bir kez yenilenir. Tekrarlanmasın diye o sayfanın yolu ve
   denemenin zamanı yazılır.
 
-Dil ve tema çerezleri yukarıda, sitenin geneli anlatılırken yer alır.
+Tema çerezi yukarıda, sitenin geneli anlatılırken yer alır.
 
 ## Konuşmalar Nasıl Sürdürülür
 
@@ -154,6 +158,9 @@ Kayıtlarınızın silinmesini isterseniz veya sorularınız varsa:
 [r.emrearas@proton.me](mailto:r.emrearas@proton.me)
 
 ## Değişiklikler
+
+26 Aralık 2026: Sayfanın dili artık adresten okunuyor (`/tr/…`, `/en/…`). Dil
+çerezi (`preferred_locale`) artık yazılmıyor ve okunmuyor.
 
 25 Aralık 2026: Veritabanındaki konuşma kayıtları artık 90 gün saklanıyor ve her
 gün siliniyor. AI Gateway günlüğü artık konuşmanın ve yanıtın kendisini değil,

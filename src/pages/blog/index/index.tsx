@@ -45,7 +45,7 @@ const BlogIndex: React.FC = () => {
   const page = Number.isNaN(requested) ? 1 : Math.min(Math.max(requested, 1), totalPages);
   const visible = posts.slice((page - 1) * POSTS_PER_PAGE, page * POSTS_PER_PAGE);
 
-  // Copy the existing params so `?locale=` (and anything added later) survives.
+  // Copy the existing params so whatever else the address holds survives.
   const goToPage = (next: number) => {
     const params = new URLSearchParams(searchParams);
     if (next <= 1) {

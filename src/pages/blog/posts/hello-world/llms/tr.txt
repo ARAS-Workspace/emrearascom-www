@@ -8,7 +8,7 @@
 > are replaced by their source data or a short directive — read those as data
 > pointers, not missing content.
 
-**path:** /blog/hello-world · **locale:** tr · **en:** https://www.emrearas.com/blog/hello-world/llms.txt?locale=en
+**path:** /tr/blog/hello-world · **locale:** tr · **en:** https://www.emrearas.com/en/blog/hello-world/llms.txt
 
 # Merhaba Dünya
 

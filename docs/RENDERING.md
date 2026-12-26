@@ -105,12 +105,12 @@ The server render writes three attributes onto the document's `<html>` tag.
 
 | Attribute           | Meaning                                    | Read by                                                           |
 |---------------------|--------------------------------------------|-------------------------------------------------------------------|
-| `lang`              | The language the document was rendered in  | `main.tsx`. The value is given to the `LocaleProvider` component. |
+| `lang`              | The language the document was rendered in  | `base/entry/language.ts`. The router is started under it and the value is given to the `LocaleProvider` component. |
 | `data-carbon-theme` | The theme the document was rendered in     | `main.tsx`. The value is given to the `ThemeProvider` component.  |
-| `data-route`        | The address the document was rendered from | `MainLayout`. It is read in the first render only.                |
+| `data-route`        | The route the document was rendered from (`/blog`), without the language | `useDocumentRoute` (`src/shared/lib`). It is read in the first render only. |
 
-- In the first render the browser does not interpret the cookie or the address bar again. The value in the document is used for the language and the theme. The worker decides which document is served.
-- The "not found" document is a single file and is served for every address that does not exist. In this document the menu is built, in the first render, from the address the document was rendered from. When hydration is complete, the menu follows the real address and the `data-route` attribute is removed.
+- The language of a document is the first part of its address (`/tr/…`, `/en/…`). The worker serves the document of that language, and the browser reads the language from the document. No cookie is read for the language. The theme comes from the cookie the worker reads. An address without a language serves no page: the worker sends it to the address of the default language.
+- The "not found" document is a single file and is served for every address that does not exist. In this document the menu is built, in the first render, from the address the document was rendered from. When hydration is complete, the menu follows the real address. The link to the page in the other language is built the same way.
 
 ## Head Tags
 
@@ -118,7 +118,7 @@ Every page renders the `<SEO>` component. `SEO` computes the title and the other
 tags from its own props and writes them through `useHead`.
 
 - Because no effect runs on the server, `useHead` leaves the tags on `ServerHeadContext` during the render. `prerender.js` writes these tags into the document's `<head>`.
-- In the browser the effect inside `useHead` writes the same tags. The tags are updated when the page or the language changes.
+- In the browser the effect inside `useHead` writes the same tags. The tags are updated when the page changes. The language of an open document does not change: another language is another address.
 - `SEO` reads the page's address through the router (`useLocation`). There is no `window` on the server.
 
 To add a schema to a page, use the `<SEO schemas={[...]}>` prop.
@@ -144,9 +144,9 @@ The `prerender` step does the following, in order:
 1. It reads the route list. If the list is empty, the build stops.
 2. It reads the shell document.
 3. It determines, for every route and language, the script and style files the page loads.
-4. It renders every route and the "not found" page in every language and theme.
+4. It renders every route and the "not found" page in every language and theme, each from the address it is served at (`/en/blog`). A page that is not written in every language stops the build.
 5. If a part of a render is unfinished or has failed, that document is not written and the build stops.
-6. It places the render into the shell document and writes the documents as `index[.theme][.locale].html`.
+6. It places the render into the shell document and writes the documents as `index[.theme][.locale].html`. The file of the source language (`sourceLocale`) carries no language in its name.
 7. It writes the worker, `sitemap.xml` and `robots.txt`. If one of them cannot be written, the build stops.
 
 Because the page's style links are in the document, the page appears styled
@@ -163,7 +163,9 @@ list of the files is the `preload_fonts` setting
 | File                                                 | Role                                                                                               |
 |------------------------------------------------------|----------------------------------------------------------------------------------------------------|
 | `src/router/index.tsx`                               | The route table (`routes`). The browser and the server use the same table.                         |
-| `base/entry/browser.tsx`                             | The browser's router                                                                               |
+| `base/entry/browser.tsx`                             | The browser's router, started under the language of the document                                   |
+| `base/entry/language.ts`                             | The language of the document, read in one place. The address is written under it where it is not.  |
+| `base/entry/root.tsx`                                | The root of the route table: the scroll places, and the focus and the title after a move.          |
 | `base/entry/entry-server.tsx`                        | The server render. `render(url, locale, theme)` returns the content of the root and the head tags. |
 | `base/entry/main.tsx`                                | The browser entry. It adopts a filled root and renders an empty one from scratch.                  |
 | `base/entry/App.tsx`                                 | The locale and theme providers and the loading indicator. Both entries render this component.      |
@@ -172,7 +174,7 @@ list of the files is the `preload_fonts` setting
 | `base/vite.server.config.ts`                         | The configuration of the server build and the stub redirections                                    |
 | `tools/scripts/utils/prerender-utility/prerender.js` | The script that writes the documents                                                               |
 | `tools/scripts/utils/prerender-utility/stubs/`       | The stub modules                                                                                   |
-| `tools/scripts/utils/prerender-utility/_worker.js`   | The worker. It selects the documents by language and theme.                                        |
+| `tools/scripts/utils/prerender-utility/_worker.js`   | The worker. It reads the language from the address, selects the documents by language and theme, and sends every other spelling of an address to the page. |
 | `tools/scripts/lib/route-sources.js`                 | Reads the router and gives the route list.                                                         |
 | `tools/scripts/test-browser/`                        | The browser tests                                                                                  |
 

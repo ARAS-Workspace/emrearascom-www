@@ -108,7 +108,7 @@ export const webSite: Schema = (context) => ({
 export const profilePage: Schema = (context) => ({
   '@type': 'ProfilePage',
   '@id': context.id('profilepage'),
-  url: context.url(),
+  url: context.page(),
   name: context.site.title,
   inLanguage: context.language,
   isPartOf: webSite(context),
@@ -130,7 +130,7 @@ export const blog =
     return {
       '@type': 'Blog',
       '@id': context.id('blog', '/blog'),
-      url: context.url('/blog'),
+      url: context.page('/blog'),
       name: copy.name,
       description: copy.description,
       inLanguage: context.language,
@@ -148,9 +148,9 @@ export const blog =
 export const blogPosting =
   (meta: BlogPostMeta): Schema =>
   (context) => {
-    const seo = meta.seo[context.locale] ?? meta.seo[site.defaultLocale];
+    const seo = meta.seo[context.locale];
     const path = `/blog/${meta.slug}`;
-    const url = context.url(path);
+    const url = context.page(path);
     return {
       '@type': 'BlogPosting',
       '@id': context.id('post', path),
