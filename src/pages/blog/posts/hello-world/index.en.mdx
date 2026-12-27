@@ -27,7 +27,7 @@ The router is the single source of truth and holds only two lines for the blog. 
 
 The prerender layer renders every route and the not-found page at build time with **React**'s server render and produces static HTML. Output files are split per language and theme. There is no runtime dependency. In the browser the application does not render this document again, it adopts it as it stands (hydration).
 
-The static output is served at the edge by [_worker.js](https://github.com/ARAS-Workspace/emrearascom-www/blob/3685e2f9def90fe41a693ee9c8a62627e8b457ff/tools/scripts/utils/prerender-utility/_worker.js). The **Cloudflare Worker** selects the correct HTML file based on the request's language and theme. It routes a `/blog/<slug>/llms.txt` request to the machine-readable text of the same post. For an address with no page behind it, it returns the not-found document with a 404 status. The worker also sets the cache policy. Hashed build output, that is `/assets/*.js` and `/assets/*.css`, is permanent and cached for a long time. Document files are revalidated on every request, because they are the map that points to the current hashes.
+The static output is served at the edge by [_worker.js](https://github.com/ARAS-Workspace/emrearascom-www/blob/3685e2f9def90fe41a693ee9c8a62627e8b457ff/tools/scripts/utils/prerender-utility/_worker.js). The **Cloudflare Worker** selects the correct HTML file based on the request's language and theme. It routes a `/<language>/blog/<slug>/llms.txt` request to the machine-readable text of the same post. For an address with no page behind it, it returns the not-found document with a 404 status. The worker also sets the cache policy. Hashed build output, that is `/assets/*.js` and `/assets/*.css`, is permanent and cached for a long time. Document files are revalidated on every request, because they are the map that points to the current hashes.
 
 ### Example Scenario
 
@@ -37,13 +37,13 @@ The path a post follows from start to publication is clear. First, the scaffold 
 npm run new-post hello-world
 ```
 
-This command opens the `src/pages/blog/posts/hello-world/` directory through [post-tool.js](https://github.com/ARAS-Workspace/emrearascom-www/blob/3685e2f9def90fe41a693ee9c8a62627e8b457ff/tools/scripts/post-tool.js). The directory contains `meta.json`, `index.mdx`, and `index.en.mdx`. Next, the metadata and bodies are filled in. In `meta.json`, the title, description, and tags live under `seo.tr` and `seo.en`. The body does not use `#`. Headings start at the `##` level, and the H1 value is produced from the `seo.title` field. The text is written as **MDX** in both languages.
+This command opens the `src/pages/blog/posts/hello-world/` directory through [post-tool.js](https://github.com/ARAS-Workspace/emrearascom-www/blob/3685e2f9def90fe41a693ee9c8a62627e8b457ff/tools/scripts/post-tool.js). The directory contains `meta.json`, `index.tr.mdx`, and `index.en.mdx`. Next, the metadata and bodies are filled in. In `meta.json`, the title, description, and tags live under `seo.tr` and `seo.en`. The body does not use `#`. Headings start at the `##` level, and the H1 value is produced from the `seo.title` field. The text is written as **MDX** in both languages.
 
 The post is previewed locally.
 
 ```bash
 npm run dev
-# https://localhost:5173/blog/hello-world
+# https://localhost:5173/en/blog/hello-world
 ```
 
 The address opens with `https` if a development certificate has been generated with `npm run cert`, and with `http` if it has not.
@@ -101,7 +101,7 @@ A post's entire state is gathered in its own directory. The metadata lives in th
 
 #### llms.txt Structure
 
-Alongside the HTML that people read, each post carries a text version that machines read. [generate-llms.js](https://github.com/ARAS-Workspace/emrearascom-www/blob/3685e2f9def90fe41a693ee9c8a62627e8b457ff/tools/scripts/generate-llms.js) passes the **MDX** source through the **agentic-data-builder** tool and produces the `llms/tr.txt` and `llms/en.txt` files. Since the title is not present in the body, the generator adds the `seo.title` value to the top of the file as an H1. These files are committed. During the build, [build-llms.js](https://github.com/ARAS-Workspace/emrearascom-www/blob/3685e2f9def90fe41a693ee9c8a62627e8b457ff/tools/scripts/build-llms.js) copies them into the distribution directory and merges all pages into a single file per language. The **Cloudflare Worker** returns this text to a request that carries the `Accept: text/markdown` header, or to a direct `llms.txt` request. This way the same address serves both people and machines.
+Alongside the HTML that people read, each post carries a text version that machines read. [generate-llms.js](https://github.com/ARAS-Workspace/emrearascom-www/blob/3685e2f9def90fe41a693ee9c8a62627e8b457ff/tools/scripts/generate-llms.js) passes the **MDX** source through the **agentic-data-builder** tool and produces the `llms.tr.txt` and `llms.en.txt` files. Since the title is not present in the body, the generator adds the `seo.title` value to the top of the file as an H1. These files are committed. During the build, [build-llms.js](https://github.com/ARAS-Workspace/emrearascom-www/blob/3685e2f9def90fe41a693ee9c8a62627e8b457ff/tools/scripts/build-llms.js) copies them into the distribution directory and merges all pages into a single file per language. The **Cloudflare Worker** returns this text to a request that carries the `Accept: text/markdown` header, or to a direct `llms.txt` request. This way the same address serves both people and machines.
 
 #### Cover Image
 
@@ -119,14 +119,14 @@ Each post's **Open Graph** cover image is not prepared by hand. The [cover gener
 
 Each post page produces canonical, hreflang, **Open Graph**, and **Twitter** tags per language. Alongside these, structured data is embedded as **JSON-LD**. The list page carries a Blog schema, and the post page carries a BlogPosting schema.
 
-List page (`/blog`):
+List page (`/en/blog`):
 
 ```json
 {
   "@context": "https://schema.org",
   "@type": "Blog",
   "@id": "https://www.emrearas.com/blog#blog",
-  "url": "https://www.emrearas.com/blog",
+  "url": "https://www.emrearas.com/en/blog",
   "name": "Blog",
   "description": "My Personal Writing",
   "inLanguage": "en-US",
@@ -152,15 +152,15 @@ List page (`/blog`):
 }
 ```
 
-Post page (`/blog/hello-world`):
+Post page (`/en/blog/hello-world`):
 
 ```json
 {
   "@context": "https://schema.org",
   "@type": "BlogPosting",
   "@id": "https://www.emrearas.com/blog/hello-world#post",
-  "url": "https://www.emrearas.com/blog/hello-world",
-  "mainEntityOfPage": "https://www.emrearas.com/blog/hello-world",
+  "url": "https://www.emrearas.com/en/blog/hello-world",
+  "mainEntityOfPage": "https://www.emrearas.com/en/blog/hello-world",
   "headline": "Hello World",
   "description": "The first post and an introduction to the file-based publishing system",
   "inLanguage": "en-US",

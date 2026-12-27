@@ -38,7 +38,7 @@ Router tek yetkili kaynaktır ve blog için yalnızca iki satır tutar. Biri `/b
 
 Prerender katmanı her rotayı ve bulunamadı sayfasını derleme sırasında **React**'in server render'ıyla çizer ve statik HTML üretir. Çıktı dosyaları dil ve tema başına ayrılır. Runtime bağımlılığı yoktur. Tarayıcıda uygulama bu belgeyi yeniden çizmez, olduğu gibi sahiplenir (hydration).
 
-Statik çıktıyı edge üzerinde [\_worker.js](https://github.com/ARAS-Workspace/emrearascom-www/blob/3685e2f9def90fe41a693ee9c8a62627e8b457ff/tools/scripts/utils/prerender-utility/_worker.js) sunar. **Cloudflare Worker**, isteğin diline ve temasına göre doğru HTML dosyasını seçer. `/blog/<slug>/llms.txt` isteğini aynı yazının makine-okunur metin haline yönlendirir. Sayfası olmayan bir adrese 404 koduyla bulunamadı belgesini döner. Önbellek politikasını da worker belirler. Hash'li derleme çıktısı, yani `/assets/*.js` ve `/assets/*.css`, kalıcıdır ve uzun süre önbelleklenir. Belge dosyaları her istekte yeniden doğrulanır, çünkü onlar geçerli hash'lere işaret eden haritadır.
+Statik çıktıyı edge üzerinde [\_worker.js](https://github.com/ARAS-Workspace/emrearascom-www/blob/3685e2f9def90fe41a693ee9c8a62627e8b457ff/tools/scripts/utils/prerender-utility/_worker.js) sunar. **Cloudflare Worker**, isteğin diline ve temasına göre doğru HTML dosyasını seçer. `/<dil>/blog/<slug>/llms.txt` isteğini aynı yazının makine-okunur metin haline yönlendirir. Sayfası olmayan bir adrese 404 koduyla bulunamadı belgesini döner. Önbellek politikasını da worker belirler. Hash'li derleme çıktısı, yani `/assets/*.js` ve `/assets/*.css`, kalıcıdır ve uzun süre önbelleklenir. Belge dosyaları her istekte yeniden doğrulanır, çünkü onlar geçerli hash'lere işaret eden haritadır.
 
 ### Örnek Senaryo
 
@@ -48,13 +48,13 @@ Bir yazının başından yayına izlediği yol nettir. Önce iskelet üretilir.
 npm run new-post hello-world
 ```
 
-Bu komut [post-tool.js](https://github.com/ARAS-Workspace/emrearascom-www/blob/3685e2f9def90fe41a693ee9c8a62627e8b457ff/tools/scripts/post-tool.js) üzerinden `src/pages/blog/posts/hello-world/` dizinini açar. Dizin `meta.json`, `index.mdx` ve `index.en.mdx` dosyalarını içerir. Ardından üst veri ve gövdeler doldurulur. `meta.json` içinde başlık, açıklama ve etiketler `seo.tr` ile `seo.en` altında yer alır. Gövdede `#` kullanılmaz. Başlıklar `##` seviyesinden başlar ve H1 değeri `seo.title` alanından üretilir. Metin iki dilde **MDX** olarak yazılır.
+Bu komut [post-tool.js](https://github.com/ARAS-Workspace/emrearascom-www/blob/3685e2f9def90fe41a693ee9c8a62627e8b457ff/tools/scripts/post-tool.js) üzerinden `src/pages/blog/posts/hello-world/` dizinini açar. Dizin `meta.json`, `index.tr.mdx` ve `index.en.mdx` dosyalarını içerir. Ardından üst veri ve gövdeler doldurulur. `meta.json` içinde başlık, açıklama ve etiketler `seo.tr` ile `seo.en` altında yer alır. Gövdede `#` kullanılmaz. Başlıklar `##` seviyesinden başlar ve H1 değeri `seo.title` alanından üretilir. Metin iki dilde **MDX** olarak yazılır.
 
 Yazı yerelde önizlenir.
 
 ```bash
 npm run dev
-# https://localhost:5173/blog/hello-world
+# https://localhost:5173/tr/blog/hello-world
 ```
 
 Adres, `npm run cert` ile geliştirme sertifikası üretildiyse `https`, üretilmediyse `http` ile açılır.
@@ -112,7 +112,7 @@ Bir yazının tüm durumu kendi dizininde toplanır. Üst veri `meta.json` dosya
 
 #### llms.txt Yapısı
 
-Her yazı, insanların okuduğu HTML'in yanında makinelerin okuduğu bir metin sürümü taşır. [generate-llms.js](https://github.com/ARAS-Workspace/emrearascom-www/blob/3685e2f9def90fe41a693ee9c8a62627e8b457ff/tools/scripts/generate-llms.js) **MDX** kaynağını **agentic-data-builder** aracından geçirir ve `llms/tr.txt` ile `llms/en.txt` dosyalarını üretir. Başlık gövdede bulunmadığından, üretici `seo.title` değerini dosyanın başına H1 olarak ekler. Bu dosyalar commit edilir. Derleme sırasında [build-llms.js](https://github.com/ARAS-Workspace/emrearascom-www/blob/3685e2f9def90fe41a693ee9c8a62627e8b457ff/tools/scripts/build-llms.js) onları dağıtım dizinine kopyalar ve tüm sayfaları dil başına tek bir dosyada birleştirir. **Cloudflare Worker**, `Accept: text/markdown` başlığı taşıyan isteğe ya da doğrudan `llms.txt` isteğine bu metni döner. Böylece aynı adres hem insana hem makineye hizmet eder.
+Her yazı, insanların okuduğu HTML'in yanında makinelerin okuduğu bir metin sürümü taşır. [generate-llms.js](https://github.com/ARAS-Workspace/emrearascom-www/blob/3685e2f9def90fe41a693ee9c8a62627e8b457ff/tools/scripts/generate-llms.js) **MDX** kaynağını **agentic-data-builder** aracından geçirir ve `llms.tr.txt` ile `llms.en.txt` dosyalarını üretir. Başlık gövdede bulunmadığından, üretici `seo.title` değerini dosyanın başına H1 olarak ekler. Bu dosyalar commit edilir. Derleme sırasında [build-llms.js](https://github.com/ARAS-Workspace/emrearascom-www/blob/3685e2f9def90fe41a693ee9c8a62627e8b457ff/tools/scripts/build-llms.js) onları dağıtım dizinine kopyalar ve tüm sayfaları dil başına tek bir dosyada birleştirir. **Cloudflare Worker**, `Accept: text/markdown` başlığı taşıyan isteğe ya da doğrudan `llms.txt` isteğine bu metni döner. Böylece aynı adres hem insana hem makineye hizmet eder.
 
 #### Kapak Görseli
 
@@ -124,14 +124,14 @@ Her yazının **Open Graph** kapak görseli elle hazırlanmaz. [Kapak Üreticisi
 
 Her yazı sayfası dile göre canonical, hreflang, **Open Graph** ve **Twitter** etiketleri üretir. Bunların yanında yapısal veri olarak **JSON-LD** gömülür. Liste sayfası bir Blog şeması, yazı sayfası bir BlogPosting şeması taşır.
 
-Liste sayfası (`/blog`):
+Liste sayfası (`/tr/blog`):
 
 ```json
 {
   "@context": "https://schema.org",
   "@type": "Blog",
   "@id": "https://www.emrearas.com/blog#blog",
-  "url": "https://www.emrearas.com/blog",
+  "url": "https://www.emrearas.com/tr/blog",
   "name": "Blog",
   "description": "Kişisel Yazılarım",
   "inLanguage": "tr-TR",
@@ -157,15 +157,15 @@ Liste sayfası (`/blog`):
 }
 ```
 
-Yazı sayfası (`/blog/hello-world`):
+Yazı sayfası (`/tr/blog/hello-world`):
 
 ```json
 {
   "@context": "https://schema.org",
   "@type": "BlogPosting",
   "@id": "https://www.emrearas.com/blog/hello-world#post",
-  "url": "https://www.emrearas.com/blog/hello-world",
-  "mainEntityOfPage": "https://www.emrearas.com/blog/hello-world",
+  "url": "https://www.emrearas.com/tr/blog/hello-world",
+  "mainEntityOfPage": "https://www.emrearas.com/tr/blog/hello-world",
   "headline": "Merhaba Dünya",
   "description": "İlk yazı ve dosya tabanlı yayın sisteminin tanıtımı",
   "inLanguage": "tr-TR",
