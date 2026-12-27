@@ -307,6 +307,7 @@ The other files under `src/local` are these.
 | `brand/logo.svg`      | The drawing of the site's logo. The `npm run icons` command draws `public/assets/images/logo.png` from it.                                                                                                           |
 | `brand/cover.ts`      | The design of the post covers: sizes, font sizes, colours and the place of the signature. The drawing of the signature is the `cover-signature.svg` file beside it. A site without posts does not need it.           |
 | `llms/rules.ts`       | What the `llms` texts say where a page draws one of the site's own components. The text generator reads the file, the application does not. Only a site whose MDX draws such a component has it, this site has none. |
+| `llms/lib/`           | The rules the `rules.ts` table binds, each in a file named by its tag. What the rules share stands under `_shared/`. The rules of the components every site has stand in the generator itself.                       |
 | `layout/`             | The page layout: `MainLayout` and `Footer`.                                                                                                                                                                          |
 | `nav.ts`              | The pages that stand in the menu.                                                                                                                                                                                    |
 | `start.ts`            | What the site does once at its start. It loads the style sheets and writes the console lines.                                                                                                                        |
@@ -325,7 +326,7 @@ npm run test:structure
 ```
 
 The command reads the files under `src/` and `base/entry/` as text and checks
-twelve rules. It runs on Node alone, the packages do not have to be installed.
+thirteen rules. It runs on Node alone, the packages do not have to be installed.
 Every push runs this check.
 
 | No | Rule                                                                                           |

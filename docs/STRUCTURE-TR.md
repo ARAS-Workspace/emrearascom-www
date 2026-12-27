@@ -303,6 +303,7 @@ yazmayarak söylemez. Uygulama içerik dosyalarını dillere bu adlarla bağlar.
 | `brand/logo.svg`      | Sitenin logosunun çizimi. `npm run icons` komutu `public/assets/images/logo.png` dosyasını bundan çizer.                                                                                  |
 | `brand/cover.ts`      | Yazı kapaklarının tasarımı: ölçüler, yazı boyutları, renkler ve imzanın yeri. İmzanın çizimi yanındaki `cover-signature.svg` dosyasındadır. Yazısı olmayan bir sitede gerekmez.           |
 | `llms/rules.ts`       | Sitenin kendi bileşenlerinin `llms` metinlerinde ne yazacağı. Dosyayı metin üreticisi okur, uygulama okumaz. Yalnızca MDX içinde kendi bileşenini çizen sitede bulunur, bu sitede yoktur. |
+| `llms/lib/`           | `rules.ts` tablosunun bağladığı kurallar, her biri etiketinin adını taşıyan dosyada. Ortak mantık `_shared/` altındadır. Her sitedeki bileşenlerin kuralları üreticinin kendisindedir.    |
 | `layout/`             | Sayfa düzeni: `MainLayout` ve `Footer`.                                                                                                                                                   |
 | `nav.ts`              | Menüde yer alan sayfalar.                                                                                                                                                                 |
 | `start.ts`            | Sitenin açılışta bir kez yaptıkları. Stil dosyalarını yükler ve konsol satırlarını yazar.                                                                                                 |
@@ -320,7 +321,7 @@ Listenin sırası Carbon'ın kendi sırasıdır. Sırayı dosyadaki açıklama a
 npm run test:structure
 ```
 
-Komut, `src/` ve `base/entry/` altındaki dosyaları metin olarak okur ve on iki
+Komut, `src/` ve `base/entry/` altındaki dosyaları metin olarak okur ve on üç
 kuralı denetler.
 Yalnızca Node ile çalışır, paketlerin kurulu olması gerekmez. Her push bu
 denetimi çalıştırır.

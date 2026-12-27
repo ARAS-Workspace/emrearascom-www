@@ -118,7 +118,9 @@ Alongside the HTML that people read, each post carries a text version that machi
 
 Each post's **Open Graph** cover image is not prepared by hand. The [cover generator](https://github.com/ARAS-Workspace/emrearascom-www/blob/3685e2f9def90fe41a693ee9c8a62627e8b457ff/tools/scripts/generate-covers.js) produces a 1200x630 PNG from the title and description. This file is a build product and is linked to the `og:image` field. A new post's cover is created on its own during the prod build. This post's cover was produced the same way.
 
-> [Figure] interactive component — see the live page.
+![The automatically generated cover image of the Hello World post](/assets/blog/hello-world/cover.en.png)
+
+_This post's automatically generated cover_
 
 #### SEO Layer
 

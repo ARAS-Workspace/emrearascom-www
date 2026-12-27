@@ -118,7 +118,9 @@ Her yazı, insanların okuduğu HTML'in yanında makinelerin okuduğu bir metin 
 
 Her yazının **Open Graph** kapak görseli elle hazırlanmaz. [Kapak Üreticisi](https://github.com/ARAS-Workspace/emrearascom-www/blob/3685e2f9def90fe41a693ee9c8a62627e8b457ff/tools/scripts/generate-covers.js) başlık ve açıklamadan 1200x630 boyutunda bir PNG üretir. Bu dosya build ürünüdür ve `og:image` alanına bağlanır. Yeni bir yazının kapağı, prod derlemesi sırasında kendiliğinden oluşur. Bu yazının kapağı da aynı yolla üretildi.
 
-> [Figure] interactive component — see the live page.
+![Merhaba Dünya yazısının otomatik üretilen kapak görseli](/assets/blog/hello-world/cover.tr.png)
+
+_Bu yazının otomatik üretilen kapağı_
 
 #### SEO Katmanı
 
