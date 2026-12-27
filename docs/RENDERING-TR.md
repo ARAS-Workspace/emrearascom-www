@@ -182,8 +182,17 @@ değişikliğin nasıl commit'lendiğini
 
 Yeni bir yazı için ek bir işlem gerekmez. Belgeleri derleme üretir.
 
-Yeni bir sayfa, `src/router/index.tsx` içine `lazy(() => import('@pages/...'))`
-ile eklenir. Derleme betikleri, server render ve tarayıcı aynı tabloyu okur.
+Yeni bir sayfa, `src/pages` altında bir klasör ve bir rotadır. Eklemek için:
+
+1. Klasörü oluşturun ve iki gövdeyi yazın: `index.tr.mdx` ve `index.en.mdx`. İlk başlık (`#`) sayfanın başlığıdır.
+2. `meta.json` dosyasını yazın: sayfanın başlığı ve açıklaması `seo.tr` ve `seo.en` altında durur.
+3. `index.tsx` dosyasını yazın. En kısa örnek `src/pages/privacy/index.tsx` dosyasıdır. Her dilin gövdesini bir tabloda adlandırır, kimliği ve rotayı `<SEO>` bileşenine verir, gövdeyi `MDXPageRenderer` ile çizer.
+4. Sayfayı `src/router/index.tsx` dosyasına ekleyin: `lazy(() => import('@pages/...'))` ile bir satır ve `element` değeri bu sayfa olan bir rota. Derleme betikleri, server render ve tarayıcı aynı tabloyu okur. Sayfası başka bir yolla alınan rotada derleme durur.
+5. Sayfa menüde duracaksa `src/local/nav.ts` dosyasına bir satır, `src/local/layout/MainLayout` klasöründeki `lang` dosyalarına da etiketini ekleyin.
+6. `npm run generate-llms` komutunu çalıştırın ve gövdelerin yanına yazdığı `llms.tr.txt` ile `llms.en.txt` dosyalarını commit'leyin. Bu dosyaları olmayan sayfayı bilgisayarınızdaki testler görmez, `Test` iş akışı görür.
+7. `npm run test:structure`, `npm run prod`, `npm run test:worker` ve `npm run test:browser` komutlarını çalıştırın.
+
+Sayfa site haritasına, ajanların okuduğu metinlere ve testlere kendiliğinden girer.
 
 Yalnızca tarayıcıda çalışan yeni bir bölüm eklerken izlenecek adımlar:
 

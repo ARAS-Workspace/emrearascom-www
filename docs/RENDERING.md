@@ -186,9 +186,17 @@ folders is committed.
 
 A new post needs no extra step. The build produces its documents.
 
-A new page is added to `src/router/index.tsx` with `lazy(() =>
-import('@pages/...'))`. The build scripts, the server render and the browser
-read the same table.
+A new page is a folder under `src/pages` and a route. To add one:
+
+1. Create the folder and write the two bodies, `index.tr.mdx` and `index.en.mdx`. The first heading (`#`) is the title of the page.
+2. Write `meta.json`: the title and the description of the page under `seo.tr` and `seo.en`.
+3. Write `index.tsx`. `src/pages/privacy/index.tsx` is the shortest example. It names the body of each language in a table, gives the identity and the route to `<SEO>`, and draws the body with `MDXPageRenderer`.
+4. Add the page to `src/router/index.tsx`: a line with `lazy(() => import('@pages/...'))` and a route with the page as its `element`. The build scripts, the server render and the browser read the same table. The build stops on a route whose page is taken another way.
+5. If the page belongs in the menu, add a line to `src/local/nav.ts` and its label to the `lang` files of `src/local/layout/MainLayout`.
+6. Run `npm run generate-llms` and commit the `llms.tr.txt` and `llms.en.txt` files it writes beside the bodies. The tests on your machine do not notice a page without them, the `Test` workflow does.
+7. Run `npm run test:structure`, `npm run prod`, `npm run test:worker` and `npm run test:browser`.
+
+The page enters the site map, the texts for agents and the tests by itself.
 
 The steps to follow when adding a new part that works only in the browser:
 

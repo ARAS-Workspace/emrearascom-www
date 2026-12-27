@@ -339,11 +339,12 @@ denetimi çalıştırır.
 | 10 | Adında dil taşıyan dosya her dil için bir kez bulunur.                          |
 | 11 | Hiçbir ad yalnızca bir dil değildir ve hiçbir ad dili eksik bırakmaz.           |
 | 12 | Kimlik kaydı her dili taşır.                                                    |
+| 13 | Adında dil taşıyan dosya o dilin dosyası olarak alınır.                         |
 
 Bütün kurallar tutuyorsa çıktı şu satırla biter.
 
 ```text
-[test-structure] 12 of 12 hold, 0 differ, 0 known in not-yet.json
+[test-structure] 13 of 13 hold, 0 differ, 0 known in not-yet.json
 ```
 
 Bir kural tutmuyorsa komut ilgili dosyayı nedeniyle birlikte yazar ve sıfırdan

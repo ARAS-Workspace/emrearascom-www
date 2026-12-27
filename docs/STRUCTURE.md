@@ -342,11 +342,12 @@ Every push runs this check.
 | 10 | A file named with a language stands once for each language.                                    |
 | 11 | No name is a language alone, and none leaves the language out.                                 |
 | 12 | A record of identity holds every language.                                                     |
+| 13 | A file named with a language is taken as that language's.                                      |
 
 If all the rules hold, the output ends with this line.
 
 ```text
-[test-structure] 12 of 12 hold, 0 differ, 0 known in not-yet.json
+[test-structure] 13 of 13 hold, 0 differ, 0 known in not-yet.json
 ```
 
 If a rule does not hold, the command writes the file concerned together with the
