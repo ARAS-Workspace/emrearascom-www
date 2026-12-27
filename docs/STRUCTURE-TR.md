@@ -304,6 +304,7 @@ yazmayarak söylemez. Uygulama içerik dosyalarını dillere bu adlarla bağlar.
 | `brand/cover.ts`      | Yazı kapaklarının tasarımı: ölçüler, yazı boyutları, renkler ve imzanın yeri. İmzanın çizimi yanındaki `cover-signature.svg` dosyasındadır. Yazısı olmayan bir sitede gerekmez.           |
 | `llms/rules.ts`       | Sitenin kendi bileşenlerinin `llms` metinlerinde ne yazacağı. Dosyayı metin üreticisi okur, uygulama okumaz. Yalnızca MDX içinde kendi bileşenini çizen sitede bulunur, bu sitede yoktur. |
 | `llms/lib/`           | `rules.ts` tablosunun bağladığı kurallar, her biri etiketinin adını taşıyan dosyada. Ortak mantık `_shared/` altındadır. Her sitedeki bileşenlerin kuralları üreticinin kendisindedir.    |
+| `llms/_template/`     | Bir sitenin kurallarının başlangıcı: tablo, dört örnek kural ve ortak mantık. Nasıl kullanılacağı içindeki `rules.ts` dosyasının başında yazar. Üretici bu klasörü okumaz.                |
 | `layout/`             | Sayfa düzeni: `MainLayout` ve `Footer`.                                                                                                                                                   |
 | `nav.ts`              | Menüde yer alan sayfalar.                                                                                                                                                                 |
 | `start.ts`            | Sitenin açılışta bir kez yaptıkları. Stil dosyalarını yükler ve konsol satırlarını yazar.                                                                                                 |
@@ -385,6 +386,11 @@ Paylaşılan bir bileşen eklemek için:
 Yalnızca bir sayfanın kullandığı bileşeni o sayfanın `components` klasörüne,
 sitenin düzenine ait bileşeni `src/local/layout` altına koyun. Aynı kurallar
 geçerlidir.
+
+Bir sayfanın gövdesi sitenin kendi bileşenini çiziyorsa bileşenin `llms` kuralı
+`src/local/llms` altına yazılır. Başlangıç `src/local/llms/_template`
+klasörüdür: tabloyu, dört kural türünün birer örneğini ve nasıl kullanılacağını
+taşır.
 
 Paylaşılan bir modül eklemek için:
 

@@ -308,6 +308,7 @@ The other files under `src/local` are these.
 | `brand/cover.ts`      | The design of the post covers: sizes, font sizes, colours and the place of the signature. The drawing of the signature is the `cover-signature.svg` file beside it. A site without posts does not need it.           |
 | `llms/rules.ts`       | What the `llms` texts say where a page draws one of the site's own components. The text generator reads the file, the application does not. Only a site whose MDX draws such a component has it, this site has none. |
 | `llms/lib/`           | The rules the `rules.ts` table binds, each in a file named by its tag. What the rules share stands under `_shared/`. The rules of the components every site has stand in the generator itself.                       |
+| `llms/_template/`     | A start for the rules of a site: the table, four sample rules and what they share. How it is used is written at the head of its `rules.ts`. The generator does not read this folder.                                 |
 | `layout/`             | The page layout: `MainLayout` and `Footer`.                                                                                                                                                                          |
 | `nav.ts`              | The pages that stand in the menu.                                                                                                                                                                                    |
 | `start.ts`            | What the site does once at its start. It loads the style sheets and writes the console lines.                                                                                                                        |
@@ -389,6 +390,11 @@ To add a shared component:
 Put a component that only one page uses into that page's `components` folder,
 and a component that belongs to the site's layout under `src/local/layout`. The
 same rules apply.
+
+If the body of a page draws a component of the site's own, the component's
+`llms` rule is written under `src/local/llms`. The start is the
+`src/local/llms/_template` folder: it holds the table, a sample of each of the
+four kinds of rule, and how they are used.
 
 To add a shared module:
 
