@@ -12,8 +12,8 @@
 
 /**
  * A start for the llms rules of a site: what its llms texts say where a page
- * draws one of the site's own components. Nothing reads this folder. The
- * generator reads src/local/llms/rules.ts, and a site whose pages draw the
+ * draws one of the site's own components. Nothing reads the folder _template.
+ * The generator reads src/local/llms/rules.ts, and a site whose pages draw the
  * shared components alone has no such file: their rules stand in the
  * generator itself (tools/agentic-data-builder/lib/rules).
  *
@@ -30,11 +30,12 @@
  * page (RuleFn, tools/agentic-data-builder/lib/types.js). It gives the
  * markdown that is written in the place of the tag. A tag is looked up by its
  * name, in this table first and then among the generator's own rules. A
- * component that has no rule is written as one line that names it.
+ * component that has no rule is written as one line that names it. A rule that
+ * gives an empty text stops the run: null says that there is nothing to write.
  *
  * The samples are the four kinds of rule there are: a sentence of the rule's
  * own (SampleSentence), the words the body gives the tag (SampleProps), a
- * file the page keeps beside its body (SampleData), and a component that
+ * file the page keeps in its data folder (SampleData), and a component that
  * hands its props to a shared one (SampleWrapper).
  *
  * Node runs these files as they stand, with nothing built. A file is taken by

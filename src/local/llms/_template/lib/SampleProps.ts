@@ -14,12 +14,12 @@ import type { RuleFn } from '@tools/agentic-data-builder/lib/types.js';
 
 /**
  * A component that shows the words the body gives it: the title in bold and
- * the text under it. A value is a text where the body writes it out
- * (title="…"), and no text where it is put together while the page runs
- * (title={…}). A tag without a title the rule can read stops the run: the
- * text would leave out what the page shows, and nothing would say so.
+ * the text under it. The body writes them out (title="…"). One that is put
+ * together between braces (title={…}) stops the run as soon as a rule asks
+ * for it: the generator sees to that. What a rule asks for itself is what has
+ * to be there. Here that is the title, and the text may be left out.
  */
 export const SampleProps: RuleFn = ({ title, text }) => {
-  if (typeof title !== 'string') throw new Error('SampleProps: the body gives it no title that is written out');
+  if (typeof title !== 'string') throw new Error('SampleProps: the body gives it no title');
   return typeof text === 'string' ? `**${title}**\n\n${text}` : `**${title}**`;
 };

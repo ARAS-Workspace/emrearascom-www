@@ -16,13 +16,13 @@ import path from 'node:path';
 import type { RuleFn } from '@tools/agentic-data-builder/lib/types.js';
 
 /**
- * A component that draws a list the page keeps in a file beside its body,
- * one file for each language (data.<language>.json). The text carries the
+ * A component that draws a list the page keeps in its data folder, one file
+ * for each language (data/list.<language>.json). The text carries the
  * list itself, read in the language of the text. A page that has no such
  * file stops the run, with the name of the file.
  */
 export const SampleData: RuleFn = (_props, _node, { sourceDir, locale }) => {
   if (!sourceDir) throw new Error('SampleData: the rule is given no page folder');
-  const items: { name: string; note: string }[] = JSON.parse(readFileSync(path.join(sourceDir, `data.${locale}.json`), 'utf8'));
+  const items: { name: string; note: string }[] = JSON.parse(readFileSync(path.join(sourceDir, 'data', `list.${locale}.json`), 'utf8'));
   return items.map(({ name, note }) => `- **${name}:** ${note}`).join('\n');
 };

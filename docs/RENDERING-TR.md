@@ -56,7 +56,6 @@ React, server render sırasında effect çalıştırmaz. Bu nedenle değer sunuc
 | `CodeHighlight`   | Kodun satır sayısı kadar satır içeren iskelet | `shiki` ile renklendirilmiş kod                 |
 | `Mermaid`         | Diyagramın yüklendiğini belirten bildirim     | `mermaid` ile çizilen diyagram                  |
 | `Figure`          | Görselin en-boy oranında iskelet              | Görsel. İskelet, görsel yüklendiğinde kalkar.   |
-| `ContentTabs`     | Bütün sekmelerin içeriği alt alta             | Carbon sekmeleri                                |
 | `AIChatAssistant` | Sohbet boyutunda iskelet                      | Doğrulama kutusu, ardından sohbet               |
 | `DinoGame`        | Küçük yükleme göstergesi                      | Oyun. Bileşen şu an hiçbir sayfada kullanılmaz. |
 
@@ -189,8 +188,9 @@ Yeni bir sayfa, `src/pages` altında bir klasör ve bir rotadır. Eklemek için:
 3. `index.tsx` dosyasını yazın. En kısa örnek `src/pages/privacy/index.tsx` dosyasıdır. Her dilin gövdesini bir tabloda adlandırır, kimliği ve rotayı `<SEO>` bileşenine verir, gövdeyi `MDXPageRenderer` ile çizer.
 4. Sayfayı `src/router/index.tsx` dosyasına ekleyin: `lazy(() => import('@pages/...'))` ile bir satır ve `element` değeri bu sayfa olan bir rota. Derleme betikleri, server render ve tarayıcı aynı tabloyu okur. Sayfası başka bir yolla alınan rotada derleme durur.
 5. Sayfa menüde duracaksa `src/local/nav.ts` dosyasına bir satır, `src/local/layout/MainLayout` klasöründeki `lang` dosyalarına da etiketini ekleyin.
-6. `npm run generate-llms` komutunu çalıştırın ve gövdelerin yanına yazdığı `llms.tr.txt` ile `llms.en.txt` dosyalarını commit'leyin. Bu dosyaları olmayan sayfayı bilgisayarınızdaki testler görmez, `Test` iş akışı görür.
-7. `npm run test:structure`, `npm run prod`, `npm run test:worker` ve `npm run test:browser` komutlarını çalıştırın.
+6. Gövde sitenin kendi bileşenlerinden birini çiziyorsa bileşenin kuralını `src/local/llms` altına yazın. Nasıl yazılacağını `src/local/llms/_template` klasörü gösterir.
+7. `npm run generate-llms` komutunu çalıştırın. Komut kuralı olmayan bileşeni son satırlarında adıyla söyler, okuyamadığı bir değerde durur. Gövdelerin yanına yazdığı `llms.tr.txt` ile `llms.en.txt` dosyalarını commit'leyin. Bu dosyaları olmayan sayfayı bilgisayarınızdaki testler görmez, `Test` iş akışı görür.
+8. `npm run test:structure`, `npm run prod`, `npm run test:worker` ve `npm run test:browser` komutlarını çalıştırın.
 
 Sayfa site haritasına, ajanların okuduğu metinlere ve testlere kendiliğinden girer.
 
@@ -275,6 +275,10 @@ Testler derleme çıktısı üzerinde çalışır. Önce `npm run prod` komutunu
 geliştirme derlemesini taşıyan ikinci derlemede, `test:worker` testini de
 `defaultLocale` değeri öteki dil olan üçüncü derlemede çalıştırır. Bağlantılar
 ayrı bir makinede izlenir.
+
+Derlemeye kendiniz bakmak için `npm run preview` komutunu çalıştırın. Komut
+`dist/` klasörünü worker ile birlikte, sitenin yayında sunulduğu gibi
+`http://localhost:8788` adresinde sunar.
 
 Dağıtılmış bir site aynı komutla sınanır. Dağıtılan commit'i derleyin, sonra
 dağıtımın adresini verin. Yerel sunucu başlatılmaz.

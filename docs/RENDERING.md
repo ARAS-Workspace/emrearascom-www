@@ -57,7 +57,6 @@ same placeholder.
 | `CodeHighlight`   | A skeleton with as many lines as the code   | The code, highlighted with `shiki`                          |
 | `Mermaid`         | A notice that the diagram is loading        | The diagram, drawn with `mermaid`                           |
 | `Figure`          | A skeleton in the picture's aspect ratio    | The picture. The skeleton goes when the picture has loaded. |
-| `ContentTabs`     | The content of every tab, one under another | Carbon tabs                                                 |
 | `AIChatAssistant` | A skeleton the size of the chat             | The verification box, then the chat                         |
 | `DinoGame`        | A small loading indicator                   | The game. The component is not used on any page at present. |
 
@@ -193,8 +192,9 @@ A new page is a folder under `src/pages` and a route. To add one:
 3. Write `index.tsx`. `src/pages/privacy/index.tsx` is the shortest example. It names the body of each language in a table, gives the identity and the route to `<SEO>`, and draws the body with `MDXPageRenderer`.
 4. Add the page to `src/router/index.tsx`: a line with `lazy(() => import('@pages/...'))` and a route with the page as its `element`. The build scripts, the server render and the browser read the same table. The build stops on a route whose page is taken another way.
 5. If the page belongs in the menu, add a line to `src/local/nav.ts` and its label to the `lang` files of `src/local/layout/MainLayout`.
-6. Run `npm run generate-llms` and commit the `llms.tr.txt` and `llms.en.txt` files it writes beside the bodies. The tests on your machine do not notice a page without them, the `Test` workflow does.
-7. Run `npm run test:structure`, `npm run prod`, `npm run test:worker` and `npm run test:browser`.
+6. If a body draws one of the site's own components, write the component's rule under `src/local/llms`. The folder `src/local/llms/_template` shows how.
+7. Run `npm run generate-llms`. Its last lines name a component that is left without a rule, and it stops on a value it cannot read. Commit the `llms.tr.txt` and `llms.en.txt` files it writes beside the bodies. The tests on your machine do not notice a page without them, the `Test` workflow does.
+8. Run `npm run test:structure`, `npm run prod`, `npm run test:worker` and `npm run test:browser`.
 
 The page enters the site map, the texts for agents and the tests by itself.
 
@@ -281,6 +281,9 @@ all three checks. It also runs the browser test on a second build, which carries
 React's development build, and `test:worker` on a third build, whose
 `defaultLocale` is the other language. The links are followed on a runner of
 their own.
+
+To look at the build yourself, run `npm run preview`. It serves `dist/` with the
+worker, as the site is served once it is deployed, at `http://localhost:8788`.
 
 A deployed site is tested with the same command. Build the deployed commit, then
 give the address of the deployment. No local server is started.
