@@ -94,6 +94,13 @@ describe('1. The address — the site, unless the worker is given another', () =
     expect(ANSWERED.test(r.names), seen(r));
     same(upstream.contextRequests.slice(before).join(), '/tr/llms-full.txt', 'the path asked');
   });
+
+  test('the deployed worker is given no other address', () => {
+    // The turns above are given their variables by the suite. These are the
+    // ones wrangler.jsonc deploys.
+    const deployed = JSON.parse(env.TEST_WRANGLER_VARS) as Record<string, string>;
+    same(Object.keys(deployed).sort().join(), 'ANTHROPIC_BASE_URL,CF_AIG_KEY_ALIAS', 'wrangler.jsonc vars');
+  });
 });
 
 describe('2. The request — fresh, and with a limit', () => {
