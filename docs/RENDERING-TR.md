@@ -273,7 +273,8 @@ bulunmaz. Yalnızca canlı alan adında gözlemlenebilir.
 Testler derleme çıktısı üzerinde çalışır. Önce `npm run prod` komutunu
 çalıştırın. Push, üç denetimi de çalıştırır. Tarayıcı testini ayrıca React'in
 geliştirme derlemesini taşıyan ikinci derlemede, `test:worker` testini de
-`defaultLocale` değeri öteki dil olan üçüncü derlemede çalıştırır.
+`defaultLocale` değeri öteki dil olan üçüncü derlemede çalıştırır. Bağlantılar
+ayrı bir makinede izlenir.
 
 Dağıtılmış bir site aynı komutla sınanır. Dağıtılan commit'i derleyin, sonra
 dağıtımın adresini verin. Yerel sunucu başlatılmaz.

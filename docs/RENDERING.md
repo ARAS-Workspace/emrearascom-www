@@ -279,7 +279,8 @@ preview deployment. They can be observed only on the live domain.
 The tests run against the build output. Run `npm run prod` first. A push runs
 all three checks. It also runs the browser test on a second build, which carries
 React's development build, and `test:worker` on a third build, whose
-`defaultLocale` is the other language.
+`defaultLocale` is the other language. The links are followed on a runner of
+their own.
 
 A deployed site is tested with the same command. Build the deployed commit, then
 give the address of the deployment. No local server is started.
