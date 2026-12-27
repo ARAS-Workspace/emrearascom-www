@@ -100,14 +100,14 @@ dosyaları bu iki kararı da bilmez.
 
 Server render, belgenin `<html>` etiketine üç nitelik yazar.
 
-| Nitelik             | Anlamı                   | Okuyan                                                 |
-|---------------------|--------------------------|--------------------------------------------------------|
-| `lang`              | Belgenin çizildiği dil   | `base/entry/language.ts`. Yönlendirici bu dilin altında başlar ve değer `LocaleProvider` bileşenine verilir. |
-| `data-carbon-theme` | Belgenin çizildiği tema  | `main.tsx`. Değer `ThemeProvider` bileşenine verilir.  |
-| `data-route`        | Belgenin çizildiği rota (`/blog`), dil olmadan | `useDocumentRoute` (`src/shared/lib`). Yalnızca ilk çizimde okunur. |
+| Nitelik             | Anlamı                                         | Okuyan                                                                                                       |
+|---------------------|------------------------------------------------|--------------------------------------------------------------------------------------------------------------|
+| `lang`              | Belgenin çizildiği dil                         | `base/entry/language.ts`. Yönlendirici bu dilin altında başlar ve değer `LocaleProvider` bileşenine verilir. |
+| `data-carbon-theme` | Belgenin çizildiği tema                        | `main.tsx`. Değer `ThemeProvider` bileşenine verilir.                                                        |
+| `data-route`        | Belgenin çizildiği rota (`/blog`), dil olmadan | `useDocumentRoute` (`src/shared/lib`). Yalnızca ilk çizimde okunur.                                          |
 
 - Bir belgenin dili adresinin ilk bölümüdür (`/tr/…`, `/en/…`). Worker o dilin belgesini verir, tarayıcı dili belgeden okur. Dil için çerez okunmaz. Tema, worker'ın okuduğu çerezden gelir. Dil taşımayan adres sayfa vermez: worker onu varsayılan dilin adresine yönlendirir.
-- "Bulunamadı" belgesi tek bir dosyadır ve var olmayan her adres için verilir. Bu belgede menü, ilk çizimde belgenin çizildiği adrese göre kurulur. Hydration tamamlandığında menü gerçek adrese döner. Sayfanın öteki dildeki adresine giden bağlantı da aynı yolla kurulur.
+- "Bulunamadı" belgesi her dil ve tema için bir kez yazılır ve var olmayan her adres için verilir. Bu belgede menü, ilk çizimde belgenin çizildiği adrese göre kurulur. Hydration tamamlandığında menü gerçek adrese döner. Sayfanın öteki dildeki adresine giden bağlantı da aynı yolla kurulur.
 
 ## Head Etiketleri
 
@@ -156,23 +156,23 @@ görünür. Dosyaların listesi `preload_fonts` ayarındadır
 
 ## Dosyalar
 
-| Dosya                                                | Görevi                                                                                     |
-|------------------------------------------------------|--------------------------------------------------------------------------------------------|
-| `src/router/index.tsx`                               | Rota tablosu (`routes`). Tarayıcı ve sunucu aynı tabloyu kullanır.                         |
-| `base/entry/browser.tsx`                             | Tarayıcının router'ı, belgenin dilinin altında başlar                                      |
-| `base/entry/language.ts`                             | Belgenin dili, tek yerden okunur. Adres dilin altında değilse altına yazılır.              |
-| `base/entry/root.tsx`                                | Rota tablosunun kökü: kaydırma konumları, geçişten sonra odak ve başlık.                   |
-| `base/entry/entry-server.tsx`                        | Server render. `render(url, locale, theme)` kökün içeriğini ve head etiketlerini döndürür. |
-| `base/entry/main.tsx`                                | Tarayıcı girişi. Dolu kökü sahiplenir, boş kökü baştan çizer.                              |
-| `base/entry/App.tsx`                                 | Dil ve tema sağlayıcıları ile yükleme göstergesi. İki giriş de bu bileşeni çizer.          |
-| `src/shared/lib/useIsClient.ts`                      | Yalnızca tarayıcıda çalışan bölümlerin anahtarı                                            |
-| `src/shared/seo/useHead.ts`                          | Head etiketleri                                                                            |
-| `base/vite.server.config.ts`                         | Sunucu derlemesinin ayarı ve stub yönlendirmeleri                                          |
-| `tools/scripts/utils/prerender-utility/prerender.js` | Belgeleri yazan betik                                                                      |
-| `tools/scripts/utils/prerender-utility/stubs/`       | Stub modüller                                                                              |
+| Dosya                                                | Görevi                                                                                                               |
+|------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------|
+| `src/router/index.tsx`                               | Rota tablosu (`routes`). Tarayıcı ve sunucu aynı tabloyu kullanır.                                                   |
+| `base/entry/browser.tsx`                             | Tarayıcının router'ı, belgenin dilinin altında başlar                                                                |
+| `base/entry/language.ts`                             | Belgenin dili, tek yerden okunur. Adres dilin altında değilse altına yazılır.                                        |
+| `base/entry/root.tsx`                                | Rota tablosunun kökü: kaydırma konumları, geçişten sonra odak ve başlık.                                             |
+| `base/entry/entry-server.tsx`                        | Server render. `render(url, locale, theme)` kökün içeriğini ve head etiketlerini döndürür.                           |
+| `base/entry/main.tsx`                                | Tarayıcı girişi. Dolu kökü sahiplenir, boş kökü baştan çizer.                                                        |
+| `base/entry/App.tsx`                                 | Dil ve tema sağlayıcıları ile yükleme göstergesi. İki giriş de bu bileşeni çizer.                                    |
+| `src/shared/lib/useIsClient.ts`                      | Yalnızca tarayıcıda çalışan bölümlerin anahtarı                                                                      |
+| `src/shared/seo/useHead.ts`                          | Head etiketleri                                                                                                      |
+| `base/vite.server.config.ts`                         | Sunucu derlemesinin ayarı ve stub yönlendirmeleri                                                                    |
+| `tools/scripts/utils/prerender-utility/prerender.js` | Belgeleri yazan betik                                                                                                |
+| `tools/scripts/utils/prerender-utility/stubs/`       | Stub modüller                                                                                                        |
 | `tools/scripts/utils/prerender-utility/_worker.js`   | Worker. Dili adresten okur, belgeleri dil ve temaya göre seçer, bir adresin öteki yazılışlarını sayfaya yönlendirir. |
-| `tools/scripts/lib/route-sources.js`                 | Router'ı okur ve rota listesini verir.                                                     |
-| `tools/scripts/test-browser/`                        | Tarayıcı testleri                                                                          |
+| `tools/scripts/lib/route-sources.js`                 | Router'ı okur ve rota listesini verir.                                                                               |
+| `tools/scripts/test-browser/`                        | Tarayıcı testleri                                                                                                    |
 
 `base`, `src/shared` ve `tools` ortak dallardır. Bu klasörlerdeki bir
 değişikliğin nasıl commit'lendiğini
@@ -255,15 +255,23 @@ bulunmaz. Yalnızca canlı alan adında gözlemlenebilir.
 
 ## Testler
 
-| Komut                  | Denetlediği                                                                                                                                                                          |
-|------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `npm run prerender`    | Çizimde tamamlanmamış ya da hata vermiş bir bölüm varsa derleme durur.                                                                                                               |
-| `npm run test:worker`  | Worker sözleşmesini derlenmiş `dist/` üzerinde sınar.                                                                                                                                |
-| `npm run test:browser` | Rota listesindeki her sayfayı ve her sayfanın altında var olmayan bir adresi her dilde ve iki temada tarayıcıda açar. Konsol hatalarını ve React'in yeniden çizdiği bölümleri izler. |
+| Komut                  | Denetlediği                                                                                                                                                                                                                                                                                                |
+|------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `npm run prerender`    | Çizimde tamamlanmamış ya da hata vermiş bir bölüm varsa derleme durur.                                                                                                                                                                                                                                     |
+| `npm run test:worker`  | Worker sözleşmesini derlenmiş `dist/` üzerinde sınar.                                                                                                                                                                                                                                                      |
+| `npm run test:browser` | Rota listesindeki her sayfayı ve her sayfanın altında var olmayan bir adresi her dilde ve iki temada tarayıcıda açar. Konsol hatalarını ve React'in yeniden çizdiği bölümleri izler. Sayfaların sitenin bir sayfasına çizdiği her bağlantıya tıklar ve açılan sayfayı bağlantının adresiyle karşılaştırır. |
 
 Testler derleme çıktısı üzerinde çalışır. Önce `npm run prod` komutunu
 çalıştırın. Push, üç denetimi de çalıştırır. Tarayıcı testini ayrıca React'in
-geliştirme derlemesini taşıyan ikinci derlemede çalıştırır.
+geliştirme derlemesini taşıyan ikinci derlemede, `test:worker` testini de
+`defaultLocale` değeri öteki dil olan üçüncü derlemede çalıştırır.
+
+Dağıtılmış bir site aynı komutla sınanır. Dağıtılan commit'i derleyin, sonra
+dağıtımın adresini verin. Yerel sunucu başlatılmaz.
+
+```bash
+npm run test:worker -- --url https://preview.example.pages.dev
+```
 
 Tarayıcı testi üç tarayıcı motorunda çalışır: Chromium (headless shell sürümü),
 Firefox ve WebKit. Playwright sürümü değiştiğinde `tools/scripts/` dizininde bir

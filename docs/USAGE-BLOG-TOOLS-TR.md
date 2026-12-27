@@ -26,8 +26,8 @@ Komut, `src/pages/blog/posts/wireguard-notlari/` dizinini oluşturur. Dizin
 `meta.json`, `index.tr.mdx` (Türkçe) ve `index.en.mdx` (İngilizce) dosyalarını
 içerir. Sonrasında izlenecek adımlar:
 
-1. `meta.json` dosyasını doldurun: `seo.tr` ve `seo.en` altında başlık ile açıklama, `tags` listesi, isteğe bağlı olarak `author` alanı. `author` boş bırakılırsa yazı site sahibine atfedilir.
-2. `index.tr.mdx` ve `index.en.mdx` gövdelerini yazın. Bir yazı iki dilde de yazılır: bir dilde gövdesi, başlığı ya da açıklaması olmayan yazıda derleme durur.
+1. `meta.json` dosyasını doldurun: `seo.tr` ve `seo.en` altında başlık ile açıklama, `tags` listesi, isteğe bağlı olarak `author` alanı. `author` alanı yazılmazsa yazı site sahibine atfedilir.
+2. `index.tr.mdx` ve `index.en.mdx` gövdelerini yazın. Bir yazı iki dilde de yazılır: bir dilde gövdesi, başlığı ya da açıklaması olmayan yazıda derleme durur. Sitenin bir sayfasına giden bağlantıyı satır içi bağlantı olarak ve dilsiz yazın: `[metin](/blog)`. Dili belge ve `llms` metni kendisi ekler.
 3. `npm run dev` komutuyla `https://localhost:5173/tr/blog/wireguard-notlari` adresinden önizleyin. İngilizce gövde `/en/blog/wireguard-notlari` adresindedir.
 4. `npm run generate-llms` komutunu çalıştırın.
 5. Değişiklikleri commit edip push edin. Push testleri çalıştırır. Dağıtım, `Deploy` iş akışı elle başlatılarak yapılır.

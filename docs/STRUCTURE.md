@@ -299,20 +299,20 @@ The application binds the content files to the languages by these names.
 
 The other files under `src/local` are these.
 
-| File                              | What it holds                                                                                                                                                                                                        |
-|-----------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `seo/seo.json`                    | The site's SEO identity: name, title, description, region, author, profiles and images. The file holds one block for each language. The site's address is not written into the file, it is taken from `site.json`.   |
-| `seo/config.ts`                   | Joins the identity and the address and gives them to the SEO module.                                                                                                                                                 |
-| `seo/schemas.ts`                  | The structured data (JSON-LD) schemas of the pages.                                                                                                                                                                  |
-| `brand/logo.svg`                  | The drawing of the site's logo. The `npm run icons` command draws `public/assets/images/logo.png` from it.                                                                                                           |
-| `brand/cover.ts`                  | The design of the post covers: sizes, font sizes, colours and the place of the signature. The drawing of the signature is the `cover-signature.svg` file beside it. A site without posts does not need it.           |
-| `llms/rules.ts`                   | What the `llms` texts say where a page draws one of the site's own components. The text generator reads the file, the application does not. Only a site whose MDX draws such a component has it, this site has none. |
-| `layout/`                         | The page layout: `MainLayout` and `Footer`.                                                                                                                                                                          |
-| `nav.ts`                          | The pages that stand in the menu.                                                                                                                                                                                    |
-| `start.ts`                        | What the site does once at its start. It loads the style sheets and writes the console lines.                                                                                                                        |
-| `console-branding.ts`             | The lines written to the console.                                                                                                                                                                                    |
-| `styles/carbon.scss`              | Takes Carbon's base from `src/shared/styles` and lists the styles of the Carbon components the site renders.                                                                                                         |
-| `styles/print.scss`               | The print style.                                                                                                                                                                                                     |
+| File                  | What it holds                                                                                                                                                                                                        |
+|-----------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `seo/seo.json`        | The site's SEO identity: name, title, description, region, author, profiles and images. The file holds one block for each language. The address of the pages is taken from `site.json`, not from this file.          |
+| `seo/config.ts`       | Joins the identity and the address and gives them to the SEO module.                                                                                                                                                 |
+| `seo/schemas.ts`      | The structured data (JSON-LD) schemas of the pages.                                                                                                                                                                  |
+| `brand/logo.svg`      | The drawing of the site's logo. The `npm run icons` command draws `public/assets/images/logo.png` from it.                                                                                                           |
+| `brand/cover.ts`      | The design of the post covers: sizes, font sizes, colours and the place of the signature. The drawing of the signature is the `cover-signature.svg` file beside it. A site without posts does not need it.           |
+| `llms/rules.ts`       | What the `llms` texts say where a page draws one of the site's own components. The text generator reads the file, the application does not. Only a site whose MDX draws such a component has it, this site has none. |
+| `layout/`             | The page layout: `MainLayout` and `Footer`.                                                                                                                                                                          |
+| `nav.ts`              | The pages that stand in the menu.                                                                                                                                                                                    |
+| `start.ts`            | What the site does once at its start. It loads the style sheets and writes the console lines.                                                                                                                        |
+| `console-branding.ts` | The lines written to the console.                                                                                                                                                                                    |
+| `styles/carbon.scss`  | Takes Carbon's base from `src/shared/styles` and lists the styles of the Carbon components the site renders.                                                                                                         |
+| `styles/print.scss`   | The print style.                                                                                                                                                                                                     |
 
 When you use a new Carbon component in a page or in a shared component, add its
 style to the list in `styles/carbon.scss`. The order of the list is Carbon's own
@@ -402,11 +402,15 @@ To add a language:
 4. Run `npm run build`. The command starts with the type check. The type check shows the components, the pages and the tables whose text or content is missing in that language.
 
 The language that is added is among the languages the site is published in by
-itself. No change is needed in `site.json`.
+itself. No change is needed in `site.json`. The list of languages stands in the
+shared branch: a language added for one site is added for every site that takes
+the branch.
 
-The three places below write the languages by name, and the two checks do not
-show them. When a third language is added, they have to change as well.
+The places below write the languages by name, and the two checks do not show
+them. When a third language is added, they have to change as well.
 
-1. The language link in the site's layout (`src/local/layout/MainLayout`) leads to the same page in the other one of two languages.
+1. The language link in the site's layout (`src/local/layout/MainLayout`) leads to the same page in the other one of two languages. Its label (`language.switchTo` in the layout's `lang` files) is the name of that one language.
 2. The chat component (`src/shared/ai-chat`) maps the language name by hand for Carbon's date and number format.
-3. The tool that generates the `llms` texts of the pages (`tools/agentic-data-builder`) carries one template file for each language (`templates/template.<language>.md`), and one sentence in each language for the chat block and for the game. The tool that gathers all pages into one file (`tools/scripts/build-llms.js`) also writes its header in the two languages.
+3. The tool that generates the `llms` texts of the pages (`tools/agentic-data-builder`) carries one template file for each language (`templates/template.<language>.md`), and one sentence in each language for the chat block and for the game. The template has a place for one other language, and `npm run test:worker` expects a line for each of them. The tool that gathers all pages into one file (`tools/scripts/build-llms.js`) also writes its header in the two languages.
+4. The two logos of the home page (`KaratayLogo` and `ArtekBilingualLogo` under `src/pages/home/components`) draw their wordmark and their slogan for `tr` and `en`. In another language they stay without it.
+5. The chat's worker, which stands in a branch of its own (`workers/ai-worker`), knows the two languages, the address of the site's text in each, and its own messages in each.

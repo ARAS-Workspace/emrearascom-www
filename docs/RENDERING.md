@@ -103,14 +103,14 @@ server build. Content files know neither of the two decisions.
 
 The server render writes three attributes onto the document's `<html>` tag.
 
-| Attribute           | Meaning                                    | Read by                                                           |
-|---------------------|--------------------------------------------|-------------------------------------------------------------------|
-| `lang`              | The language the document was rendered in  | `base/entry/language.ts`. The router is started under it and the value is given to the `LocaleProvider` component. |
-| `data-carbon-theme` | The theme the document was rendered in     | `main.tsx`. The value is given to the `ThemeProvider` component.  |
-| `data-route`        | The route the document was rendered from (`/blog`), without the language | `useDocumentRoute` (`src/shared/lib`). It is read in the first render only. |
+| Attribute           | Meaning                                                                  | Read by                                                                                                            |
+|---------------------|--------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------|
+| `lang`              | The language the document was rendered in                                | `base/entry/language.ts`. The router is started under it and the value is given to the `LocaleProvider` component. |
+| `data-carbon-theme` | The theme the document was rendered in                                   | `main.tsx`. The value is given to the `ThemeProvider` component.                                                   |
+| `data-route`        | The route the document was rendered from (`/blog`), without the language | `useDocumentRoute` (`src/shared/lib`). It is read in the first render only.                                        |
 
 - The language of a document is the first part of its address (`/tr/…`, `/en/…`). The worker serves the document of that language, and the browser reads the language from the document. No cookie is read for the language. The theme comes from the cookie the worker reads. An address without a language serves no page: the worker sends it to the address of the default language.
-- The "not found" document is a single file and is served for every address that does not exist. In this document the menu is built, in the first render, from the address the document was rendered from. When hydration is complete, the menu follows the real address. The link to the page in the other language is built the same way.
+- The "not found" document is written once for each language and theme, and is served for every address that does not exist. In this document the menu is built, in the first render, from the address the document was rendered from. When hydration is complete, the menu follows the real address. The link to the page in the other language is built the same way.
 
 ## Head Tags
 
@@ -160,23 +160,23 @@ list of the files is the `preload_fonts` setting
 
 ## Files
 
-| File                                                 | Role                                                                                               |
-|------------------------------------------------------|----------------------------------------------------------------------------------------------------|
-| `src/router/index.tsx`                               | The route table (`routes`). The browser and the server use the same table.                         |
-| `base/entry/browser.tsx`                             | The browser's router, started under the language of the document                                   |
-| `base/entry/language.ts`                             | The language of the document, read in one place. The address is written under it where it is not.  |
-| `base/entry/root.tsx`                                | The root of the route table: the scroll places, and the focus and the title after a move.          |
-| `base/entry/entry-server.tsx`                        | The server render. `render(url, locale, theme)` returns the content of the root and the head tags. |
-| `base/entry/main.tsx`                                | The browser entry. It adopts a filled root and renders an empty one from scratch.                  |
-| `base/entry/App.tsx`                                 | The locale and theme providers and the loading indicator. Both entries render this component.      |
-| `src/shared/lib/useIsClient.ts`                      | The switch of the parts that work only in the browser                                              |
-| `src/shared/seo/useHead.ts`                          | The head tags                                                                                      |
-| `base/vite.server.config.ts`                         | The configuration of the server build and the stub redirections                                    |
-| `tools/scripts/utils/prerender-utility/prerender.js` | The script that writes the documents                                                               |
-| `tools/scripts/utils/prerender-utility/stubs/`       | The stub modules                                                                                   |
+| File                                                 | Role                                                                                                                                                       |
+|------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `src/router/index.tsx`                               | The route table (`routes`). The browser and the server use the same table.                                                                                 |
+| `base/entry/browser.tsx`                             | The browser's router, started under the language of the document                                                                                           |
+| `base/entry/language.ts`                             | The language of the document, read in one place. The address is written under it where it is not.                                                          |
+| `base/entry/root.tsx`                                | The root of the route table: the scroll places, and the focus and the title after a move.                                                                  |
+| `base/entry/entry-server.tsx`                        | The server render. `render(url, locale, theme)` returns the content of the root and the head tags.                                                         |
+| `base/entry/main.tsx`                                | The browser entry. It adopts a filled root and renders an empty one from scratch.                                                                          |
+| `base/entry/App.tsx`                                 | The locale and theme providers and the loading indicator. Both entries render this component.                                                              |
+| `src/shared/lib/useIsClient.ts`                      | The switch of the parts that work only in the browser                                                                                                      |
+| `src/shared/seo/useHead.ts`                          | The head tags                                                                                                                                              |
+| `base/vite.server.config.ts`                         | The configuration of the server build and the stub redirections                                                                                            |
+| `tools/scripts/utils/prerender-utility/prerender.js` | The script that writes the documents                                                                                                                       |
+| `tools/scripts/utils/prerender-utility/stubs/`       | The stub modules                                                                                                                                           |
 | `tools/scripts/utils/prerender-utility/_worker.js`   | The worker. It reads the language from the address, selects the documents by language and theme, and sends every other spelling of an address to the page. |
-| `tools/scripts/lib/route-sources.js`                 | Reads the router and gives the route list.                                                         |
-| `tools/scripts/test-browser/`                        | The browser tests                                                                                  |
+| `tools/scripts/lib/route-sources.js`                 | Reads the router and gives the route list.                                                                                                                 |
+| `tools/scripts/test-browser/`                        | The browser tests                                                                                                                                          |
 
 `base`, `src/shared` and `tools` are shared branches.
 [STRUCTURE.md](STRUCTURE.md#shared-branches) describes how a change in these
@@ -262,15 +262,23 @@ preview deployment. They can be observed only on the live domain.
 
 ## Tests
 
-| Command                | What it checks                                                                                                                                                                                              |
-|------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `npm run prerender`    | The build stops if a part of a render is unfinished or has failed.                                                                                                                                          |
-| `npm run test:worker`  | Tests the worker contract against the built `dist/`.                                                                                                                                                        |
-| `npm run test:browser` | Opens every page of the route list, and beneath every page an address that does not exist, in every language and in both themes in a browser. Follows the console errors and the parts React renders again. |
+| Command                | What it checks                                                                                                                                                                                                                                                                                                                     |
+|------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `npm run prerender`    | The build stops if a part of a render is unfinished or has failed.                                                                                                                                                                                                                                                                 |
+| `npm run test:worker`  | Tests the worker contract against the built `dist/`.                                                                                                                                                                                                                                                                               |
+| `npm run test:browser` | Opens every page of the route list, and beneath every page an address that does not exist, in every language and in both themes in a browser. Follows the console errors and the parts React renders again. Clicks every link the pages draw to a page of the site, and compares the page that opens with the address of the link. |
 
 The tests run against the build output. Run `npm run prod` first. A push runs
-all three checks. It also runs the browser test on the second build, which
-carries React's development build.
+all three checks. It also runs the browser test on a second build, which carries
+React's development build, and `test:worker` on a third build, whose
+`defaultLocale` is the other language.
+
+A deployed site is tested with the same command. Build the deployed commit, then
+give the address of the deployment. No local server is started.
+
+```bash
+npm run test:worker -- --url https://preview.example.pages.dev
+```
 
 The browser test runs in three browser engines: Chromium (its headless shell),
 Firefox and WebKit. When the Playwright version changes, run the command below
