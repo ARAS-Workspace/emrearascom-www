@@ -16,7 +16,7 @@
  * The worker asks Claude Sonnet 5.6 at effort medium for at most 8,192 tokens
  * and sends no thinking setting: the model thinks as it does, its thinking is
  * not shown and is not sent back. The instructions are the emrearas.com
- * site agent's, the same all day, and today's date in Türkiye comes after the
+ * AI assistant's, the same all day, and today's date in Türkiye comes after the
  * conversation in a system message of its own. This file holds what the
  * gateway is sent: the model, the effort and the limit, the settings that are
  * left out, the instructions, and the date message, its place, its words and
@@ -90,12 +90,12 @@ describe('1. The model and its limits', () => {
   });
 });
 
-describe("2. The instructions — the emrearas.com site agent's, the same all day", () => {
-  test('the first system block is the instructions of the emrearas.com site agent', async () => {
+describe("2. The instructions — the emrearas.com AI assistant's, the same all day", () => {
+  test('the first system block is the instructions of the emrearas.com AI assistant', async () => {
     const r = await answering([user(ask('İstem'))]);
     expect(ANSWERED.test(r.names), seen(r));
     const [instructions] = sentLast().body.system;
-    expect(instructions.text.startsWith('You are the site agent for **emrearas.com**, the personal site of Rıza Emre ARAS'), 'the instructions are not the emrearas.com agent\'s');
+    expect(instructions.text.startsWith('You are the AI assistant of **emrearas.com**, the personal site of Rıza Emre ARAS'), 'the instructions are not the emrearas.com assistant\'s');
     for (const rule of [
       '- Never invent facts about Rıza Emre ARAS, his projects, his employment, his publications or his posts.',
       'Mirror the language of the person\'s message',

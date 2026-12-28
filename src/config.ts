@@ -20,7 +20,7 @@ export const CONFIG = {
 	 */
 	claude: {
 		/**
-		 * Claude model to use: Claude Sonnet 5.6, as the artek.tc site agent has
+		 * Claude model to use: Claude Sonnet 5.6, as the artek.tc assistant has
 		 * it. Asked 46 questions about that site and read blind against its
 		 * text, its answers were wrong in one or two, Claude Haiku 5.5's in 13 to
 		 * 19 at each effort.
@@ -82,7 +82,7 @@ export const CONFIG = {
 		 * write at 4 USD per million. The gateway's catalog knows only the
 		 * five-minute write (2.50), and the gateway's daily and monthly spending
 		 * caps count what the gateway counts. The string is the one sent when the
-		 * artek.tc site agent's gateway was checked for its count.
+		 * artek.tc assistant's gateway was checked for its count.
 		 * @example 'cf-aig-custom-cost': CONFIG.cache.customCost
 		 */
 		customCost:
