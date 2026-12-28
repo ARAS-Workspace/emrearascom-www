@@ -22,7 +22,7 @@ Sistem beş katmandan oluşur. Her katmanın tek bir işi vardır ve hiçbiri di
 - **Sohbet Arayüzü** ([ai-chat](https://github.com/ARAS-Workspace/www-framework/tree/5519cc3c7156e5d547f601acb2287cf9698d77dd/ai-chat)). **IBM Carbon** tasarım sisteminin sohbet bileşeni üzerine kuruludur ve tamamen tarayıcınızda çalışır.
 - **Cloudflare Turnstile**. Oturum başına tek insan doğrulaması yapar. Karşılığında **Worker** size kısa ömürlü, imzalı bir oturum anahtarı verir; sonraki her mesaj bu anahtarla gelir. Burada güvenlik ile kullanıcı deneyimi adil bir şekilde dengelenmiştir; bu uyarlamadan çıkarılacak asıl ders de budur.
 - **Worker** ([workers/ai-worker](https://github.com/ARAS-Workspace/emrearascom-www/tree/344b0e2a600730fcb7e651912ce48e064bb1e5dc)). Sistemin omurgasıdır. Oturumu doğrular, konuşmanın anahtarını verir ve doğrular, mesajı sınar, konuşma zincirini kontrol eder, cevabı size akıtır ve turu kayda geçirir.
-- **AI Gateway**. **Worker** ile model arasında duran **Cloudflare** katmanıdır. Model anahtarı yalnızca burada saklanır ve isteğe çıkış anında eklenir. Harcama tavanları, hız sınırı ve içerik korumaları da burada işler.
+- **AI Gateway**. **Worker** ile model arasında duran **Cloudflare** katmanıdır. Model anahtarı yalnızca burada saklanır ve isteğe çıkış anında eklenir. Harcama tavanları ve sitenin bütünü için hız sınırı da burada işler.
 - **D1**. Konuşma kayıtlarının durduğu veritabanıdır. Her tur, bir sonraki bölümde anlatacağım zincirin bir bloğu olarak buraya yazılır.
 
 ### Bir Mesajın Yolculuğu
@@ -34,7 +34,7 @@ Gönder düğmesine bastığınız andan cevabın son kelimesine kadar olan yol 
 3. **Worker** oturum anahtarının imzasını ve süresini doğrular. Anahtar yoksa veya süresi geçmişse konuşma yeni bir doğrulamaya döner.
 4. Mesaj sınanır: boyutu ve biçimi sınırlar içinde olmalıdır.
 5. **Worker** konuşmanın anahtarını kendisinin verdiğini imzasından doğrular. Ardından konuşma geçmişinizin anahtardan başlayan özeti, sunucudaki zincirle karşılaştırılır. Anahtar ya da geçmiş tutmazsa istek daha model devreye girmeden reddedilir.
-6. İstek **AI Gateway** üzerinden geçer. İçerik korumaları ve harcama tavanları burada uygulanır, gizli model anahtarı isteğe burada eklenir.
+6. İstek **AI Gateway** üzerinden geçer. Harcama tavanları burada uygulanır, gizli model anahtarı isteğe burada eklenir.
 7. **Claude** cevabı üretmeye başlar ve cevap tarayıcınıza kelime kelime akar.
 8. Cevap tamamlanınca tur, konuşma zincirine yeni bir blok olarak eklenir. Kayıt ancak bu yazma işlemi bittikten sonra kapanır. Model cevabı bitirmezse, yani cevap uzunluk sınırında kesilir ya da reddedilirse, tur zincire girmez. Akan metin ekranda bir notla kalır ve konuşma son tam turdan sürer.
 
@@ -50,7 +50,7 @@ Gönder düğmesine bastığınız andan cevabın son kelimesine kadar olan yol 
     V->>W: Mesaj + Oturum ve Konuşma Anahtarı
     W->>W: Doğrulama ve Zincir Kontrolü
     W->>G: İstek (Anahtarsız)
-    G->>G: Korumalar ve Tavanlar
+    G->>G: Hız Sınırı ve Tavanlar
     G->>C: İstek (Saklı Anahtar Eklenir)
     C-->>W: Yanıt Akışı
     W-->>V: Kelime Kelime Yanıt
@@ -65,27 +65,25 @@ Bu yapı, konuşmaların bütün halinde ve konuşma bazında birbirinden ayrıl
 
 Bunu mümkün kılan, kayıtların birbirine bağlanma biçimidir. Her tur bir bloktur ve her blok üç özet taşır:
 
-- **block_hash**. Bloğun tüm içeriğinin SHA-256 özeti.
+- **block_hash**. Sorunun, cevabın, zincirin kimliğinin, bloğun sırasının ve önceki özetin SHA-256 özeti.
 - **prev_hash**. Önceki bloğun özeti. Zinciri kuran bağ budur.
 - **context_hash**. Konuşmanın anahtarından başlayan ve o ana kadarki her mesajı sırayla katan zincirleme özet. Bir konuşmanın kimliği ve sürekliliği budur.
 
-Bir bloğun içeriği sonradan değiştirilirse özeti artık saklanan değerle eşleşmez ve ondan sonraki her bloğun bağı kopar. Değişiklik gizlenemez, ancak görünür hale gelir. Kaydın değeri de tam olarak budur: konuşmanın o gün, o haliyle geçtiğinin kanıtı ve konuşmaların birbirinden sistematik olarak ayrıldığının ispatıdır.
+Kayıttaki bir sorunun ya da cevabın metni tek başına değiştirilirse özeti saklanan değerle eşleşmez ve değişiklik fark edilir. Zincir zamanı, IP adresini ve modeli kapsamaz, tabloya yazabilen birine karşı kanıt da değildir. Kaydın değeri başka yerdedir: sürdürülen her konuşmanın, sunucunun ürettiği konuşma olduğunu doğrular ve konuşmaları birbirinden ayırır.
 
 Bu tasarımın iki güzel yan etkisi vardır. Birincisi, konuşmanın sürekliliğini ne bir çerez ne de IP adresiniz belirler; konuşmanın anahtarı ve bağlamın özeti belirler. Ağ değiştirdiğinizde, örneğin telefonunuz baz istasyonları arasında gezerken, konuşmanız kesintisiz sürer. İkincisi, uydurma bir geçmişle gelmek işe yaramaz: zincirde karşılığı olmayan bir bağlam, daha model devreye girmeden reddedilir ve tek bir token harcanmaz. Bir konuşmanın metnini bilmek de yetmez, anahtarı olmadan zincir tutmaz.
 
-Aynı konuşmayı iki sekmeden sürdürürseniz zincir dallanır. Kayıt bu yüzden düz bir liste değil, bir ağaçtır ve okunurken sıra numarasına göre değil, `prev_hash` izi sürülerek okunur. Bu doğrulamayı yapan araç da açık kaynak kod deposunda yer alır: [tools/ai-dashboard](https://github.com/ARAS-Workspace/emrearascom-www/tree/372b44e4940024942cca8d985f36b2efea5b315b/tools/ai-dashboard), her bloğu yeniden hash'leyip saklanan değerle karşılaştırır, ardından mesajları okunabilir bir arayüz üzerinde sunar.
+Aynı konuşmayı iki sekmeden sürdürürseniz zincir dallanır. Kayıt bu yüzden düz bir liste değil, bir ağaçtır ve okunurken sıra numarasına göre değil, `prev_hash` izi sürülerek okunur. Bu doğrulama için yazdığım araç da açık kaynak kod deposundadır: [tools/ai-dashboard](https://github.com/ARAS-Workspace/emrearascom-www/tree/372b44e4940024942cca8d985f36b2efea5b315b/tools/ai-dashboard) her bloğu yeniden hash'leyip saklanan değerle karşılaştırır, ardından mesajları okunabilir bir arayüzde sunar. Araç kaydın önceki düzeni için yazılmıştır, bugünkü kaydı okumaz.
 
-## Sınırlar ve Korumalar
+## Sınırlar
 
 Ücretsiz bir ucun sürdürülebilir olması, sınırlarının açık olmasına bağlıdır:
 
-- **Harcama Tavanları**. Günlük ve aylık tavanlar vardır. Tavana ulaşıldığında ajan yeni istekleri kibarca geri çevirir ve ertesi gün kaldığı yerden devam eder.
+- **Harcama Tavanları**. Günlük ve aylık tavanlar vardır. Tavana ulaşıldığında ajan yeni istekleri kibarca geri çevirir. Tavan yenilenince yeni bir konuşmayla devam edebilirsiniz.
 - **Hız Sınırı**. Sitenin bütünü için istekler dakikalık bir pencereyle sınırlıdır. Ayrıca her oturum 60 saniyede en çok 8 mesaj gönderebilir. Sınıra takılan mesaj biraz sonra yeniden gönderilebilir, konuşma sürer.
-- **İçerik Korumaları**. Her istek modele ulaşmadan önce moderasyondan geçer. Uygunsuz kategorilere giren istekler hiç işlenmez, cevaplar ise işaretlenerek izlenir.
-- **Veri Koruması**. Finansal numara gibi hassas veriler taşıyan mesajlar işlenmez. Böyle bir mesaj ne modele gider ne de kayda geçer; kendi verinizi korumanın en kestirme yolu, onu hiç almamaktır.
 - **Boyut Sınırları**. Tek bir mesajın ve konuşmanın toplam uzunluğunun sınırı vardır. Sınıra ulaşan konuşma yeni bir konuşmaya devredilir.
 
-Harcama tavanları, sitenin bütünü için hız sınırı ve korumalar **AI Gateway** katmanında işlenir. Oturum başına sayaç ve boyut sınırları **Worker**'dadır. Sınırların amacı ajanı kısıtlamak değil, herkese açık bir ucu güvenle açık tutabilmektir.
+Harcama tavanları ve sitenin bütünü için hız sınırı **AI Gateway** katmanında işlenir. Oturum başına sayaç ve boyut sınırları **Worker**'dadır. Sınırların amacı ajanı kısıtlamak değil, herkese açık bir ucu güvenle açık tutabilmektir.
 
 ## Gizlilik
 
@@ -101,11 +99,11 @@ Bu site ve kaynak kodu, GNU Affero General Public License sürüm 3.0 veya sonra
 
 ## Açık Kaynak
 
-| Kaynak                                            | Adres                                                                                                                                    |
-|---------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------|
-| Kişisel Hesap                                     | [github.com/remrearas](https://github.com/remrearas)                                                                                     |
-| Organizasyon (ARAS-Workspace)                     | [github.com/ARAS-Workspace](https://github.com/ARAS-Workspace)                                                                           |
-| emrearascom-www (Bu Site)                         | [github.com/ARAS-Workspace/emrearascom-www](https://github.com/ARAS-Workspace/emrearascom-www)                                           |
-| Worker                                            | [workers/ai-worker](https://github.com/ARAS-Workspace/emrearascom-www/tree/workers/ai-worker)                                            |
-| React Arayüz Bileşeni                             | [www-framework/ai-chat](https://github.com/ARAS-Workspace/www-framework/tree/shared/ai-chat)                                             |
-| AI Dashboard (Sohbet Geçmişi ve Zincir Doğrulama) | [tools/ai-dashboard](https://github.com/ARAS-Workspace/emrearascom-www/tree/372b44e4940024942cca8d985f36b2efea5b315b/tools/ai-dashboard) |
+| Kaynak                                   | Adres                                                                                                                                    |
+|------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------|
+| Kişisel Hesap                            | [github.com/remrearas](https://github.com/remrearas)                                                                                     |
+| Organizasyon (ARAS-Workspace)            | [github.com/ARAS-Workspace](https://github.com/ARAS-Workspace)                                                                           |
+| emrearascom-www (Bu Site)                | [github.com/ARAS-Workspace/emrearascom-www](https://github.com/ARAS-Workspace/emrearascom-www)                                           |
+| Worker                                   | [workers/ai-worker](https://github.com/ARAS-Workspace/emrearascom-www/tree/workers/ai-worker)                                            |
+| React Arayüz Bileşeni                    | [www-framework/ai-chat](https://github.com/ARAS-Workspace/www-framework/tree/shared/ai-chat)                                             |
+| AI Dashboard (Kaydın Önceki Düzeni İçin) | [tools/ai-dashboard](https://github.com/ARAS-Workspace/emrearascom-www/tree/372b44e4940024942cca8d985f36b2efea5b315b/tools/ai-dashboard) |

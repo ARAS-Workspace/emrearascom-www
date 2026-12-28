@@ -22,7 +22,7 @@ The system consists of five layers. Each layer has a single job, and none of the
 - **Chat Interface** ([ai-chat](https://github.com/ARAS-Workspace/www-framework/tree/5519cc3c7156e5d547f601acb2287cf9698d77dd/ai-chat)). Built on the chat component of the **IBM Carbon** design system and runs entirely in your browser.
 - **Cloudflare Turnstile**. Performs a single human verification per session. In return the **Worker** gives you a short-lived, signed session key; every later message arrives with it. Security and user experience are fairly balanced here; that balance is the real lesson to take from this adaptation.
 - **Worker** ([workers/ai-worker](https://github.com/ARAS-Workspace/emrearascom-www/tree/344b0e2a600730fcb7e651912ce48e064bb1e5dc)). The backbone of the system. It validates the session, issues and verifies the conversation's key, checks the message, verifies the conversation chain, streams the answer to you and writes the turn to the record.
-- **AI Gateway**. The **Cloudflare** layer standing between the **Worker** and the model. The model key is stored only here and attached to the request on its way out. Spending ceilings, the rate limit and the content protections also operate here.
+- **AI Gateway**. The **Cloudflare** layer standing between the **Worker** and the model. The model key is stored only here and attached to the request on its way out. The spending ceilings and the rate limit for the whole site operate here too.
 - **D1**. The database where the conversation records live. Every turn is written here as a block of the chain I will describe in the next section.
 
 ### The Journey of a Message
@@ -34,7 +34,7 @@ The road from the moment you press send to the last word of the answer is this:
 3. The **Worker** verifies the session key's signature and expiry. If the key is missing or expired, the conversation returns to a fresh verification.
 4. The message is checked: its size and shape must be within limits.
 5. The **Worker** verifies from its signature that it issued the conversation's key. Then the digest of your conversation history, started from the key, is compared against the chain on the server. If the key or the history does not hold, the request is rejected before the model is ever involved.
-6. The request passes through the **AI Gateway**. Content protections and spending ceilings are applied here, and the secret model key is attached here.
+6. The request passes through the **AI Gateway**. The spending ceilings are applied here, and the secret model key is attached to the request here.
 7. **Claude** starts producing the answer, and it streams into your browser word by word.
 8. When the answer completes, the turn is appended to the conversation chain as a new block. The record closes only after that write has finished. If the model does not finish the answer, because it is cut off at its length limit or declined, the turn does not enter the chain. What streamed stays on screen with a note, and the conversation goes on from the last whole turn.
 
@@ -50,7 +50,7 @@ The road from the moment you press send to the last word of the answer is this:
     V->>W: Message + Session and Conversation Key
     W->>W: Validation and Chain Check
     W->>G: Request (No Key)
-    G->>G: Protections and Ceilings
+    G->>G: Rate Limit and Ceilings
     G->>C: Request (Stored Key Attached)
     C-->>W: Response Stream
     W-->>V: Word by Word Response
@@ -65,27 +65,25 @@ This structure records conversations whole and separated per conversation. The o
 
 What makes this possible is the way the records are linked together. Every turn is a block, and every block carries three digests:
 
-- **block_hash**. The SHA-256 digest of the block's entire content.
+- **block_hash**. The SHA-256 digest of the question, the answer, the chain's id, the block's position and the previous digest.
 - **prev_hash**. The digest of the previous block. This is the link that forms the chain.
 - **context_hash**. A chained digest that starts from the conversation's key and takes in every message up to that point, in order. This is a conversation's identity and continuity.
 
-If a block's content is changed later, its digest no longer matches the stored value and the link of every block after it breaks. The change cannot be hidden, only made visible. That is exactly the record's value: it is proof that the conversation happened that day, in that form, and proof that conversations are systematically separated from one another.
+If the text of a question or an answer in the record is changed on its own, its digest no longer matches the stored value and the change is noticed. The chain does not cover the time, the IP address or the model, and it is no proof against someone who can write to the table. The record's value lies elsewhere: it confirms that every conversation being continued is the one the server produced, and it keeps conversations apart.
 
 This design has two pleasant side effects. First, the continuity of a conversation is decided neither by a cookie nor by your IP address; it is decided by the conversation's key and the digest of the context. When you change networks, for example while your phone wanders between cell towers, the conversation continues uninterrupted. Second, arriving with a fabricated history achieves nothing: a context with no counterpart in the chain is rejected before the model is ever involved, and not a single token is spent. Knowing the text of a conversation is not enough either: without its key the chain does not hold.
 
-If you continue the same conversation from two tabs, the chain branches. The record is therefore not a flat list but a tree, and it is read by following the `prev_hash` trail rather than a sequence number. The tool that performs this verification also lives in the open source repository: [tools/ai-dashboard](https://github.com/ARAS-Workspace/emrearascom-www/tree/372b44e4940024942cca8d985f36b2efea5b315b/tools/ai-dashboard) re-hashes every block, compares it against the stored value and then presents the messages in a readable interface.
+If you continue the same conversation from two tabs, the chain branches. The record is therefore not a flat list but a tree, and it is read by following the `prev_hash` trail rather than a sequence number. The tool I wrote for this check is in the open source repository too: [tools/ai-dashboard](https://github.com/ARAS-Workspace/emrearascom-www/tree/372b44e4940024942cca8d985f36b2efea5b315b/tools/ai-dashboard) re-hashes every block, compares it against the stored value and then presents the messages in a readable interface. It was written for an earlier layout of the record and does not read today's.
 
-## Limits and Protections
+## Limits
 
 A free endpoint stays sustainable by being open about its limits:
 
-- **Spending Ceilings**. There are daily and monthly ceilings. When a ceiling is reached, the agent politely turns new requests away and picks up where it left off the next day.
+- **Spending Ceilings**. There are daily and monthly ceilings. When a ceiling is reached, the agent politely turns new requests away. Once it renews, you can go on with a new conversation.
 - **Rate Limit**. Requests to the whole site are limited within a per-minute window. Each session may also send at most 8 messages in 60 seconds. A message that meets the limit can be sent again a little later, and the conversation goes on.
-- **Content Protections**. Every request passes through moderation before it reaches the model. Requests falling into inappropriate categories are never processed, and responses are flagged and observed.
-- **Data Protection**. Messages carrying sensitive data, such as financial numbers, are not processed. Such a message neither reaches the model nor enters the record; the shortest way to protect your data is not to take it at all.
 - **Size Limits**. A single message and the total length of a conversation are bounded. A conversation that reaches the limit hands over to a new one.
 
-The spending ceilings, the rate limit for the whole site and the protections operate in the **AI Gateway** layer. The per-session counter and the size limits are in the **Worker**. The purpose of the limits is not to restrict the agent but to keep a public endpoint safely open.
+The spending ceilings and the rate limit for the whole site operate in the **AI Gateway** layer. The per-session counter and the size limits are in the **Worker**. The purpose of the limits is not to restrict the agent but to keep a public endpoint safely open.
 
 ## Privacy
 
@@ -108,4 +106,4 @@ This site and its source code are available under the GNU Affero General Public 
 | emrearascom-www (This Site)                        | [github.com/ARAS-Workspace/emrearascom-www](https://github.com/ARAS-Workspace/emrearascom-www)                                           |
 | Worker                                             | [workers/ai-worker](https://github.com/ARAS-Workspace/emrearascom-www/tree/workers/ai-worker)                                            |
 | React Interface Component                          | [www-framework/ai-chat](https://github.com/ARAS-Workspace/www-framework/tree/shared/ai-chat)                                             |
-| AI Dashboard (Chat History and Chain Verification) | [tools/ai-dashboard](https://github.com/ARAS-Workspace/emrearascom-www/tree/372b44e4940024942cca8d985f36b2efea5b315b/tools/ai-dashboard) |
+| AI Dashboard (For an Earlier Layout of the Record) | [tools/ai-dashboard](https://github.com/ARAS-Workspace/emrearascom-www/tree/372b44e4940024942cca8d985f36b2efea5b315b/tools/ai-dashboard) |

@@ -15,9 +15,10 @@ sayfanın yolu, sizi siteye getiren adres, cihaz türü, tarayıcı ve işletim 
 kaydedilir. Cloudflare bu ölçümün çerez ya da tarayıcı deposu kullanmadığını ve
 ziyaretçilerin parmak izini çıkarmadığını belirtir.
 
-Avrupa Ekonomik Alanı, Birleşik Krallık ya da İsviçre'den geliyorsanız size önce
-sorulur ve siz kabul etmedikçe betik yüklenmez. Nereden gelirseniz gelin, sayfanın
-altındaki **Ölçüm tercihi** düğmesiyle ölçümü kapatabilirsiniz.
+Avrupa Ekonomik Alanı, Birleşik Krallık ya da İsviçre'den geliyorsanız, hangi
+ülkeden geldiğiniz anlaşılamıyorsa ya da tarayıcınız cevabınızı saklamıyorsa
+size önce sorulur ve siz kabul etmedikçe betik yüklenmez. Nereden gelirseniz
+gelin, sayfanın altındaki **Ölçüm tercihi** düğmesiyle ölçümü kapatabilirsiniz.
 
 Temayı değiştirirseniz seçiminiz `preferred_theme` adlı bir çerezde tutulur.
 Çerez yalnızca seçtiğiniz değeri taşır. Tarayıcınız onu bir yıl sonra siler. Site
@@ -30,22 +31,27 @@ geç bir yıl içinde siler.
 
 ## AI Asistan
 
-AI Asistan'a yazdığınız her soru ve aldığınız her cevap **kaydedilir**. Bu bir yan
-etki değil, tasarımın kendisidir: kayıtlar birbirine hash zinciriyle bağlanır ve
-konuşmanın sonradan değiştirilmediğini kanıtlanabilir kılar. Aynı tasarım şunu da
-açık eder: bu asistanla yaptığınız konuşmalar tarafımda okunabilir hâlde durur. Bir
+AI Asistan'a yazdığınız her soru ve aldığınız her cevap **kaydedilir**. Bu bir
+yan etki değil, tasarımın kendisidir: kayıtlar birbirine hash zinciriyle
+bağlanır. Zincir, sürdürülen konuşmanın worker'ın kaydettiği konuşma olduğunu
+doğrular ve kayıttaki bir sorunun ya da cevabın tek başına değiştirilmesini fark
+edilir kılar. Zamanı, IP adresini ve modeli kapsamaz. Aynı tasarım şunu da açık
+eder: bu asistanla yaptığınız konuşmalar tarafımda okunabilir hâlde durur. Bir
 soru sormadan önce bunu bilmenizi isterim.
 
 ## Mimari
 
-| Bileşen              | Nerede çalışır | Ne görür                                                           |
-|----------------------|----------------|--------------------------------------------------------------------|
-| Sohbet arayüzü       | Tarayıcınız    | Yazdıklarınız, konuşma geçmişi                                     |
-| Cloudflare Turnstile | Cloudflare     | İnsan doğrulaması için tarayıcı sinyalleri, IP adresiniz           |
-| Worker               | Cloudflare     | Mesajlar, IP adresiniz, adresin ağ ve konum bilgisi                |
-| AI Gateway           | Cloudflare     | Modele giden isteklerin üst verisi ve maliyeti                     |
-| Claude (Anthropic)   | Anthropic      | Konuşma ve site içeriği                                            |
-| D1 veritabanı        | Cloudflare     | Konuşma kayıtları, IP adresiniz, ağ ve konum bilgisi               |
+| Bileşen              | Nerede çalışır | Ne görür                                                                             |
+|----------------------|----------------|--------------------------------------------------------------------------------------|
+| Sohbet arayüzü       | Tarayıcınız    | Yazdıklarınız, konuşma geçmişi                                                       |
+| Cloudflare Turnstile | Cloudflare     | İnsan doğrulaması için tarayıcı sinyalleri, IP adresiniz                             |
+| Worker               | Cloudflare     | Mesajlar, IP adresiniz, adresin ağ ve konum bilgisi                                  |
+| AI Gateway           | Cloudflare     | Konuşma ve site içeriği geçer, yalnızca isteklerin üst verisi ve maliyeti kaydedilir |
+| Claude (Anthropic)   | Anthropic      | Konuşma ve site içeriği                                                              |
+| D1 veritabanı        | Cloudflare     | Konuşma kayıtları, IP adresiniz, ağ ve konum bilgisi                                 |
+
+Turnstile, /ai sayfası açılınca yüklenir ve doğrulamayı başlatır, soru sormanızı
+beklemez.
 
 ## Kaydedilen Veriler
 
@@ -59,7 +65,8 @@ Her tur için veritabanına şunlar yazılır:
 - Zincir doğrulaması için üç hash değeri
 
 Bu kayıtlar 90 gün saklanır. Her gün 03:00'te (UTC) çalışan bir görev 90 günden
-eski kayıtları siler.
+eski kayıtları siler. Cloudflare'in veritabanı yedekleri silinen kayıtları en
+çok 30 gün daha tutar.
 
 ### IP Adresi Hakkında Açık Olayım
 
@@ -90,13 +97,15 @@ kendiliğinden biriken günlüklerdir. Yine de vardır ve bana açıktır.
   verisini günlüğünde tutar. Günlükler ben silene ya da saklama sınırı dolana
   kadar kalır.
 - **Worker günlükleri.** Cloudflare, worker'a gelen her isteğin günlüğünü tutar.
-  Günlük isteğin yolunu, başlıklarını ve Cloudflare'in isteğe eklediği bilgilerin
-  bir bölümünü içerir. IP adresiniz bunların arasındadır. Mesajlarınızın içeriği
-  günlüğe yazılmaz. Worker aynı günlüğe zincir kimliğinin bir parçasını, token
-  toplamını ve cevabın ilk parçasının ne kadar sürede geldiğini de yazar. Model
-  bir cevabı bitirmezse worker durma nedenini, cevap
-  reddedildiyse reddin türünü ve o ana kadar akan metnin uzunluğunu da yazar. Bu
-  günlükler en çok yedi gün saklanır.
+  Günlük isteğin yolunu, başlıklarını ve Cloudflare'in isteğe eklediği
+  bilgilerin bir bölümünü içerir. IP adresiniz bunların arasındadır.
+  Mesajlarınızın içeriği günlüğe yazılmaz. Worker aynı günlüğe zincir kimliğinin
+  bir parçasını, turun sırasını, token toplamını, cevabın ilk parçasının ne
+  kadar sürede geldiğini, oturumun ne zaman biteceğini ve Turnstile'ın hata
+  kodlarını da yazar. Siz bir turu yarıda bırakırsanız ya da model bir cevabı
+  bitirmezse o ana kadar akan metnin uzunluğunu yazar. Modelin durma nedenini ve
+  cevap reddedildiyse reddin türünü de ekler. Bu günlükler en çok yedi gün
+  saklanır.
 
 ## Kaydedilmeyenler
 
@@ -128,9 +137,9 @@ yazılmaz.
 
 - **Kaydırma konumları** (`react-router-scroll-positions`): sayfalar arasında
   gezinirken geri döndüğünüzde kaldığınız yer bulunsun diye.
-- **Sohbet arayüzünün görünüm durumu** (`CARBON_CHAT_SESSION`): sohbeti
-  kullandığınızda arayüzün açık olup olmadığı, bir mesaj gönderilip
-  gönderilmediği gibi. Konuşmanın metni burada yer almaz.
+- **Sohbet arayüzünün görünüm durumu** (`CARBON_CHAT_SESSION`): /ai sayfası
+  açılınca yazılır. Arayüzün açık olup olmadığını, bir mesaj gönderilip
+  gönderilmediğini ve benzerlerini tutar. Konuşmanın metni burada yer almaz.
 - **Bir kez yenileme kaydı** (`chunk-reload:` ile başlayan anahtar): siteye yeni
   bir sürüm geldiğinde açık sekmenizin istediği bir sayfa parçası artık
   bulunmuyorsa sayfa bir kez yenilenir. Tekrarlanmasın diye o sayfanın yolu ve
@@ -152,6 +161,11 @@ kesilmez.
 | Cloudflare | Barındırma, Web Analytics, Turnstile, Workers, D1, AI Gateway | [cloudflare.com/privacypolicy](https://www.cloudflare.com/privacypolicy/) |
 | Anthropic  | Modeli çalıştırır                                             | [anthropic.com/legal/privacy](https://www.anthropic.com/legal/privacy)    |
 
+Anthropic, modele giden konuşma metnini en geç 30 gün içinde siler. Güvenlik
+sistemlerinin işaretlediği içeriği en çok 2 yıl, bunların sınıflandırma
+puanlarını en çok 7 yıl saklayabilir. Ben izin vermedikçe sakladığı veriyi model
+eğitiminde kullanmaz.
+
 ## Açık Kaynak
 
 Sitenin ve worker'ın yaptığı her şey denetlenebilir: kaynak kodda görünen yapı,
@@ -162,10 +176,19 @@ tuttukları kaynak kodda görünmez.
 
 ## İletişim
 
-Kayıtlarınızın silinmesini isterseniz veya sorularınız varsa:
+Kayıtlarınızın silinmesini isterseniz konuşmanın yaklaşık tarihini ve saatini,
+yanında da sorduğunuz bir soruyu ya da IP adresinizi yazmanız yeterlidir. Saat
+Türkiye saati değilse hangi yerin saati olduğunu da belirtin. Adınız gerekmez.
+Bunun için ve sorularınız için adres:
 [r.emrearas@proton.me](mailto:r.emrearas@proton.me)
 
 ## Değişiklikler
+
+29 Aralık 2026: Bildirim artık hash zincirinin neyi doğruladığını ve neyi
+kapsamadığını, silinen kayıtların yedeklerde ne kadar kaldığını, Anthropic'in
+saklama sürelerini, Turnstile'ın ve sohbet arayüzünün /ai sayfası açılınca
+çalıştığını, worker günlüğündeki öteki bilgileri ve silme isteğinde ne
+yazılacağını söylüyor.
 
 28 Aralık 2026: Avrupa Ekonomik Alanı, Birleşik Krallık ve İsviçre'den gelen
 ziyaretçilere ziyaret ölçümünden önce soruluyor. Her ziyaretçi ölçümü sayfanın

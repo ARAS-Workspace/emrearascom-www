@@ -16,9 +16,10 @@ the browser and the operating system are recorded. Cloudflare states that this
 measurement uses no cookies or browser storage and does not fingerprint visitors.
 
 If you come from the European Economic Area, the United Kingdom or Switzerland,
-you are asked first, and the script is not loaded unless you accept. Wherever you
-come from, you can turn the measurement off with the **Measurement preference**
-button at the foot of the page.
+if the country you come from cannot be told, or if your browser does not keep
+your answer, you are asked first, and the script is not loaded unless you
+accept. Wherever you come from, you can turn the measurement off with the
+**Measurement preference** button at the foot of the page.
 
 If you change the theme, your choice is kept in a cookie named
 `preferred_theme`. It holds only the value you chose. Your browser deletes it
@@ -34,21 +35,26 @@ latest.
 
 Every question you put to the AI Assistant and every answer it gives is
 **recorded**. That is not a side effect but the design: the records are linked
-to one another by a hash chain, which is what makes a conversation provably
-unaltered afterwards. The same design makes something else plain: the
+to one another by a hash chain. The chain confirms that a conversation being
+continued is the one the worker recorded, and makes it noticeable if a question
+or an answer in the record is changed on its own. It does not cover the time,
+the IP address or the model. The same design makes something else plain: the
 conversations you have with this assistant sit in readable form on my side. I
 would rather you knew that before you asked anything.
 
 ## Architecture
 
-| Component            | Runs on      | What it sees                                                                  |
-|----------------------|--------------|-------------------------------------------------------------------------------|
-| Chat interface       | Your browser | What you type, the conversation history                                       |
-| Cloudflare Turnstile | Cloudflare   | Browser signals for human verification, your IP address                       |
-| Worker               | Cloudflare   | Messages, your IP address, its network and location                           |
-| AI Gateway           | Cloudflare   | Metadata and cost of requests to the model                                    |
-| Claude (Anthropic)   | Anthropic    | The conversation and the site content                                         |
-| D1 database          | Cloudflare   | Conversation records, your IP address, its network and location               |
+| Component            | Runs on      | What it sees                                                                                                |
+|----------------------|--------------|-------------------------------------------------------------------------------------------------------------|
+| Chat interface       | Your browser | What you type, the conversation history                                                                     |
+| Cloudflare Turnstile | Cloudflare   | Browser signals for human verification, your IP address                                                     |
+| Worker               | Cloudflare   | Messages, your IP address, its network and location                                                         |
+| AI Gateway           | Cloudflare   | The conversation and the site content pass through, only the metadata and cost of the requests are recorded |
+| Claude (Anthropic)   | Anthropic    | The conversation and the site content                                                                       |
+| D1 database          | Cloudflare   | Conversation records, your IP address, its network and location                                             |
+
+Turnstile is loaded and starts its check as the /ai page opens. It does not wait
+for you to ask anything.
 
 ## What Is Recorded
 
@@ -62,7 +68,8 @@ For every turn, the database receives:
 - Three hash values, for verifying the chain
 
 These records are kept for 90 days. A task that runs every day at 03:00 (UTC)
-deletes the records older than 90 days.
+deletes the records older than 90 days. Cloudflare's database backups keep
+deleted records for at most 30 more days.
 
 ### Let Me Be Plain About Your IP Address
 
@@ -97,11 +104,12 @@ that pile up on their own. They exist all the same, and I can read them.
   worker. The log holds the path and the headers of the request, and a part of
   what Cloudflare adds to it. Your IP address is among them. The content of your
   messages is not written to it. The worker also writes a part of the chain id,
-  the token total and how long the answer's first piece took to arrive to the
-  same log. When the model does not finish an
-  answer, the worker also writes why it stopped, the kind of refusal if it was
-  declined, and the length of the text that had streamed. These logs are kept
-  for at most seven days.
+  the turn's position, the token total, how long the answer's first piece took
+  to arrive, when the session ends and Turnstile's error codes to the same log.
+  When you abandon a turn or the model does not finish an answer, it writes the
+  length of the text that had streamed. It adds why the model stopped, and the
+  kind of refusal if the answer was declined. These logs are kept for at most
+  seven days.
 
 ## What Is Not Recorded
 
@@ -136,9 +144,9 @@ written anywhere.
 
 - **Scroll positions** (`react-router-scroll-positions`): so that going back
   while you move between pages finds the place you left.
-- **The chat interface's view state** (`CARBON_CHAT_SESSION`): once you use the
-  chat, whether it is open, whether a message has been sent and the like. The
-  text of the conversation is not in it.
+- **The chat interface's view state** (`CARBON_CHAT_SESSION`): written as the
+  /ai page opens. It holds whether the interface is open, whether a message has
+  been sent and the like. The text of the conversation is not in it.
 - **A reload record** (a key that starts with `chunk-reload:`): when a new
   version of the site is deployed and a part of a page your open tab asks for
   is no longer served, the page reloads once. So that it does not reload
@@ -160,6 +168,11 @@ continue it. Changing network does not interrupt a conversation.
 | Cloudflare | Hosting, Web Analytics, Turnstile, Workers, D1, AI Gateway | [cloudflare.com/privacypolicy](https://www.cloudflare.com/privacypolicy/) |
 | Anthropic  | Runs the model                                             | [anthropic.com/legal/privacy](https://www.anthropic.com/legal/privacy)    |
 
+Anthropic deletes the conversation text that reaches the model within 30 days at
+the latest. It may keep content its safety systems flag for up to 2 years, and
+the classification scores for up to 7. It does not train models on the data it
+keeps unless I permit it.
+
 ## Open Source
 
 Everything the site and the worker do can be checked: the structure visible in
@@ -170,10 +183,18 @@ side does not show in the source.
 
 ## Contact
 
-To ask for your records to be deleted, or with any question:
+To ask for your records to be deleted, it is enough to write the approximate
+date and time of the conversation, with one question you asked or your IP
+address. If the time is not Türkiye time, say which place's time it is. Your
+name is not needed. The address for this, and for any question:
 [r.emrearas@proton.me](mailto:r.emrearas@proton.me)
 
 ## Changes
+
+29 December 2026: The notice now says what the hash chain confirms and what it
+leaves out, how long deleted records stay in backups, how long Anthropic keeps
+data, that Turnstile and the chat interface start as the /ai page opens, what
+else the worker log holds, and what to write in a request for deletion.
 
 28 December 2026: Visitors from the European Economic Area, the United Kingdom
 and Switzerland are asked before their visit is measured. Every visitor can turn
