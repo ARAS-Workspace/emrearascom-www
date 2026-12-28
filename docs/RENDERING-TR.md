@@ -189,7 +189,7 @@ Yeni bir sayfa, `src/pages` altında bir klasör ve bir rotadır. Eklemek için:
 4. Sayfayı `src/router/index.tsx` dosyasına ekleyin: `lazy(() => import('@pages/...'))` ile bir satır ve `element` değeri bu sayfa olan bir rota. Derleme betikleri, server render ve tarayıcı aynı tabloyu okur. Sayfası başka bir yolla alınan rotada derleme durur.
 5. Sayfa menüde duracaksa `src/local/nav.ts` dosyasına bir satır, `src/local/layout/MainLayout` klasöründeki `lang` dosyalarına da etiketini ekleyin.
 6. Gövde sitenin kendi bileşenlerinden birini çiziyorsa bileşenin kuralını `src/local/llms` altına yazın. Nasıl yazılacağını `src/local/llms/_template` klasörü gösterir.
-7. `npm run generate-llms` komutunu çalıştırın. Komut kuralı olmayan bileşeni son satırlarında adıyla söyler, okuyamadığı bir değerde durur. Gövdelerin yanına yazdığı `llms.tr.txt` ile `llms.en.txt` dosyalarını commit'leyin. Bu dosyaları olmayan sayfayı bilgisayarınızdaki testler görmez, `Test` iş akışı görür.
+7. `npm run generate-llms` komutunu çalıştırın. Komut okuyamadığı bir değerde durur. Kuralı olmayan bir bileşen kalırsa onu adıyla söyler ve hata verir. Gövdelerin yanına yazdığı `llms.tr.txt` ile `llms.en.txt` dosyalarını commit'leyin. Bu dosyaları olmayan sayfayı bilgisayarınızdaki testler görmez, `Test` iş akışı görür.
 8. `npm run test:structure`, `npm run prod`, `npm run test:worker` ve `npm run test:browser` komutlarını çalıştırın.
 
 Sayfa site haritasına, ajanların okuduğu metinlere ve testlere kendiliğinden girer.

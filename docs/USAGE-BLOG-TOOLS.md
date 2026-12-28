@@ -28,7 +28,7 @@ This creates `src/pages/blog/posts/wireguard-notes/`, containing `meta.json`,
 1. Fill in `meta.json`: the title and description under `seo.tr` and `seo.en`, the `tags` list, and optionally `author`. If `author` is left out, the post is attributed to the site owner.
 2. Write the `index.tr.mdx` and `index.en.mdx` bodies. A post is written in both languages: the build stops on a post that lacks a body, a title or a description in a language. Write a link to a page of the site as an inline link, without the language: `[text](/blog)`. The document and the `llms` text add the language to it.
 3. Preview at `https://localhost:5173/tr/blog/wireguard-notes` with `npm run dev`. The English body is at `/en/blog/wireguard-notes`.
-4. Run `npm run generate-llms`. Its last lines name a component that is left without a rule.
+4. Run `npm run generate-llms`. If a component is left without a rule, the command names it and fails.
 5. Commit the changes and push. The push runs the tests. Deployment is started by hand with the `Deploy` workflow.
 
 The cover image (OG image) is generated automatically from the title and
