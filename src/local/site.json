@@ -2,6 +2,10 @@
   "url": "https://www.emrearas.com",
   "defaultLocale": "tr",
   "timeZone": "Europe/Istanbul",
+  "measurement": {
+    "token": "a4960f0c3b3b4674a27eae6c9737c98d",
+    "notice": "/privacy"
+  },
   "unlistedRoutes": [],
   "themes": {
     "light": "white",

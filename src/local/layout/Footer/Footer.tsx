@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Grid, Column } from '@carbon/react';
 import { useLang } from '@shared/i18n';
+import { MeasurementChoice } from '@shared/measurement';
 import en from './lang.en.json';
 import tr from './lang.tr.json';
 import './Footer.scss';
@@ -26,9 +27,12 @@ const Footer: React.FC = () => {
             have to open the thing that records to find out. A router Link
             rather than an anchor, so the switch costs no reload.
           */}
-          <Link to="/privacy" className="footer-privacy-link">
-            {t.privacy}
-          </Link>
+          <div className="footer-links">
+            <Link to="/privacy" className="footer-privacy-link">
+              {t.privacy}
+            </Link>
+            <MeasurementChoice className="footer-privacy-link" />
+          </div>
         </Column>
       </Grid>
     </footer>

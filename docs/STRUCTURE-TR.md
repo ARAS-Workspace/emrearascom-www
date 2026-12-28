@@ -214,7 +214,7 @@ basamaklardan almaz.
 | Basamak | Modüller                             |
 |---------|--------------------------------------|
 | 1       | `i18n`, `lib`, `styles`              |
-| 2       | `seo`, `theme`, `ui`                 |
+| 2       | `measurement`, `seo`, `theme`, `ui`  |
 | 3       | `mdx`, `site`                        |
 | 4       | `ai-chat`, `blog`, `errors`, `games` |
 
@@ -231,15 +231,16 @@ yeni commit'lerini birlikte alır.
 Sitenin kendine özgü değerleri `src/local/site.json` dosyasında durur. Uygulama
 ve derleme araçları aynı dosyayı okur.
 
-| Değer                   | Anlamı                                                                                                               |
-|-------------------------|----------------------------------------------------------------------------------------------------------------------|
-| `url`                   | Sitenin yayınlandığı adres.                                                                                          |
-| `defaultLocale`         | Dil adı taşımayan adresin yönlendirildiği dil. Bir sayfa dilinin altında sunulur (`/tr/…`, `/en/…`).                 |
-| `timeZone`              | İçerikteki tarihlerin yazıldığı saat dilimi. IANA adıyla yazılır (örnek: `Europe/Istanbul`).                         |
-| `unlistedRoutes`        | Site haritasında yer almayan rotalar. Liste boş olabilir.                                                            |
-| `themes`                | Açık (`light`) ve koyu (`dark`) tema. Değerler Carbon tema adlarıdır. İlk ziyarette açık tema sunulur.               |
-| `redirects`             | Sayfa olmayan ve bir sayfaya götüren adresler, `permanent` (308) ve `temporary` (307) altında. Değer yazılmayabilir. |
-| `contentSecurityPolicy` | Sitenin, belgelerinin içerik güvenlik politikasına yönergeye göre eklediği kaynaklar. Değer yazılmayabilir.          |
+| Değer                   | Anlamı                                                                                                                                                                                  |
+|-------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `url`                   | Sitenin yayınlandığı adres.                                                                                                                                                             |
+| `defaultLocale`         | Dil adı taşımayan adresin yönlendirildiği dil. Bir sayfa dilinin altında sunulur (`/tr/…`, `/en/…`).                                                                                    |
+| `timeZone`              | İçerikteki tarihlerin yazıldığı saat dilimi. IANA adıyla yazılır (örnek: `Europe/Istanbul`).                                                                                            |
+| `unlistedRoutes`        | Site haritasında yer almayan rotalar. Liste boş olabilir.                                                                                                                               |
+| `themes`                | Açık (`light`) ve koyu (`dark`) tema. Değerler Carbon tema adlarıdır. İlk ziyarette açık tema sunulur.                                                                                  |
+| `redirects`             | Sayfa olmayan ve bir sayfaya götüren adresler, `permanent` (308) ve `temporary` (307) altında. Değer yazılmayabilir.                                                                    |
+| `measurement`           | Ziyaretlerin nasıl ölçüldüğü: Cloudflare Web Analytics anahtarı (`token`) ve neyin ölçüldüğünü anlatan sayfanın rotası (`notice`). Değeri yazmayan site ölçüm yapmaz ve kimseye sormaz. |
+| `contentSecurityPolicy` | Sitenin, belgelerinin içerik güvenlik politikasına yönergeye göre eklediği kaynaklar. Değer yazılmayabilir.                                                                             |
 
 Uygulama dosyayı `src/local/site.ts` üzerinden okur. `site.ts` değerleri
 `knownSite`'a (`src/shared/site`) verir. `knownSite`, varsayılan dili ve tema
@@ -250,7 +251,15 @@ ve hata iletisi değeri adıyla söyler. Derleme araçları dosyayı
 `redirects` ve `contentSecurityPolicy` değerlerini yalnızca araçlar okur.
 `unlistedRoutes` sitenin rotası olmayan bir adres taşırsa derleme durur.
 `redirects` bir rotayı başka yere gönderirse ya da rota olmayan bir adrese
-götürürse de durur.
+götürürse de durur. `measurement` içindeki `notice` bir rota değilse yine durur.
+
+Ölçümün betiği belgede yer almaz. Uygulama onu tarayıcıda ekler
+(`src/shared/measurement`), yalnızca sitenin kendi adresinde. Worker her belgeye,
+isteğin geldiği ülkeye göre, ziyaretçiye önce sorulup sorulmayacağını yazar
+(`tools/scripts/lib/measurement.js`). Sorulan ziyaretçi bir soru görür ve kabul
+etmeden Cloudflare'den bir şey istenmez. Altbilgideki `MeasurementChoice` soruyu
+herkese yeniden açar. Cloudflare panelinde site *Enable with JS Snippet
+installation* seçeneğindedir. Başka bir seçenekte Cloudflare kendi betiğini ekler.
 
 Worker her belgeyi bir içerik güvenlik politikasıyla (Content Security Policy)
 gönderir (`tools/scripts/lib/csp.js`). Bir script yalnızca etiketi yanıtın

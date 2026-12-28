@@ -11,12 +11,12 @@
  */
 
 import { knownSite } from '@shared/site';
-import { defaultLocale, themes, timeZone, url } from './site.json';
+import { defaultLocale, measurement, themes, timeZone, url } from './site.json';
 
 /**
  * Where this site is served, the language an address that names none is
- * sent to, the themes it starts from, and the time zone its dates are
- * written in. The values stand in site.json beside this file, which the
+ * sent to, the themes it starts from, the time zone its dates are written
+ * in, and how its visits are measured. The values stand in site.json beside this file, which the
  * build tools read too (tools/scripts/lib/site.js), and the shared modules
  * hold them to the names they know (src/shared/site). What only the tools
  * read of the file is not taken here: the routes the site map leaves out
@@ -32,4 +32,4 @@ import { defaultLocale, themes, timeZone, url } from './site.json';
  * time zone goes to what writes a date: the blog pages hand it to the
  * components they draw, and the site's schemas read it here.
  */
-export const site = knownSite({ url, defaultLocale, themes, timeZone });
+export const site = knownSite({ url, defaultLocale, themes, timeZone, measurement });

@@ -217,7 +217,7 @@ the steps above.
 | Step | Modules                              |
 |------|--------------------------------------|
 | 1    | `i18n`, `lib`, `styles`              |
-| 2    | `seo`, `theme`, `ui`                 |
+| 2    | `measurement`, `seo`, `theme`, `ui`  |
 | 3    | `mdx`, `site`                        |
 | 4    | `ai-chat`, `blog`, `errors`, `games` |
 
@@ -235,15 +235,16 @@ branch. The site takes the new commits of the two branches together.
 The values that are specific to the site stand in `src/local/site.json`. The
 application and the build tools read the same file.
 
-| Value                   | Meaning                                                                                                                         |
-|-------------------------|---------------------------------------------------------------------------------------------------------------------------------|
-| `url`                   | The address the site is published at.                                                                                           |
-| `defaultLocale`         | The language an address that names no language is sent to. A page is served under its language (`/tr/…`, `/en/…`).              |
-| `timeZone`              | The time zone the dates in the content are written in. It is written by its IANA name (for example `Europe/Istanbul`).          |
-| `unlistedRoutes`        | The routes that do not stand in the site map. The list may be empty.                                                            |
-| `themes`                | The light (`light`) and the dark (`dark`) theme. The values are Carbon theme names. The light theme is served on a first visit. |
-| `redirects`             | The addresses that are no page and lead to one, under `permanent` (308) and `temporary` (307). The value may be left out.       |
-| `contentSecurityPolicy` | The sources the site adds to the content security policy of its documents, by directive. The value may be left out.             |
+| Value                   | Meaning                                                                                                                                                                                              |
+|-------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `url`                   | The address the site is published at.                                                                                                                                                                |
+| `defaultLocale`         | The language an address that names no language is sent to. A page is served under its language (`/tr/…`, `/en/…`).                                                                                   |
+| `timeZone`              | The time zone the dates in the content are written in. It is written by its IANA name (for example `Europe/Istanbul`).                                                                               |
+| `unlistedRoutes`        | The routes that do not stand in the site map. The list may be empty.                                                                                                                                 |
+| `themes`                | The light (`light`) and the dark (`dark`) theme. The values are Carbon theme names. The light theme is served on a first visit.                                                                      |
+| `redirects`             | The addresses that are no page and lead to one, under `permanent` (308) and `temporary` (307). The value may be left out.                                                                            |
+| `measurement`           | How visits are measured: the `token` of Cloudflare Web Analytics and the route of the page that says what is measured (`notice`). A site that leaves the value out measures nothing and asks nobody. |
+| `contentSecurityPolicy` | The sources the site adds to the content security policy of its documents, by directive. The value may be left out.                                                                                  |
 
 The application reads the file through `src/local/site.ts`. `site.ts` hands the
 values to `knownSite` (`src/shared/site`), which holds the default language and
@@ -253,7 +254,17 @@ start, and the error message names the value. The build tools read the file with
 `readSite` in `tools/scripts/lib/site.js`. Only the tools read the
 `unlistedRoutes`, `redirects` and `contentSecurityPolicy` values. The build
 stops when `unlistedRoutes` names an address that is no route of the site, and
-when `redirects` sends a route away or leads to an address that is no route.
+when `redirects` sends a route away or leads to an address that is no route. It
+also stops when the `notice` of `measurement` is no route.
+
+The script of the measurement does not stand in a document. The application adds
+it in the browser (`src/shared/measurement`), at the site's own address alone.
+The worker writes into each document whether its visitor is asked first, by the
+country of the request (`tools/scripts/lib/measurement.js`). Such a visitor sees
+a question, and nothing is asked of Cloudflare before they accept.
+`MeasurementChoice` in the footer opens the question again for everyone. In the
+Cloudflare dashboard the site is set to *Enable with JS Snippet installation*:
+with another setting Cloudflare adds a script of its own.
 
 The worker sends every document with a content security policy
 (`tools/scripts/lib/csp.js`). A script runs only when its tag carries the nonce

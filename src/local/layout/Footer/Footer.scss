@@ -40,18 +40,20 @@
   margin: 0 0 spacing.$spacing-02 0;
 }
 
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: spacing.$spacing-02 spacing.$spacing-05;
+
+  @include bp.breakpoint-down(md) {
+    justify-content: center;
+  }
+}
+
 .footer-privacy-link {
   @include type.type-style('label-01');
   color: var(--cds-link-primary);
   text-decoration: none;
-
-  // The column is a flex container, so a link left to itself stretches the full
-  // width of the footer and takes every click that lands on that row with it.
-  align-self: flex-start;
-
-  @include bp.breakpoint-down(md) {
-    align-self: center;
-  }
 
   &:hover {
     color: var(--cds-link-primary-hover);
