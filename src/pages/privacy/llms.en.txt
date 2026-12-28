@@ -12,8 +12,8 @@
 
 # Privacy Notice
 
-This notice covers the whole site. Most of the data is handled by the site agent
-on **/ai**, and most of this notice is about it.
+This notice covers the whole site. Most of the data is handled by the AI
+Assistant on **/ai**, and most of this notice is about it.
 
 ## The Site As A Whole
 
@@ -21,11 +21,16 @@ The pages are served as static files, and the site is published through
 Cloudflare. Cloudflare sees every request and the IP address it comes from. It
 derives traffic statistics from these requests.
 
-Cloudflare Web Analytics runs on the pages. Cloudflare adds the script to the
-page. The script measures page views and load times. With each measurement the
+Cloudflare Web Analytics runs on the pages. The script is loaded from Cloudflare
+and measures page views and load times. With each measurement the
 country, the path of the page, the address that referred you, the device type,
 the browser and the operating system are recorded. Cloudflare states that this
 measurement uses no cookies or browser storage and does not fingerprint visitors.
+
+If you come from the European Economic Area, the United Kingdom or Switzerland,
+you are asked first, and the script is not loaded unless you accept. Wherever you
+come from, you can turn the measurement off with the **Measurement preference**
+button at the foot of the page.
 
 If you change the theme, your choice is kept in a cookie named
 `preferred_theme`. It holds only the value you chose. Your browser deletes it
@@ -37,14 +42,14 @@ earlier visit, a cookie named `preferred_locale` may still be in your browser.
 The site no longer reads it, and your browser deletes it within a year at the
 latest.
 
-## The Site Agent
+## The AI Assistant
 
-Every question you put to the agent and every answer it gives is **recorded**.
-That is not a side effect but the design: the records are linked to one another
-by a hash chain, which is what makes a conversation provably unaltered
-afterwards. The same design makes something else plain: the conversations you
-have with this agent sit in readable form on my side. I would rather you knew
-that before you asked anything.
+Every question you put to the AI Assistant and every answer it gives is
+**recorded**. That is not a side effect but the design: the records are linked
+to one another by a hash chain, which is what makes a conversation provably
+unaltered afterwards. The same design makes something else plain: the
+conversations you have with this assistant sit in readable form on my side. I
+would rather you knew that before you asked anything.
 
 ## Architecture
 
@@ -61,7 +66,7 @@ that before you asked anything.
 
 For every turn, the database receives:
 
-- **Your question and the agent's answer**, verbatim
+- **Your question and the assistant's answer**, verbatim
 - **Your IP address**, as it is
 - **The network and location Cloudflare reports for that address**
 - The id Cloudflare gives the request
@@ -127,9 +132,14 @@ answer the model did not finish stays on screen with a note but is not written
 to the history, and it goes when the page is reloaded. Beside the history sits
 the key the worker issued for that conversation. The key carries a
 random conversation id and the moment it was issued, and comes signed by the
-worker. The worker does not record it anywhere. The **new conversation** button
-in the chat header clears the history and the key. The record on the server is
-not affected by that.
+worker. The worker does not record it anywhere. The **Restart conversation**
+button in the chat header clears the history and the key. The record on the
+server is not affected by that.
+
+If you gave an answer about the measurement of visits, it is held in
+`localStorage` too, under the name `measurement`. It says "yes" or "no" and
+nothing else. You can change it with the **Measurement preference** button, or
+delete it from your browser settings.
 
 The session key is held in memory and is lost when you close the tab; it is never
 written anywhere.
@@ -176,6 +186,11 @@ To ask for your records to be deleted, or with any question:
 [r.emrearas@proton.me](mailto:r.emrearas@proton.me)
 
 ## Changes
+
+28 December 2026: Visitors from the European Economic Area, the United Kingdom
+and Switzerland are asked before their visit is measured. Every visitor can turn
+the measurement off at the foot of the page. The answer is kept in the browser.
+The site agent is now called by its name on the site, "AI Assistant".
 
 26 December 2026: The language of a page is now read from its address (`/tr/…`,
 `/en/…`). The language cookie (`preferred_locale`) is no longer written or read.

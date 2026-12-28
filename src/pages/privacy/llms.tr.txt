@@ -12,8 +12,8 @@
 
 # Gizlilik Bildirimi
 
-Bu bildirim sitenin tamamını kapsar. En çok veri **/ai** sayfasındaki site
-ajanında işlenir ve bildirimin büyük bölümü onu anlatır.
+Bu bildirim sitenin tamamını kapsar. En çok veri **/ai** sayfasındaki AI
+Asistan'da işlenir ve bildirimin büyük bölümü onu anlatır.
 
 ## Sitenin Geneli
 
@@ -21,11 +21,15 @@ Sayfalar statik olarak sunulur ve site Cloudflare üzerinden yayınlanır. Cloud
 bu sırada her isteği ve isteğin geldiği IP adresini görür. Bu isteklerden trafik
 istatistikleri üretir.
 
-Sayfalarda Cloudflare Web Analytics çalışır. Betiği sayfaya Cloudflare ekler.
-Betik sayfa görüntülemelerini ve yükleme sürelerini ölçer. Ölçümle birlikte ülke,
+Sayfalarda Cloudflare Web Analytics çalışır. Betik Cloudflare'den yüklenir, sayfa
+görüntülemelerini ve yükleme sürelerini ölçer. Ölçümle birlikte ülke,
 sayfanın yolu, sizi siteye getiren adres, cihaz türü, tarayıcı ve işletim sistemi
 kaydedilir. Cloudflare bu ölçümün çerez ya da tarayıcı deposu kullanmadığını ve
 ziyaretçilerin parmak izini çıkarmadığını belirtir.
+
+Avrupa Ekonomik Alanı, Birleşik Krallık ya da İsviçre'den geliyorsanız size önce
+sorulur ve siz kabul etmedikçe betik yüklenmez. Nereden gelirseniz gelin, sayfanın
+altındaki **Ölçüm tercihi** düğmesiyle ölçümü kapatabilirsiniz.
 
 Temayı değiştirirseniz seçiminiz `preferred_theme` adlı bir çerezde tutulur.
 Çerez yalnızca seçtiğiniz değeri taşır. Tarayıcınız onu bir yıl sonra siler. Site
@@ -36,12 +40,12 @@ Sayfanın dili adresten okunur (`/tr/…` ya da `/en/…`). Dil için tarayıcı
 adlı bir çerez kalmış olabilir. Site bu çerezi artık okumaz, tarayıcınız onu en
 geç bir yıl içinde siler.
 
-## Site Ajanı
+## AI Asistan
 
-Site ajanına yazdığınız her soru ve aldığınız her cevap **kaydedilir**. Bu bir yan
+AI Asistan'a yazdığınız her soru ve aldığınız her cevap **kaydedilir**. Bu bir yan
 etki değil, tasarımın kendisidir: kayıtlar birbirine hash zinciriyle bağlanır ve
 konuşmanın sonradan değiştirilmediğini kanıtlanabilir kılar. Aynı tasarım şunu da
-açık eder: bu ajanla yaptığınız konuşmalar tarafımda okunabilir hâlde durur. Bir
+açık eder: bu asistanla yaptığınız konuşmalar tarafımda okunabilir hâlde durur. Bir
 soru sormadan önce bunu bilmenizi isterim.
 
 ## Mimari
@@ -59,7 +63,7 @@ soru sormadan önce bunu bilmenizi isterim.
 
 Her tur için veritabanına şunlar yazılır:
 
-- **Sorunuz ve ajanın cevabı**, olduğu gibi
+- **Sorunuz ve asistanın cevabı**, olduğu gibi
 - **IP adresiniz**, olduğu gibi
 - **Cloudflare'in bu adres için bildirdiği ağ ve konum bilgisi**
 - Cloudflare'in isteğe verdiği kimlik
@@ -122,8 +126,12 @@ Modelin bitirmediği bir cevap ekranda bir notla kalır ama geçmişe yazılmaz,
 sayfa yenilenince kalkar.
 Yanında, worker'ın o konuşma için verdiği anahtar durur. Anahtar rastgele bir
 konuşma kimliği ile verildiği anı taşır ve worker'ın imzasıyla gelir. Worker onu
-hiçbir yere kaydetmez. Sohbetin üst çubuğundaki **yeni konuşma** düğmesi geçmişi
+hiçbir yere kaydetmez. Sohbetin üst çubuğundaki **Yeni konuşma** düğmesi geçmişi
 de anahtarı da siler. Sunucudaki kayıt bu işlemden etkilenmez.
+
+Ziyaret ölçümüne bir cevap verdiyseniz o da `localStorage`'da, `measurement` adıyla
+tutulur. Yalnızca "yes" ya da "no" yazar. **Ölçüm tercihi** düğmesiyle
+değiştirebilir, tarayıcınızın ayarlarından silebilirsiniz.
 
 Oturum anahtarı bellekte tutulur ve sekmeyi kapattığınızda kaybolur; hiçbir yere
 yazılmaz.
@@ -170,6 +178,11 @@ Kayıtlarınızın silinmesini isterseniz veya sorularınız varsa:
 [r.emrearas@proton.me](mailto:r.emrearas@proton.me)
 
 ## Değişiklikler
+
+28 Aralık 2026: Avrupa Ekonomik Alanı, Birleşik Krallık ve İsviçre'den gelen
+ziyaretçilere ziyaret ölçümünden önce soruluyor. Her ziyaretçi ölçümü sayfanın
+altından kapatabiliyor. Verilen cevap tarayıcıda tutuluyor. Site ajanı artık
+sitedeki adıyla, "AI Asistan" olarak anılıyor.
 
 26 Aralık 2026: Sayfanın dili artık adresten okunuyor (`/tr/…`, `/en/…`). Dil
 çerezi (`preferred_locale`) artık yazılmıyor ve okunmuyor.

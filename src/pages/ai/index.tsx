@@ -20,7 +20,7 @@ import { MDXPageRenderer } from '@shared/mdx/MDXPageRenderer';
 import meta from './meta.json';
 
 /**
- * The agent page.
+ * The page of the AI assistant.
  *
  * The body is MDX per locale — the same source the llms pipeline reads — so
  * whatever the page shows and what an agent reads of it can never drift

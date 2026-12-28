@@ -10,9 +10,11 @@
 
 **path:** /tr/ai · **locale:** tr · **en:** https://www.emrearas.com/en/ai/llms.txt
 
-# AI
+# AI Asistan
 
-> [AIChatAssistant] Site ajanıyla etkileşimli sohbet — sitenin içeriğiyle beslenen Claude tabanlı bir asistan. Canlı sayfada /tr/ai adresinde kullanılabilir.
+> [AIChatAssistant] AI Asistan ile etkileşimli sohbet — sitenin içeriğiyle beslenir ve Claude ile çalışır. Canlı sayfada /tr/ai adresinde kullanılabilir.
+
+_AI Asistan cevaplarını bu sitenin içeriğine dayanarak yapay zeka ile üretir ve yanılabilir. Sorularınız ve aldığınız cevaplar IP adresinizle birlikte kaydedilir ve 90 gün saklanır. Ayrıntılar [Gizlilik Bildirimi](/tr/privacy) sayfasındadır._
 
 ## Referanslar
 
@@ -22,9 +24,3 @@
 | Depo (emrearascom-www)        | [github.com/ARAS-Workspace/emrearascom-www](https://github.com/ARAS-Workspace/emrearascom-www) |
 | Worker                        | [workers/ai-worker](https://github.com/ARAS-Workspace/emrearascom-www/tree/workers/ai-worker)  |
 | React Arayüz Bileşeni         | [www-framework/ai-chat](https://github.com/ARAS-Workspace/www-framework/tree/shared/ai-chat)   |
-
-## Gizlilik
-
-Ajan ile olan iletişiminiz sonrasında ajan performansını ölçebilmek ve çıktıları
-gözlemleyebilmek adına kayıt altına alınmaktadır. Bu durum
-[Gizlilik Bildirimi](/tr/privacy) sayfasında detaylı bir şekilde açıklanmıştır.

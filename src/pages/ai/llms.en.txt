@@ -10,9 +10,11 @@
 
 **path:** /en/ai · **locale:** en · **tr:** https://www.emrearas.com/tr/ai/llms.txt
 
-# AI
+# AI Assistant
 
-> [AIChatAssistant] Interactive chat with the site agent — a Claude-backed assistant grounded in this site's content. Available on the live page at /en/ai.
+> [AIChatAssistant] Interactive chat with the AI Assistant — backed by Claude and grounded in this site's content. Available on the live page at /en/ai.
+
+_The AI Assistant uses artificial intelligence to answer from the content of this site, and it can be wrong. Your questions and the answers you receive are recorded together with your IP address and kept for 90 days. Details are in the [Privacy Notice](/en/privacy)._
 
 ## References
 
@@ -22,9 +24,3 @@
 | Repository (emrearascom-www)  | [github.com/ARAS-Workspace/emrearascom-www](https://github.com/ARAS-Workspace/emrearascom-www) |
 | Worker                        | [workers/ai-worker](https://github.com/ARAS-Workspace/emrearascom-www/tree/workers/ai-worker)  |
 | React Interface Component     | [www-framework/ai-chat](https://github.com/ARAS-Workspace/www-framework/tree/shared/ai-chat)   |
-
-## Privacy
-
-Your exchanges with the agent are recorded so that its performance can be
-measured and its output observed. This is explained in detail on the
-[Privacy Notice](/en/privacy) page.

@@ -113,11 +113,11 @@ This site and its source code are available under the GNU Affero General Public 
 
 ## Open Source
 
-| Source                                             | Address                                                                                              |
-| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Personal Account                                   | [github.com/remrearas](https://github.com/remrearas)                                                 |
-| Organisation (ARAS-Workspace)                      | [github.com/ARAS-Workspace](https://github.com/ARAS-Workspace)                                       |
-| emrearascom-www (This Site)                        | [github.com/ARAS-Workspace/emrearascom-www](https://github.com/ARAS-Workspace/emrearascom-www)       |
-| Worker                                             | [workers/ai-worker](https://github.com/ARAS-Workspace/emrearascom-www/tree/workers/ai-worker)        |
-| React Interface Component                          | [www-framework/ai-chat](https://github.com/ARAS-Workspace/www-framework/tree/shared/ai-chat)         |
-| AI Dashboard (Chat History and Chain Verification) | [tools/ai-dashboard](https://github.com/ARAS-Workspace/emrearascom-www/tree/main/tools/ai-dashboard) |
+| Source                                             | Address                                                                                                                                  |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Personal Account                                   | [github.com/remrearas](https://github.com/remrearas)                                                                                     |
+| Organisation (ARAS-Workspace)                      | [github.com/ARAS-Workspace](https://github.com/ARAS-Workspace)                                                                           |
+| emrearascom-www (This Site)                        | [github.com/ARAS-Workspace/emrearascom-www](https://github.com/ARAS-Workspace/emrearascom-www)                                           |
+| Worker                                             | [workers/ai-worker](https://github.com/ARAS-Workspace/emrearascom-www/tree/workers/ai-worker)                                            |
+| React Interface Component                          | [www-framework/ai-chat](https://github.com/ARAS-Workspace/www-framework/tree/shared/ai-chat)                                             |
+| AI Dashboard (Chat History and Chain Verification) | [tools/ai-dashboard](https://github.com/ARAS-Workspace/emrearascom-www/tree/372b44e4940024942cca8d985f36b2efea5b315b/tools/ai-dashboard) |

@@ -22,7 +22,7 @@ const Footer: React.FC = () => {
           <p className="footer-copyright-text">{t.copyright.text}</p>
 
           {/*
-            The notice describes the agent on /ai, but it is reachable from
+            The notice describes the assistant on /ai, but it is reachable from
             every page: someone who wants to know what a site records should not
             have to open the thing that records to find out. A router Link
             rather than an anchor, so the switch costs no reload.
