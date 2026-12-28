@@ -104,6 +104,7 @@ export const CONFIG = {
 		/**
 		 * Days a turn is kept from when it was written. The daily run deletes
 		 * the turns older than this, each by its own age (records/retention.ts).
+		 * The privacy notice of the site names it (src/pages/privacy).
 		 * @example now - CONFIG.records.keepDays * DAY_MS
 		 */
 		keepDays: 90,
@@ -217,6 +218,14 @@ export const CONFIG = {
 		 * @example if (read.reason === 'too-large') // the conversation is full
 		 */
 		maxRequestBodySize: 262144,
+
+		/**
+		 * Most faults a refusal names (`details`). A body at its cap can hold a
+		 * hundred thousand of them, and naming each would answer it with many
+		 * times its own size.
+		 * @example details.slice(0, CONFIG.validation.maxDetails)
+		 */
+		maxDetails: 20,
 	},
 
 	/**
