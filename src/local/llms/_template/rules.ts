@@ -42,8 +42,9 @@
  * its path from the file that takes it, with its .ts ending, and a type by
  * `import type`. The short name @tools gives types alone.
  *
- * npm run generate-llms writes the texts again. Its last lines name a
- * component that was left without a rule, and a rule that no body asked for.
+ * npm run generate-llms writes the texts again. It names a rule that no body
+ * asked for. If a component is left without a rule, it names the component and
+ * fails.
  */
 
 import type { RuleFn } from '@tools/agentic-data-builder/lib/types.js';
