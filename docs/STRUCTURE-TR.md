@@ -77,8 +77,9 @@ Bu klasörlerdeki bir dosyayı değiştirmek için:
 2. Klasörün içinde commit'leyin ve push edin. Commit, klasörün kendi dalına girer.
 3. Sitede de commit'leyin ve push edin. Site artık klasörün yeni commit'ini gösterir.
 
-`./framework.sh update` komutu her dalın en yeni commit'ini getirir. Betiğin
-öteki işlevleri www-framework deposunun README dosyasında yazılıdır.
+`./framework.sh update` komutu her dalın en yeni commit'ini getirir, sitenin ve
+araçların paketlerini kurar. Betiğin öteki işlevleri www-framework deposunun
+README dosyasında yazılıdır.
 
 Sitenin `package.json` dosyası yalnızca sitenin kendi paketlerini listeler. Her
 sitenin kullandığı paketler `base/package.json` dosyasındadır. Sitenin kendi Vite

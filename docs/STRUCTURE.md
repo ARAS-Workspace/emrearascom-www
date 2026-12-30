@@ -78,8 +78,9 @@ To change a file in these folders:
 2. Commit inside the folder and push. The commit goes onto the folder's own branch.
 3. Commit and push in the site as well. The site then names the folder's new commit.
 
-`./framework.sh update` brings the newest commit of each branch. The README of
-the www-framework repository describes what else the script does.
+`./framework.sh update` brings the newest commit of each branch and installs the
+packages of the site and of the tools. The README of the www-framework
+repository describes what else the script does.
 
 The site's `package.json` lists only the site's own packages. The packages every
 site uses are in `base/package.json`. A Vite plugin of the site's own is written
