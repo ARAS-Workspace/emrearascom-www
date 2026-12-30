@@ -81,7 +81,7 @@ const MainLayout: React.FC = () => {
       render={({ isSideNavExpanded, onClickSideNavExpand }: RenderProps) => (
         <>
           <Header aria-label={t.header.appName}>
-            <SkipToContent href="#main-content" />
+            <SkipToContent href="#main-content">{t.skipToContent}</SkipToContent>
 
             <HeaderMenuButton
               aria-label={isSideNavExpanded ? t.menu.close : t.menu.open}

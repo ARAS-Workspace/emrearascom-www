@@ -73,6 +73,7 @@ const PgpKey: React.FC = () => {
         <p className="home-pgp-fingerprint__label">{t.fingerprint}</p>
         <CodeSnippet
           type="single"
+          aria-label={t.fingerprint}
           feedback={t.copied}
           copyButtonDescription={t.copyFingerprint}
           className="home-pgp-fingerprint"
@@ -81,6 +82,7 @@ const PgpKey: React.FC = () => {
         </CodeSnippet>
         <CodeSnippet
           type="multi"
+          aria-label={t.heading}
           feedback={t.copied}
           copyButtonDescription={t.copy}
           showMoreText={t.showMore}
